@@ -1870,17 +1870,33 @@ body {
             
             // クラウドから達成率データを取得
             try {
-                const statsRes = await fetch(`${GAS_WEB_APP_URL}?action=get_perf_stats&studentId=${studentId}`);
-                if (statsRes.ok) {
-                    const serverStats = await statsRes.json();
-                    if (serverStats && typeof serverStats === 'object' && Object.keys(serverStats).length > 0) {
-                        localStorage.setItem(`quiz_perf_stats_${studentKey}`, JSON.stringify(serverStats));
+    const statsRes = await fetch(`${GAS_WEB_APP_URL}?action=get_perf_stats&studentId=${studentId}`);
+    if (statsRes.ok) {
+        const serverStats = await statsRes.json();
+        if (serverStats && typeof serverStats === 'object') {
+            // ローカルの既存データを取得
+            const localStats = JSON.parse(localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}');
+            
+            // クラウドのデータとローカルのデータをマージ（正解状態を優先）
+            const mergedStats = { ...serverStats, ...localStats };
+            
+            Object.keys(serverStats).forEach(qKey => {
+                if (localStats[qKey]) {
+                    // 正解（correct）のステータスを持っている方を優先保存
+                    const localStatus = localStats[qKey].status || '';
+                    const serverStatus = serverStats[qKey].status || '';
+                    if (serverStatus.includes('correct') && !localStatus.includes('correct')) {
+                        mergedStats[qKey] = serverStats[qKey];
                     }
                 }
-            } catch(e) { 
-                console.error("PerfStats load error:", e); 
-            }
+            });
 
+            localStorage.setItem(`quiz_perf_stats_${studentKey}`, JSON.stringify(mergedStats));
+        }
+    }
+} catch(e) { 
+    console.error("PerfStats load error:", e); 
+}
             loadCombo();
             dailySummaryData = {};
             localStorage.setItem('quiz_saved_id', studentId); 
@@ -3454,17 +3470,21 @@ body {
         fetch(url).catch(e => console.error("GAS summary log error:", e));
     }
     function sendPerfStatsToSpreadsheet() {
-        if (!studentId) return;
-        const stats = localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}';
-        const formData = new FormData();
-        formData.append('action', 'update_perf_stats');
-        formData.append('studentId', studentId);
-        formData.append('stats', stats);
+    if (!studentId) return;
+    const stats = localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}';
+    
+    // FormData から URLSearchParams に変更して GAS が e.parameter で受け取れるようにする
+    const params = new URLSearchParams();
+    params.append('action', 'update_perf_stats');
+    params.append('studentId', studentId);
+    params.append('stats', stats);
 
-        fetch(GAS_WEB_APP_URL, { method: 'POST', body: formData, mode: 'no-cors' })
-            .catch(e => console.error("GAS perfStats update error:", e));
-    }
-    function sendDataToGoogleForm() {
+    fetch(GAS_WEB_APP_URL, { 
+        method: 'POST', 
+        body: params 
+    }).catch(e => console.error("GAS perfStats update error:", e));
+}    
+     function sendDataToGoogleForm() {
         if (!studentKey) return;
         const formData = new FormData();
         formData.append(FORM_ENTRY_IDS.studentGrade, studentGrade);
