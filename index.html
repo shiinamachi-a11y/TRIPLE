@@ -764,6 +764,109 @@ body {
                 height: 150px;           /* メニューカードの長さを拡大 */
             }
         }
+
+/* 🏆 カテゴリアコーディオン（標準Cyberテーマ） */
+.title-category-group {
+    margin-bottom: 12px;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.6);
+}
+.title-category-summary {
+    padding: 14px 16px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #f8fafc;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+}
+.title-category-group[open] .title-category-summary {
+    border-bottom-color: #334155;
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+}
+.title-category-content {
+    padding: 10px;
+}
+
+/* 🔒 未解放称号のスタイリング（標準Cyberテーマ） */
+.title-card-locked {
+    opacity: 0.5;
+    filter: grayscale(0.8);
+    background: rgba(15, 23, 42, 0.5) !important;
+    border-color: #334155 !important;
+}
+.title-card-locked:hover {
+    transform: none !important;
+}
+
+/* 🌿 Cuteテーマ用：アコーディオン＆未解放称号の上書き設定 */
+.theme-cute .title-category-group {
+    border: 2px solid #ebdcc5 !important;
+    background: #ffffff !important;
+}
+.theme-cute .title-category-summary {
+    background: #fff9e8 !important;
+    color: #6d5440 !important;
+    border-bottom: 1px solid #ebdcc5 !important;
+}
+.theme-cute .title-category-group[open] .title-category-summary {
+    background: #fbc687 !important;
+    color: #ffffff !important;
+}
+.theme-cute .title-card-locked {
+    opacity: 0.55 !important;
+    filter: grayscale(0.7) !important;
+    background: #f3ebd9 !important;
+    border-color: #dcc6b5 !important;
+}
+.theme-cute .title-card-locked span {
+    color: #7d6f62 !important;
+}
+/* 📝 定期テスト対策用チェックボックスリスト */
+.term-section-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    margin: 6px 0;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.term-section-item:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: #3b82f6;
+}
+.term-section-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-right: 12px;
+    cursor: pointer;
+    accent-color: #2563eb;
+}
+.term-section-item label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #ffffff;
+    cursor: pointer;
+    flex: 1;
+}
+
+/* 🌿 Cuteテーマ用上書き */
+.theme-cute .term-section-item {
+    background: #ffffff !important;
+    border: 2px solid #ebdcc5 !important;
+}
+.theme-cute .term-section-item label {
+    color: #6d5440 !important;
+}
        </style>
 </head>
 <body>
@@ -879,12 +982,35 @@ body {
         </div>
     </div>
 
+    
+    <!-- 📝 定期テスト対策：複数分野選択画面 -->
+    <div id="term-test-section-screen" class="screen" style="display: none;">
+        <div id="student-badge-container-6" class="student-badge"></div>
+        <div class="flex-center" style="padding-top: 40px;">
+            <div style="width: 100%;">
+                <h2>定期テスト対策 📝</h2>
+                <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 15px;">出題させたい分野にチェックを入れてね（複数選択可）</p>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button class="btn" style="padding: 8px; font-size: 0.8rem; background: #334155; margin: 0;" onclick="toggleAllTermSections(true)">全選択</button>
+                    <button class="btn" style="padding: 8px; font-size: 0.8rem; background: #334155; margin: 0;" onclick="toggleAllTermSections(false)">全解除</button>
+                </div>
+
+                <div id="term-section-checkboxes" style="max-height: 320px; overflow-y: auto; text-align: left; padding: 5px; background: rgba(15, 23, 42, 0.6); border: 1px solid #1e293b; border-radius: 10px; margin-bottom: 15px;"></div>
+
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); font-size: 1.05rem;" onclick="confirmTermTestSections()">この分野で対策スタート！ ➡️</button>
+                <button class="btn back-btn" onclick="backToSubjectFromTermTest()">戻る</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 英語形式選択画面 -->
     <div id="english-sub-screen" class="screen" style="display: none;">
         <div id="student-badge-container-5" class="student-badge"></div>
         <div class="flex-center">
             <div>
                 <h2>形式を選んでね 🔤</h2>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 15px;" onclick="showTermTestSectionScreen()">📝 定期テスト対策（複数分野）</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%);" onclick="selectEnglishMode('日本語⇒英単語')">日本語 ⇒ 英単語</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%);" onclick="selectEnglishMode('英単語⇒日本語')">英単語 ⇒ 日本語</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);" onclick="selectEnglishMode('空欄補充')">空欄補充</button>
@@ -899,6 +1025,7 @@ body {
         <div class="flex-center">
             <div>
                 <h2>学年を選んでね</h2>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 15px;" onclick="showTermTestSectionScreen()">📝 定期テスト対策（複数分野）</button>
                 <button class="btn nav-btn" onclick="selectGrade('1')">中学1年</button>
                 <button class="btn nav-btn" onclick="selectGrade('2')">中学2年</button>
                 <button class="btn nav-btn" onclick="selectGrade('3')">中学3年</button>
@@ -913,6 +1040,7 @@ body {
         <div class="flex-center">
             <div>
                 <h2>分野を選んでね</h2>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 15px;" onclick="showTermTestSectionScreen()">📝 定期テスト対策（複数分野）</button>
                 <button class="btn nav-btn" onclick="selectSocialSub('geography')">地理</button>
                 <button class="btn nav-btn" onclick="selectSocialSub('history')">歴史</button>
                 <button class="btn nav-btn" onclick="selectSocialSub('civics')">公民</button>
@@ -1026,8 +1154,14 @@ body {
                     <button class="btn ans-btn" onclick="checkAnswer(2)">選択肢3</button>
                     <button class="btn ans-btn" onclick="checkAnswer(3)">選択肢4</button>
                 </div>
-                <div id="result" class="result"></div>
-                
+
+                <!-- 📝 定期テスト対策用：記述入力コンテナ -->
+                <div id="term-input-container" style="display: none; margin: 15px 0;">
+                    <input type="text" id="term-input-text" class="input-style input-dark" placeholder="ここに答えを入力..." style="margin-bottom: 10px;">
+                    <button class="btn nav-btn" id="term-submit-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);" onclick="checkTermAnswer()">回答を送信 ➡️</button>
+                </div>
+
+                <div id="result" class="result"></div>                
                 <div id="review-end-message" class="review-end-box" style="display: none; color:#fbbf24; font-weight:bold; margin-top:10px;">
                     🎉 復習タイム終了！よく頑張ったね！
                 </div>
@@ -1329,48 +1463,136 @@ body {
     let titleQueue = [];
     let isPendingReload = false; 
 
-    const TITLES_MASTER = {
-        "rate_1_1600": { name: "【覚醒の兆し】", glow: "", desc: "1科目でレート1600達成！" },
-        "rate_1_1800": { name: "【新進気鋭のブレーン】", glow: "", desc: "1科目でレート1800達成！" },
-        "rate_1_2000": { name: "【我が道を往く】", glow: "", desc: "1科目でレート2000達成！" },
-        "rate_1_2500": { name: "【飽くなき探求心】", glow: "", desc: "1科目でレート2500達成！" },
-        "rate_1_3000": { name: "【一騎当千の知将】", glow: "silver", desc: "1科目で驚異のレート3000達成！" },
-        "rate_2_1600": { name: "【超新星】", glow: "", desc: "2科目でレート1600達成！" },
-        "rate_2_1800": { name: "【知将来る】", glow: "", desc: "2科目でレート1800達成！" },
-        "rate_2_2000": { name: "【限界無きチャレンジャー】", glow: "", desc: "2科目でレート2000達成！" },
-        "rate_2_2500": { name: "【天辺に君臨せし者】", glow: "", desc: "2科目でレート2500達成！" },
-        "rate_2_4000": { name: "【Mr.TRIPLE】", glow: "gold", desc: "2科目で驚異のレート4000達成！" },
-        "rate_3_4000": { name: "【栄冠を極めし者】", glow: "rainbow", desc: "全3科目すべてでレート4000を達成した伝説の証！" },
-        "win_1": { name: "【初陣の勝者】", glow: "", desc: "対戦バトルで初めて勝利を収めた！" },
-        "win_10": { name: "【戦場のエリート】", glow: "", desc: "対戦バトルで通算10勝を達成！" },
-        "win_50": { name: "【百戦錬磨のディフェンダー】", glow: "", desc: "対戦バトルで通算50勝を達成！" },
-        "win_100": { name: "【不敗の軍神】", glow: "silver", desc: "対戦バトルで通算100勝を達成した歴戦の猛者！" },
-        "streak_3": { name: "【連勝スプリンター】", glow: "", desc: "対戦バトルで3連勝を記録！" },
-        "streak_5": { name: "【怒涛の進撃】", glow: "", desc: "対戦バトルで5連勝を記録！" },
-        "streak_10": { name: "【完全なる絶対領域】", glow: "", desc: "対戦バトルで大いなる10連勝を記録！" },
-        "streak_20": { name: "【唯我独尊】", glow: "", desc: "対戦バトルで圧倒的な20連勝を記録！" },
-        "streak_30": { name: "【常勝無敗の王】", glow: "gold", desc: "対戦バトルで前人未到の30連勝を達成せし覇王！" },
-        "combo_5": { name: "【コンボスターター】", glow: "", desc: "クイズで5コンボを達成！" },
-        "combo_10": { name: "【無傷の天才】", glow: "", desc: "クイズで10コンボを達成！" },
-        "combo_20": { name: "【ミスを知らぬ脳】", glow: "", desc: "クイズで20コンボを達成！" },
-        "combo_30": { name: "【終わらない神話】", glow: "", desc: "クイズで30コンボを達成！" },
-        "combo_50": { name: "【無限に広がる知能】", glow: "silver", desc: "ミスなしで驚異の50コンボを叩き出した天才！" },
-        "field_3": { name: "【ブレイクスルー】", glow: "", desc: "3つの分野で達成率100%を達成！" },
-        "field_5": { name: "【マルチ・タレント】", glow: "", desc: "5つの分野で達成率100%を達成！" },
-        "field_10": { name: "【オールラウンダー】", glow: "", desc: "10の分野で達成率100%を達成！" },
-        "field_15": { name: "【異次元の知能】", glow: "", desc: "15の分野で達成率100%を達成！" },
-        "field_all": { name: "【TRIPLE完全攻略読本】", glow: "gold", desc: "すべての収録分野で達成率100%を網羅した神！" },
-        "daily_1": { name: "【一歩目】", glow: "", desc: "デイリー学習ミッションを1回達成！" },
-        "daily_7": { name: "【継続の鉄人】", glow: "", desc: "デイリー学習ミッションを1週間（7回）継続！" },
-        "daily_30": { name: "【努力の王】", glow: "", desc: "デイリー学習ミッションを1ヶ月（30回）継続！" },
-        "fast_10": { name: "【光速のブレーン】", glow: "", desc: "10問すべてを3秒未満の超神速で正解した！" },
-        "time_morning": { name: "【暁の青鳥】", glow: "", desc: "朝の澄んだ時間（5時〜7時）にクイズをクリア！" },
-        "review_fail": { name: "【二度あることは三度ある】", glow: "", desc: "復習モードで見直した問題をさらに間違えてしまった…！" },
-        "time_midnight": { name: "【テスト前夜の悪あがき】", glow: "", desc: "深夜2時〜4時の静寂のなかでクイズをクリア！" },
-        "battle_clutch_win": { name: "【タッチの差の英雄】", glow: "", desc: "100ミリ秒以内の極限のスピード勝負を制して対戦に勝利した！" },
-        "battle_clutch_lose": { name: "【神に見放された1コマ】", glow: "", desc: "100ミリ秒以内の極限のスピード勝負に一歩及ばず敗北した…" }
-    };
+    // 🎫 対戦チケット管理システム（有効期限：3日間＝72時間）
+    const TICKET_EXPIRATION_MS = 3 * 24 * 60 * 60 * 1000;
+    // 有効なチケット一覧の取得（期限切れ自動削除・互換変換付き）
+    function getValidTickets() {
+        if (!studentKey) return [];
+        const rawData = localStorage.getItem(`quiz_battle_tickets_${studentKey}`);
+        if (!rawData) return [];
 
+        let ticketList = [];
+        try {
+            const parsed = JSON.parse(rawData);
+            if (Array.isArray(parsed)) {
+                ticketList = parsed;
+            } else if (typeof parsed === 'number' || !isNaN(parsed)) {
+                const count = parseInt(parsed);
+                const now = Date.now();
+                for (let i = 0; i < count; i++) {
+                    ticketList.push({ id: `legacy_${now}_${i}`, createdAt: now, expiresAt: now + TICKET_EXPIRATION_MS });
+                }
+            }
+        } catch (e) {
+            const count = parseInt(rawData) || 0;
+            const now = Date.now();
+            for (let i = 0; i < count; i++) {
+                ticketList.push({ id: `legacy_${now}_${i}`, createdAt: now, expiresAt: now + TICKET_EXPIRATION_MS });
+            }
+        }
+
+        const now = Date.now();
+        const validTickets = ticketList.filter(t => t.expiresAt && t.expiresAt > now);
+
+        if (validTickets.length !== ticketList.length || !rawData.startsWith('[')) {
+            localStorage.setItem(`quiz_battle_tickets_${studentKey}`, JSON.stringify(validTickets));
+        }
+
+        return validTickets;
+    }
+
+    // 期限付きチケットの追加（デフォルト3日間）
+    function addBattleTicket(days = 3) {
+        if (!studentKey) return;
+        const validTickets = getValidTickets();
+        const now = Date.now();
+        const expiresAt = now + (days * 24 * 60 * 60 * 1000);
+        validTickets.push({
+            id: `ticket_${now}_${Math.random().toString(36).substr(2, 5)}`,
+            createdAt: now,
+            expiresAt: expiresAt
+        });
+        localStorage.setItem(`quiz_battle_tickets_${studentKey}`, JSON.stringify(validTickets));
+    }
+
+    // チケットの消費（最も有効期限が近いものから優先消費）
+    function consumeBattleTicket() {
+        if (!studentKey) return false;
+        const validTickets = getValidTickets();
+        if (validTickets.length === 0) return false;
+
+        validTickets.sort((a, b) => a.expiresAt - b.expiresAt);
+        validTickets.shift();
+
+        localStorage.setItem(`quiz_battle_tickets_${studentKey}`, JSON.stringify(validTickets));
+        return true;
+    }
+
+    const TITLES_MASTER = {
+    // ■ レート系
+    "rate_1_1600": { name: "【覚醒の兆し】", glow: "", desc: "1科目でレート1600達成！", category: "レート" },
+    "rate_1_1800": { name: "【新進気鋭のブレーン】", glow: "", desc: "1科目でレート1800達成！", category: "レート" },
+    "rate_1_2000": { name: "【我が道を往く】", glow: "", desc: "1科目でレート2000達成！", category: "レート" },
+    "rate_1_2500": { name: "【飽くなき探求心】", glow: "", desc: "1科目でレート2500達成！", category: "レート" },
+    "rate_1_3000": { name: "【一騎当千の知将】", glow: "silver", desc: "1科目で驚異のレート3000達成！", category: "レート" },
+    "rate_2_1600": { name: "【超新星】", glow: "", desc: "2科目でレート1600達成！", category: "レート" },
+    "rate_2_1800": { name: "【知将来る】", glow: "", desc: "2科目でレート1800達成！", category: "レート" },
+    "rate_2_2000": { name: "【限界無きチャレンジャー】", glow: "", desc: "2科目でレート2000達成！", category: "レート" },
+    "rate_2_2500": { name: "【天辺に君臨せし者】", glow: "", desc: "2科目でレート2500達成！", category: "レート" },
+    "rate_2_4000": { name: "【Mr.TRIPLE】", glow: "gold", desc: "2科目で驚異のレート4000達成！", category: "レート" },
+    "rate_3_4000": { name: "【栄冠を極めし者】", glow: "rainbow", desc: "全3科目すべてでレート4000を達成した伝説の証！", category: "レート" },
+    // ■ 月間1位王者称号
+    "monthly_champion_sci": { name: "【理科の絶対王者】", glow: "gold", desc: "前月の理科レートランキングで見事月間1位を獲得した証！", category: "レート" },
+    "monthly_champion_soc": { name: "【社会の絶対王者】", glow: "gold", desc: "前月の社会レートランキングで見事月間1位を獲得した証！", category: "レート" },
+    "monthly_champion_eng": { name: "【英語の絶対王者】", glow: "gold", desc: "前月の英語レートランキングで見事月間1位を獲得した証！", category: "レート" },
+
+    // ■ 対戦・連勝系
+    "win_1": { name: "【初陣の勝者】", glow: "", desc: "対戦バトルで初めて勝利を収めた！", category: "対戦・連勝" },
+    "win_10": { name: "【戦場のエリート】", glow: "", desc: "対戦バトルで通算10勝を達成！", category: "対戦・連勝" },
+    "win_50": { name: "【百戦錬磨のディフェンダー】", glow: "", desc: "対戦バトルで通算50勝を達成！", category: "対戦・連勝" },
+    "win_100": { name: "【不敗の軍神】", glow: "silver", desc: "対戦バトルで通算100勝を達成した歴戦の猛者！", category: "対戦・連勝" },
+    "streak_3": { name: "【連勝スプリンター】", glow: "", desc: "対戦バトルで3連勝を記録！", category: "対戦・連勝" },
+    "streak_5": { name: "【怒涛の進撃】", glow: "", desc: "対戦バトルで5連勝を記録！", category: "対戦・連勝" },
+    "streak_10": { name: "【完全なる絶対領域】", glow: "", desc: "対戦バトルで大いなる10連勝を記録！", category: "対戦・連勝" },
+    "streak_20": { name: "【唯我独尊】", glow: "", desc: "対戦バトルで圧倒的な20連勝を記録！", category: "対戦・連勝" },
+    "streak_30": { name: "【常勝無敗の王】", glow: "gold", desc: "対戦バトルで前人未到の30連勝を達成せし覇王！", category: "対戦・連勝" },
+    "giant_kill": { name: "【ジャイアント・キリング】", glow: "silver", desc: "自分よりレートが200以上高い相手に勝利した！", category: "対戦・連勝" },
+    "friend_battle_5": { name: "【友情の架け橋】", glow: "", desc: "友達対戦モードで累計5回以上バトルした！", category: "対戦・連勝" },
+
+    // ■ コンボ・解答速度系
+    "combo_5": { name: "【コンボスターター】", glow: "", desc: "クイズで5コンボを達成！", category: "コンボ・解答速度" },
+    "combo_10": { name: "【無傷の天才】", glow: "", desc: "クイズで10コンボを達成！", category: "コンボ・解答速度" },
+    "combo_20": { name: "【ミスを知らぬ脳】", glow: "", desc: "クイズで20コンボを達成！", category: "コンボ・解答速度" },
+    "combo_30": { name: "【終わらない神話】", glow: "", desc: "クイズで30コンボを達成！", category: "コンボ・解答速度" },
+    "combo_50": { name: "【無限に広がる知能】", glow: "silver", desc: "ミスなしで驚異の50コンボを叩き出した天才！", category: "コンボ・解答速度" },
+    "fast_10": { name: "【光速のブレーン】", glow: "", desc: "10問すべてを3秒未満の超神速で正解した！", category: "コンボ・解答速度" },
+
+    // ■ 分野制覇系
+    "field_3": { name: "【ブレイクスルー】", glow: "", desc: "3つの分野で達成率100%を達成！", category: "分野制覇" },
+    "field_5": { name: "【マルチ・タレント】", glow: "", desc: "5つの分野で達成率100%を達成！", category: "分野制覇" },
+    "field_10": { name: "【オールラウンダー】", glow: "", desc: "10の分野で達成率100%を達成！", category: "分野制覇" },
+    "field_15": { name: "【異次元の知能】", glow: "", desc: "15の分野で達成率100%を達成！", category: "分野制覇" },
+    "field_all": { name: "【TRIPLE完全攻略読本】", glow: "gold", desc: "すべての収録分野で達成率100%を網羅した神！", category: "分野制覇" },
+
+    // ■ 学習・テスト系
+    "daily_1": { name: "【一歩目】", glow: "", desc: "デイリー学習ミッションを1回達成！", category: "学習・テスト" },
+    "daily_7": { name: "【継続の鉄人】", glow: "", desc: "デイリー学習ミッションを1週間（7回）継続！", category: "学習・テスト" },
+    "daily_30": { name: "【努力の王】", glow: "", desc: "デイリー学習ミッションを1ヶ月（30回）継続！", category: "学習・テスト" },
+    "test_perfect": { name: "【暗記の絶対神】", glow: "gold", desc: "記述形式の定期テスト対策でミスなし10問全問正解！", category: "学習・テスト" },
+    "test_multi_3": { name: "【マルチ分野の覇王】", glow: "", desc: "定期テスト対策で3分野以上同時に選択してクリア！", category: "学習・テスト" },
+    "phoenix": { name: "【不屈の鳳凰】", glow: "", desc: "復習タイムで10問全問正解してミスを完全克服！", category: "学習・テスト" },
+    "trinity": { name: "【三位一体】", glow: "", desc: "1日のうちに理科・社会・英語の3教科すべてをプレイ！", category: "学習・テスト" },
+
+    // ■ 隠し称号（未獲得時は ？？？？？？？ と表示）
+    "time_morning": { name: "【暁の青鳥】", glow: "", desc: "朝の澄んだ時間（5時〜7時）にクイズをクリア！", category: "隠し称号", secret: true },
+    "time_midnight": { name: "【テスト前夜の悪あがき】", glow: "", desc: "深夜2時〜4時の静寂のなかでクイズをクリア！", category: "隠し称号", secret: true },
+    "review_fail": { name: "【二度あることは三度ある】", glow: "", desc: "復習モードで見直した問題をさらに間違えてしまった…！", category: "隠し称号", secret: true },
+    "battle_clutch_win": { name: "【タッチの差の英雄】", glow: "", desc: "100ミリ秒以内の極限のスピード勝負を制して対戦に勝利した！", category: "隠し称号", secret: true },
+    "battle_clutch_lose": { name: "【神に見放された1コマ】", glow: "", desc: "100ミリ秒以内の極限のスピード勝負に一歩及ばず敗北した…", category: "隠し称号", secret: true },
+    "zorome_rate": { name: "【ゾロ目の奇跡】", glow: "silver", desc: "レートが奇跡的にゾロ目（1111, 2222等）になった！", category: "隠し称号", secret: true },
+    "lucky_777": { name: "【スリーセブン】", glow: "gold", desc: "通算正解数がちょうど777問に到達した！", category: "隠し称号", secret: true },
+    "speed_god": { name: "【ミリ秒の壁】", glow: "rainbow", desc: "問題回答速度1.0秒未満の超神速で正解した！", category: "隠し称号", secret: true }
+};
     // ========================================================
     // ⚙️ ミッションシステム（朝5:00リセット & 自動更新）
     // ========================================================
@@ -1696,6 +1918,25 @@ body {
         const screens = document.querySelectorAll('.screen'); screens.forEach(s => s.style.display = 'none'); 
         if (ghostTimerInterval) { clearTimeout(ghostTimerInterval); ghostTimerInterval = null; }
     }
+    // 🏆 月間1位称号の自動判定＆授与ロジック
+    function checkAndAwardMonthlyChampions() {
+        if (!studentId || allStudentsList.length === 0) return;
+
+        ['science', 'social', 'english'].forEach(subject => {
+            const rateKey = `${subject}Rate`;
+            // 全生徒データから最高レートを取得
+            const maxRate = Math.max(...allStudentsList.map(s => s[rateKey] || 1500));
+            // 自分の現在レートを取得
+            const myRate = parseInt(localStorage.getItem(`quiz_rate_${subject}_${studentKey}`) || '1500');
+
+            // 1500より大きく、かつ全生徒の中で最高値（同率1位含む）であれば授与
+            if (myRate > 1500 && myRate >= maxRate) {
+                if (subject === 'science') unlockTitle("monthly_champion_sci");
+                if (subject === 'social') unlockTitle("monthly_champion_soc");
+                if (subject === 'english') unlockTitle("monthly_champion_eng");
+            }
+        });
+    }
 
     function checkMonthlyReset() {
         if (!studentKey) return;
@@ -1710,7 +1951,11 @@ body {
         }
 
         // 実際に月が替わった場合のみ1500にリセット
+        // 実際に月が替わった場合のみ1500にリセット
         if (savedMonthString !== currentMonthString) {
+            // ★ リセット前に前月1位の判定・称号授与を実行
+            checkAndAwardMonthlyChampions();
+
             localStorage.setItem(`quiz_rate_science_${studentKey}`, '1500'); 
             localStorage.setItem(`quiz_rate_social_${studentKey}`, '1500'); 
             localStorage.setItem(`quiz_rate_english_${studentKey}`, '1500');
@@ -1769,14 +2014,14 @@ body {
             let remaining = getBattleRemainingCount();
             // 💡 対戦回数が0回になってしまった場合
             if (remaining <= 0) {
-                let tickets = parseInt(localStorage.getItem(`quiz_battle_tickets_${studentKey}`) || '0');
+                let validTickets = getValidTickets();
                 // チケットを持っていれば使用を確認
-                if (tickets > 0) {
-                    if (confirm(`本日の対戦上限（3回）に達しています。\n🎫対戦チケットを1枚使って回数を1回増やしますか？\n(所持チケット: ${tickets}枚)`)) {
-                        tickets--;
-                        localStorage.setItem(`quiz_battle_tickets_${studentKey}`, String(tickets));
-                        localStorage.setItem(`quiz_battle_count_${studentKey}`, String(remaining + 1));
-                        alert("対戦回数が1回回復しました！さあ、ライバルとのバトルに挑戦しよう！⚔️");
+                if (validTickets.length > 0) {
+                    if (confirm(`本日の対戦上限（3回）に達しています。\n🎫対戦チケットを1枚使って回数を1回増やしますか？\n(所持チケット: ${validTickets.length}枚 / 有効期限3日間)`)) {
+                        if (consumeBattleTicket()) {
+                            localStorage.setItem(`quiz_battle_count_${studentKey}`, String(remaining + 1));
+                            alert("対戦回数が1回回復しました！さあ、ライバルとのバトルに挑戦しよう！⚔️");
+                        }
                     } else {
                         return; // キャンセルしたらそのままメニューに留まる
                     }
@@ -1789,7 +2034,6 @@ body {
         isMainMenuBlocked = false;
         currentMode = mode; startLearningMode(); 
     }
-
     function startLearningMode() {
         hideAllScreens();
         document.getElementById('subject-screen').style.display = 'block';
@@ -2095,18 +2339,19 @@ body {
         if (currentMode === "battle") {
             let remaining = getBattleRemainingCount();
             if (remaining <= 0) {
-                let tickets = parseInt(localStorage.getItem(`quiz_battle_tickets_${studentKey}`) || '0');
-                if (tickets > 0) {
-                    if (confirm(`本日の対戦上限（3回）に達しています。\n🎫対戦チケットを1枚使って回数を1回増やしますか？\n(所持チケット: ${tickets}枚)`)) {
-                        tickets--;
-                        localStorage.setItem(`quiz_battle_tickets_${studentKey}`, String(tickets));
-                        localStorage.setItem(`quiz_battle_count_${studentKey}`, String(remaining + 1));
-                        alert("対戦回数が1回回復しました！さあ、ライバルとのバトルに挑戦しよう！⚔️");
-                        updateAllStudentBadges();
-                    } else {
-                        return;
-                    }
-                } else {
+                let validTickets = getValidTickets();
+if (validTickets.length > 0) {
+    if (confirm(`本日の対戦上限（3回）に達しています。\n🎫対戦チケットを1枚使って回数を1回増やしますか？\n(所持チケット: ${validTickets.length}枚 / 有効期限3日間)`)) {
+        if (consumeBattleTicket()) {
+            localStorage.setItem(`quiz_battle_count_${studentKey}`, String(remaining + 1));
+            alert("対戦回数が1回回復しました！さあ、ライバルとのバトルに挑戦しよう！⚔️");
+            updateAllStudentBadges();
+        }
+    } else {
+        return;
+    }
+}
+ else {
                     alert("本日の対戦上限（3回）に達しました。また明日挑戦してね！\n🎯ミッションをクリアすると対戦チケットが手に入るよ！"); 
                     backToMainMenu(); 
                     return; 
@@ -2458,7 +2703,12 @@ body {
 
         if (!isReviewMode) {
             document.getElementById('progress').innerText = `${currentQuestionIndex + 1} / ${filteredQuizData.length} 問目`;
-            const comboDiv = document.getElementById('combo-alert'); comboDiv.innerText = currentCombo > 0 ? `🔥 ${currentCombo}コンボ中！` : "";
+            const comboDiv = document.getElementById('combo-alert'); 
+            if (currentMode === "term_test") {
+                comboDiv.innerText = termCombo > 0 ? `🔥 記述 ${termCombo}コンボ中！` : "";
+            } else {
+                comboDiv.innerText = currentCombo > 0 ? `🔥 ${currentCombo}コンボ中！` : "";
+            }
             const stats = JSON.parse(localStorage.getItem(`quiz_perf_stats_` + studentKey) || '{}');
             const count = (stats[currentQuiz.question] && stats[currentQuiz.question].wrong_count) ? stats[currentQuiz.question].wrong_count : 0;
             const alertDiv = document.getElementById('wrong-alert'); alertDiv.innerText = count > 0 ? `⚠️ 過去に ${count} 回間違えた問題です！` : "";
@@ -2469,6 +2719,19 @@ body {
             document.getElementById('wrong-alert').innerText = "";
             document.getElementById('vs-live-panel').style.display = 'none'; 
             document.getElementById('quiz-abort-btn').style.display = 'none'; 
+        }
+        // 定期テスト対策（記述モード）と通常モードのUI切替
+        if (currentMode === "term_test" && !isReviewMode) {
+            document.getElementById('answers').style.display = 'none';
+            document.getElementById('term-input-container').style.display = 'block';
+            const termInput = document.getElementById('term-input-text');
+            termInput.value = "";
+            termInput.disabled = false;
+            document.getElementById('term-submit-btn').disabled = false;
+            setTimeout(() => termInput.focus(), 150);
+        } else {
+            document.getElementById('answers').style.display = 'block';
+            document.getElementById('term-input-container').style.display = 'none';
         }
 
         document.getElementById('question').innerText = currentQuiz.question;
@@ -2655,7 +2918,7 @@ body {
         document.getElementById('current-score').innerText = score; document.getElementById('total-questions').innerText = totalQ; 
         document.getElementById('current-accuracy').innerText = `${currentAccuracy}%`;
         const currentBar = document.getElementById('current-accuracy-bar'); currentBar.style.width = `${currentAccuracy}%`; currentBar.style.backgroundColor = getGaugeColor(currentAccuracy);
-        document.getElementById('max-combo-score').innerText = maxCombo;
+        document.getElementById('max-combo-score').innerText = (currentMode === "term_test") ? maxTermCombo : maxCombo;
         checkMonthlyReset();
 
         const banner = document.getElementById('battle-result-banner');
@@ -2741,10 +3004,18 @@ body {
 
             let count = parseInt(localStorage.getItem(`quiz_battle_count_` + studentKey) || '3');
             localStorage.setItem(`quiz_battle_count_` + studentKey, String(Math.max(0, count - 1)));
-        } else {
+       } else {
             rivalLine.style.display = 'none'; banner.style.display = 'none';
             
-            if (isCurrentSectionPerfect) {
+            if (currentMode === "term_test") {
+                // 定期テスト対策モードのレート計算（基本点 ＋ 専用コンボボーナス ＋ 複数選択分野ボーナス）
+                const baseRateChange = score - 5;
+                const useCombo = maxTermCombo;
+                comboBonus = useCombo >= 30 ? 6 : (useCombo >= 5 ? Math.floor(useCombo / 5) : 0);
+                uniqueSectionsCount = selectedTermSections.length;
+                fieldBonus = uniqueSectionsCount > 1 ? Math.min(uniqueSectionsCount - 1, 5) : 0;
+                totalRateChange = baseRateChange + comboBonus + fieldBonus;
+            } else if (isCurrentSectionPerfect) {
                 const baseRateChange = score - 9; 
                 
                 if (score <= 8) {
@@ -2765,7 +3036,6 @@ body {
                 totalRateChange = baseRateChange + comboBonus + fieldBonus;
             }
         }
-
         let myRate = parseInt(localStorage.getItem(`quiz_rate_${selectedSubject}_` + studentKey) || '1500');
         myRate += totalRateChange; localStorage.setItem(`quiz_rate_${selectedSubject}_` + studentKey, myRate);
 
@@ -2815,7 +3085,11 @@ body {
 
         let isAllFast = currentPlayerRoundLogs.length === 10 && currentPlayerRoundLogs.every(log => log.isCorrect && log.timeMs < 3000);
         if (isAllFast) unlockTitle("fast_10");
-
+        // 📝 定期テスト対策用称号の解放判定
+        if (currentMode === "term_test") {
+            if (maxTermCombo >= 30) unlockTitle("test_perfect"); // 記述30コンボ達成で【暗記王】
+            if (selectedTermSections.length >= 3) unlockTitle("test_multi_3"); // 3分野以上選択クリアで【マルチ分野の覇王】
+        }
         const rSci = parseInt(localStorage.getItem(`quiz_rate_science_${studentKey}`) || '1500');
         const rSoc = parseInt(localStorage.getItem(`quiz_rate_social_${studentKey}`) || '1500');
         const rEng = parseInt(localStorage.getItem(`quiz_rate_english_${studentKey}`) || '1500');
@@ -2926,7 +3200,7 @@ body {
     
         if (studentKey) {
             const remaining = getBattleRemainingCount();
-            const tickets = parseInt(localStorage.getItem(`quiz_battle_tickets_${studentKey}`) || '0');
+            const tickets = getValidTickets().length;
             const countEl = document.getElementById('menu-battle-count');
             if (countEl) {
                 countEl.innerText = `残り ${remaining} 回 / 🎫 ${tickets}枚`;
@@ -2966,7 +3240,7 @@ body {
         
         if (currentMode === "battle") {
             const remaining = getBattleRemainingCount();
-            const tickets = parseInt(localStorage.getItem(`quiz_battle_tickets_${studentKey}`) || '0');
+            const tickets = getValidTickets().length;
             countDisplay.innerText = `⚠️ 残り対戦回数: ${remaining}回 / 🎫 ${tickets}枚`;
             countDisplay.style.display = "block";
         } else {
@@ -3175,28 +3449,51 @@ body {
     }
 
     function showTitleListScreen() {
-        currentMode = "title-list";
-        hideAllScreens();
-        document.getElementById('title-list-screen').style.display = 'block';
-        const container = document.getElementById('unlocked-titles-container');
-        container.innerHTML = "";
-        
-        if (!studentKey) {
-            container.innerHTML = "<div class='score-line' style='text-align:center; color:#64748b; padding:20px 0;'>ログインが必要です。</div>";
-            return;
-        }
+    currentMode = "title-list";
+    hideAllScreens();
+    document.getElementById('title-list-screen').style.display = 'block';
+    const container = document.getElementById('unlocked-titles-container');
+    container.innerHTML = "";
+    
+    if (!studentKey) {
+        container.innerHTML = "<div class='score-line' style='text-align:center; color:#64748b; padding:20px 0;'>ログインが必要です。</div>";
+        return;
+    }
 
-        let unlocked = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]");
-        if (unlocked.length === 0) {
-            container.innerHTML = "<div class='score-line' style='text-align:center; color:#64748b; padding:40px 0; line-height:1.6;'>まだ獲得した称号はありません。<br>クイズや対戦バトルで条件を達成しよう！🔥</div>";
-            return;
-        }
+    let unlocked = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]");
 
-        unlocked.forEach(id => {
+    // カテゴリ順序の定義
+    const categories = ["レート", "対戦・連勝", "コンボ・解答速度", "分野制覇", "学習・テスト", "隠し称号"];
+    
+    categories.forEach(catName => {
+        const catTitles = Object.keys(TITLES_MASTER).filter(key => TITLES_MASTER[key].category === catName);
+        if (catTitles.length === 0) return;
+
+        // カテゴリ内での獲得数を計算
+        const unlockedCountInCat = catTitles.filter(key => unlocked.includes(key)).length;
+
+        // アコーディオン要素作成
+        const details = document.createElement('details');
+        details.className = "title-category-group";
+        if (catName === "隠し称号" || unlockedCountInCat > 0) details.open = true;
+
+        const summary = document.createElement('summary');
+        summary.className = "title-category-summary";
+        summary.innerHTML = `<span>📁 ${catName}</span><span style="font-size:0.8rem; opacity:0.8;">${unlockedCountInCat} / ${catTitles.length} 獲得</span>`;
+        details.appendChild(summary);
+
+        const content = document.createElement('div');
+        content.className = "title-category-content";
+
+        catTitles.forEach(id => {
             const master = TITLES_MASTER[id];
-            if (master) {
-                const card = document.createElement('div');
-                card.className = "section-card";
+            const isUnlocked = unlocked.includes(id);
+
+            const card = document.createElement('div');
+            card.className = "section-card";
+            
+            if (isUnlocked) {
+                // 🔓 解放済み表示
                 card.style.borderLeft = "4px solid #eab308";
                 card.onclick = () => openTitleDetailPopup(id);
                 
@@ -3212,11 +3509,36 @@ body {
                         <span style="color:#64748b; font-size:0.75rem; font-weight:bold;">🔍 条件を見る</span>
                     </div>
                 `;
-                container.appendChild(card);
+            } else {
+                // 🔒 未解放表示
+                card.classList.add("title-card-locked");
+                
+                if (master.secret) {
+                    // 隠し称号の未解放表示（タップ不可）
+                    card.innerHTML = `
+                        <div class="section-card-title" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#94a3b8;">🔒 ？？？？？？？</span>
+                            <span style="color:#64748b; font-size:0.75rem; font-weight:bold;">未獲得</span>
+                        </div>
+                    `;
+                } else {
+                    // 通常称号の未解放表示（タップで獲得条件を確認可能）
+                    card.onclick = () => openTitleDetailPopup(id);
+                    card.innerHTML = `
+                        <div class="section-card-title" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#cbd5e1;">🔒 ${master.name}</span>
+                            <span style="color:#64748b; font-size:0.75rem; font-weight:bold;">🔍 条件を見る</span>
+                        </div>
+                    `;
+                }
             }
+            content.appendChild(card);
         });
-    }
 
+        details.appendChild(content);
+        container.appendChild(details);
+    });
+}
     function openTitleDetailPopup(titleId) {
         const master = TITLES_MASTER[titleId];
         if (!master) return;
@@ -3595,9 +3917,7 @@ body {
             if (m.current >= m.target && !data.notifiedMissions.includes(m.id)) {
                 data.notifiedMissions.push(m.id);
                 missionQueue.push(m.text);
-                let tickets = parseInt(localStorage.getItem(`quiz_battle_tickets_${studentKey}`) || '0');
-                tickets++;
-                localStorage.setItem(`quiz_battle_tickets_${studentKey}`, String(tickets));
+                addBattleTicket(3); // 有効期限3日間のチケットを付与
                 newlyCleared = true;
             }
         });
@@ -3619,6 +3939,237 @@ body {
         document.getElementById('mission-clear-popup').style.display = 'none';
         showNextMissionFromQueue();
     }
+    // 📝 表記揺れ吸収用テキスト正規化関数
+    function normalizeText(str) {
+        if (!str) return "";
+        let s = String(str).trim();
+        // 全角英数字 -> 半角
+        s = s.replace(/[Ａ-Ｚａ-ｚ０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+        // カタカナ -> ひらがな
+        s = s.replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        // スペース（全角・半角）削除
+        s = s.replace(/[\s ]/g, "");
+        // 記号や読点・句点の削除
+        s = s.replace(/[・,.\/#!$%\^&\*;:{}=\-_`~()\'\"。、ー-]/g, "");
+        return s.toLowerCase();
+    } 
+    // 📝 定期テスト専用コンボ変数と保存・読込関数
+    let termCombo = 0;
+    let maxTermCombo = 0;
+
+    function saveTermCombo() {
+        if (!studentKey) return;
+        localStorage.setItem(`quiz_current_term_combo_${studentKey}`, termCombo);
+        localStorage.setItem(`quiz_max_term_combo_${studentKey}`, maxTermCombo);
+    }
+
+    function loadTermCombo() {
+        if (!studentKey) return;
+        termCombo = parseInt(localStorage.getItem(`quiz_current_term_combo_${studentKey}`) || '0');
+        maxTermCombo = parseInt(localStorage.getItem(`quiz_max_term_combo_${studentKey}`) || '0');
+    }
+
+    // 定期テスト対策クイズの開始
+    function startTermTestQuiz() {
+        isDataSubmitted = false;
+        currentQuestionIndex = 0;
+        score = 0;
+        wrongQuestionsList = [];
+        roundTotalTimeMs = 0;
+        currentPlayerRoundLogs = [];
+        isReviewMode = false;
+        reviewQuizData = [];
+        reviewQuestionIndex = 0;
+        document.getElementById('review-end-message').style.display = 'none';
+
+        loadTermCombo(); // ★ 定期テスト専用コンボの読込
+        maxTermCombo = termCombo;
+
+        hideAllScreens();
+        document.getElementById('quiz-screen').style.display = 'block';
+        document.getElementById('vs-live-panel').style.display = 'none';
+
+        saveSuspendedSession(false);
+        showQuestion();
+    }
+    // 記述回答の正誤判定
+    function checkTermAnswer() {
+        document.body.style.pointerEvents = "none";
+        const answerTimeMs = Date.now() - questionStartTime;
+        roundTotalTimeMs += answerTimeMs;
+
+        const currentQuiz = filteredQuizData[currentQuestionIndex];
+        const resultDiv = document.getElementById('result');
+        const termInput = document.getElementById('term-input-text');
+        const userVal = termInput.value.trim();
+
+        termInput.disabled = true;
+        document.getElementById('term-submit-btn').disabled = true;
+
+        // 正解文字列の取得（選択肢問ならchoices[correct]、単語問ならcorrectText）
+        let correctStr = (currentQuiz.type === "en_to_ja" || currentQuiz.type === "ja_to_en") 
+            ? currentQuiz.correctText 
+            : currentQuiz.choices[currentQuiz.correct];
+
+        let isCorrect = (normalizeText(userVal) === normalizeText(correctStr));
+
+        currentPlayerRoundLogs.push({ isCorrect: isCorrect, timeMs: answerTimeMs });
+
+        const qSection = currentQuiz.section || "その他";
+        const summaryKey = `${selectedSubject}_${selectedGrade || "common"}_${qSection}`;
+        if (!dailySummaryData[summaryKey]) { dailySummaryData[summaryKey] = { grade: selectedSubject, section: qSection, correct: 0, total: 0 }; }
+        dailySummaryData[summaryKey].total++;
+
+        let stats = JSON.parse(localStorage.getItem(`quiz_perf_stats_` + studentKey) || '{}');
+        if (!stats[currentQuiz.question]) { stats[currentQuiz.question] = { status: 'unseen', best_time: 999999, wrong_count: 0 }; }
+
+        const comboDiv = document.getElementById('combo-alert');
+
+        if (isCorrect) {
+            resultDiv.innerText = `⭕ 正解！ (${(answerTimeMs / 1000).toFixed(2)}秒)\n解答: ${correctStr}`;
+            resultDiv.style.color = "#10b981";
+            score++;
+            const overlay = document.getElementById('correct-overlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => { overlay.style.display = 'none'; }, 500);
+
+            // ★ 定期テスト専用コンボ加算
+            termCombo++;
+            if (termCombo > maxTermCombo) { maxTermCombo = termCombo; }
+            comboDiv.innerText = `🔥 記述 ${termCombo}コンボ中！`;
+            saveTermCombo();
+
+            dailySummaryData[summaryKey].correct++;
+            stats[currentQuiz.question].status = 'slow_correct';
+            if (answerTimeMs < stats[currentQuiz.question].best_time) { stats[currentQuiz.question].best_time = answerTimeMs; }
+        } else {
+            resultDiv.innerText = `❌ 不正解... (正解: ${correctStr})`;
+            resultDiv.style.color = "#ef4444";
+
+            // ★ 定期テスト専用コンボリセット
+            termCombo = 0;
+            comboDiv.innerText = "❌ コンボ終了！";
+            saveTermCombo();
+
+            wrongQuestionsList.push({ question: currentQuiz.question, yourAnswer: userVal || "(未入力)", correctAnswer: correctStr, explanation: currentQuiz.explanation });
+            stats[currentQuiz.question].wrong_count++;
+            stats[currentQuiz.question].status = 'wrong';
+            reviewQuizData.push(currentQuiz);
+        }
+        localStorage.setItem(`quiz_perf_stats_` + studentKey, JSON.stringify(stats));
+        localStorage.setItem(`quiz_daily_summary_` + studentKey, JSON.stringify(dailySummaryData));
+        saveSuspendedSession(true);
+
+        document.getElementById('next-btn').innerText = "次へ ➡️";
+        document.getElementById('next-btn').style.background = "";
+        document.getElementById('next-btn').style.color = "#ffffff";
+        document.getElementById('next-btn').style.pointerEvents = "auto";
+        document.getElementById('next-btn').style.display = 'block';
+    }
+    // 📝 定期テスト対策：選択された複数分野のリスト
+    let selectedTermSections = [];
+
+    // 複数分野選択画面の表示
+    function showTermTestSectionScreen() {
+        currentMode = "term_test";
+        hideAllScreens();
+        
+        const container = document.getElementById('term-section-checkboxes');
+        container.innerHTML = "";
+
+        // 選択中教科の問題データを収集して分野一覧を抽出
+        let pool = [];
+        if (selectedSubject === "science") {
+            ["1", "2", "3"].forEach(g => { pool = [...pool, ...(allQuizData[`science_${g}`] || [])]; });
+        } else if (selectedSubject === "social") {
+            ["geography", "history", "civics"].forEach(g => { pool = [...pool, ...(allQuizData[`social_${g}`] || [])]; });
+        } else if (selectedSubject === "english") {
+            ["1", "2", "3", "4", "5"].forEach(g => {
+                pool = [...pool, ...(allQuizData[`english_word_${g}`] || []), ...(allQuizData[`english_grammar_${g}`] || [])];
+            });
+        }
+
+        const sectionsSet = new Set();
+        pool.forEach(q => { if (q.section) sectionsSet.add(q.section); });
+
+        if (sectionsSet.size === 0) {
+            container.innerHTML = "<div style='padding:15px; color:#94a3b8;'>利用可能な分野がありません。</div>";
+        } else {
+            sectionsSet.forEach(secName => {
+                const item = document.createElement('div');
+                item.className = "term-section-item";
+                item.onclick = (e) => {
+                    if (e.target.tagName !== 'INPUT') {
+                        const cb = item.querySelector('input');
+                        cb.checked = !cb.checked;
+                    }
+                };
+                item.innerHTML = `
+                    <input type="checkbox" value="${secName}" class="term-sec-cb">
+                    <label>${secName}</label>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        document.getElementById('term-test-section-screen').style.display = 'block';
+        updateAllStudentBadges();
+    }
+
+    // 全選択 / 全解除
+    function toggleAllTermSections(select) {
+        const checkboxes = document.querySelectorAll('.term-sec-cb');
+        checkboxes.forEach(cb => cb.checked = select);
+    }
+
+    // 分野選択の確定＆問題抽出
+    function confirmTermTestSections() {
+        const checkboxes = document.querySelectorAll('.term-sec-cb:checked');
+        selectedTermSections = Array.from(checkboxes).map(cb => cb.value);
+
+        if (selectedTermSections.length === 0) {
+            alert("少なくとも1つの分野にチェックを入れてください。");
+            return;
+        }
+
+        // 選択された複数分野から問題プールを構築
+        let pool = [];
+        if (selectedSubject === "science") {
+            ["1", "2", "3"].forEach(g => { pool = [...pool, ...(allQuizData[`science_${g}`] || [])]; });
+        } else if (selectedSubject === "social") {
+            ["geography", "history", "civics"].forEach(g => { pool = [...pool, ...(allQuizData[`social_${g}`] || [])]; });
+        } else if (selectedSubject === "english") {
+            ["1", "2", "3", "4", "5"].forEach(g => {
+                pool = [...pool, ...(allQuizData[`english_word_${g}`] || []), ...(allQuizData[`english_grammar_${g}`] || [])];
+            });
+        }
+
+        // チェックされた分野の問題のみフィルター
+        let matchedQuestions = pool.filter(q => selectedTermSections.includes(q.section));
+        
+        if (matchedQuestions.length === 0) {
+            alert("選択した分野に問題が見つかりませんでした。");
+            return;
+        }
+
+        // シャッフルして最大10問を抽出
+        for (let i = matchedQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [matchedQuestions[i], matchedQuestions[j]] = [matchedQuestions[j], matchedQuestions[i]];
+        }
+        filteredQuizData = matchedQuestions.slice(0, 10);
+        selectedSectionName = `定期テスト対策 (${selectedTermSections.length}分野)`;
+
+        startTermTestQuiz();
+    }
+
+    function backToSubjectFromTermTest() {
+        hideAllScreens();
+        if (selectedSubject === 'science') document.getElementById('grade-screen').style.display = 'block';
+        else if (selectedSubject === 'english') showEnglishSubScreen();
+        else document.getElementById('social-sub-screen').style.display = 'block';
+        updateAllStudentBadges();
+    }
 
     // イベントリスナー設定
     document.addEventListener('click', function() {
@@ -3627,7 +4178,12 @@ body {
     });
 
     document.getElementById('student-id-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') loginStudent(); });
-    document.getElementById('student-name-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') loginStudent(); });
+document.getElementById('student-name-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') loginStudent(); });
+document.getElementById('term-input-text').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && !document.getElementById('term-input-text').disabled) {
+        checkTermAnswer();
+    }
+});
     function toggleTheme() {
         const currentTheme = localStorage.getItem("quiz_app_theme") || "cyber";
         const newTheme = (currentTheme === "cyber") ? "cute" : "cyber";
