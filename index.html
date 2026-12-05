@@ -1447,6 +1447,15 @@ body {
     let isDataSubmitted = false; 
 
     const FAST_ANSWER_THRESHOLD = 3000;
+    const MAX_ANSWER_TIME_MS = 60000; // 1問あたりの記録上限（60秒）
+
+    // ⏱️ 解答時間を安全に計算する（開始時刻が未記録・異常値なら上限に置き換え）
+    function getSafeAnswerTimeMs() {
+        if (!questionStartTime || questionStartTime <= 0) return MAX_ANSWER_TIME_MS;
+        const t = Date.now() - questionStartTime;
+        if (!isFinite(t) || t < 0) return MAX_ANSWER_TIME_MS;
+        return Math.min(t, MAX_ANSWER_TIME_MS);
+    }
     const PERFORMANCE_WEIGHTS = { 'unseen': 100, 'wrong': 60, 'slow_correct': 20, 'fast_correct': 1 };
     let questionStartTime = 0;
     let roundTotalTimeMs = 0;
@@ -2688,7 +2697,7 @@ if (validTickets.length > 0) {
         let subjectLabel = selectedSubject === "social" ? "社会" : (selectedSubject === "english" ? "英語" : "理科");
         
         if (!isReviewMode && isCurrentSectionPerfect) {
-            document.getElementById('quiz-rate-display').innerText = `🚨 完璧分野を防衛中！現在の${subjectLabel}レート: ${myRate}`;
+            document.getElementById('quiz-rate-display').innerText = `👑 マスター済み！ボーナスは付かないよ。達成率の低い分野でボーナスを狙おう！（${subjectLabel}レート: ${myRate}）`;
             document.getElementById('quiz-rate-display').style.color = "#ef4444";
         } else {
             document.getElementById('quiz-rate-display').innerText = `📈 現在の${subjectLabel}レート: ${myRate}`;
@@ -2706,6 +2715,8 @@ if (validTickets.length > 0) {
             const comboDiv = document.getElementById('combo-alert'); 
             if (currentMode === "term_test") {
                 comboDiv.innerText = termCombo > 0 ? `🔥 記述 ${termCombo}コンボ中！` : "";
+            } else if (isCurrentSectionPerfect) {
+                comboDiv.innerText = `👑 マスター済み分野（コンボ ${currentCombo} をキープ中）`;
             } else {
                 comboDiv.innerText = currentCombo > 0 ? `🔥 ${currentCombo}コンボ中！` : "";
             }
@@ -2745,7 +2756,7 @@ if (validTickets.length > 0) {
 
     function checkAnswer(selectedIndex) {
         document.body.style.pointerEvents = "none";
-        const answerTimeMs = Date.now() - questionStartTime; 
+        const answerTimeMs = getSafeAnswerTimeMs(); 
         if(!isReviewMode) roundTotalTimeMs += answerTimeMs;
         
         const currentQuiz = isReviewMode ? reviewQuizData[reviewQuestionIndex] : filteredQuizData[currentQuestionIndex]; 
@@ -2771,9 +2782,13 @@ if (validTickets.length > 0) {
             if (isCorrect) {
                 resultDiv.innerText = `⭕ 正解！ (${(answerTimeMs / 1000).toFixed(2)}秒)`; resultDiv.style.color = "#10b981"; score++;
                 const overlay = document.getElementById('correct-overlay'); overlay.style.display = 'flex'; setTimeout(() => { overlay.style.display = 'none'; }, 500);
-                currentCombo++; if (currentCombo > maxCombo) { maxCombo = currentCombo; } comboDiv.innerText = `🔥 ${currentCombo}コンボ中！`;
-                
-                saveCombo();
+                if (isCurrentSectionPerfect) {
+                    // 👑 マスター済み分野：コンボは変化しない
+                    comboDiv.innerText = `👑 マスター済み分野（コンボ ${currentCombo} をキープ中）`;
+                } else {
+                    currentCombo++; if (currentCombo > maxCombo) { maxCombo = currentCombo; } comboDiv.innerText = `🔥 ${currentCombo}コンボ中！`;
+                    saveCombo();
+                }
                 
                 dailySummaryData[summaryKey].correct++;
                 currentStatus = (answerTimeMs <= FAST_ANSWER_THRESHOLD) ? 'fast_correct' : 'slow_correct';
@@ -2784,16 +2799,19 @@ if (validTickets.length > 0) {
                 // ⚙️ ウィークリーミッション④: 「20コンボ」の自動計算
                 const mData = getMissionProgress();
                 mData.weekly.total_correct = (mData.weekly.total_correct || 0) + 1;
-                if (currentCombo >= 20) {
+                if (!isCurrentSectionPerfect && currentCombo >= 20) {
                     mData.weekly.max_combo_reached = Math.max(mData.weekly.max_combo_reached || 0, currentCombo);
                 }
                 saveMissionProgress(mData);
 
             } else {
                 resultDiv.innerText = "❌ 不正解..."; buttons[selectedIndex].classList.add('wrong-choice');
-                currentCombo = 0; comboDiv.innerText = "❌ コンボ終了！";
-                
-                saveCombo();
+                if (isCurrentSectionPerfect) {
+                    comboDiv.innerText = `👑 マスター済み分野（コンボ ${currentCombo} をキープ中）`;
+                } else {
+                    currentCombo = 0; comboDiv.innerText = "❌ コンボ終了！";
+                    saveCombo();
+                }
                 
                 wrongQuestionsList.push({ question: currentQuiz.question, yourAnswer: currentQuiz.choices[selectedIndex], correctAnswer: currentQuiz.choices[currentQuiz.correct], explanation: currentQuiz.explanation });
                 stats[currentQuiz.question].wrong_count++; stats[currentQuiz.question].status = 'wrong';
@@ -3023,10 +3041,10 @@ if (validTickets.length > 0) {
                     fieldBonus = 0;
                     totalRateChange = baseRateChange * 2; 
                 } else {
-                    comboBonus = maxCombo >= 30 ? 6 : (maxCombo >= 5 ? Math.floor(maxCombo / 5) : 0);
-                    uniqueSectionsCount = Object.keys(dailySummaryData).length;
-                    fieldBonus = uniqueSectionsCount > 1 ? Math.min(uniqueSectionsCount - 1, 5) : 0; 
-                    totalRateChange = baseRateChange + comboBonus + fieldBonus;
+                    // 👑 マスター済み分野：コンボ・複数分野ボーナスは付かない（10問正解で+1）
+                    comboBonus = 0;
+                    fieldBonus = 0;
+                    totalRateChange = baseRateChange;
                 }
             } else {
                 const baseRateChange = score - 5;
@@ -3972,6 +3990,7 @@ if (validTickets.length > 0) {
     // 定期テスト対策クイズの開始
     function startTermTestQuiz() {
         isDataSubmitted = false;
+        isCurrentSectionPerfect = false;
         currentQuestionIndex = 0;
         score = 0;
         wrongQuestionsList = [];
@@ -3995,7 +4014,7 @@ if (validTickets.length > 0) {
     // 記述回答の正誤判定
     function checkTermAnswer() {
         document.body.style.pointerEvents = "none";
-        const answerTimeMs = Date.now() - questionStartTime;
+        const answerTimeMs = getSafeAnswerTimeMs();
         roundTotalTimeMs += answerTimeMs;
 
         const currentQuiz = filteredQuizData[currentQuestionIndex];
