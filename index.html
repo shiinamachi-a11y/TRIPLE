@@ -1456,6 +1456,25 @@ body {
         if (!isFinite(t) || t < 0) return MAX_ANSWER_TIME_MS;
         return Math.min(t, MAX_ANSWER_TIME_MS);
     }
+    const BATTLE_UNLOCK_RATE = 25; // ⚔️ この達成率（%）以上の分野だけ対戦できる
+
+    // 分野の達成率（%）とクリア数を計算する
+    function getSectionProgress(sectionName) {
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const qs = quizData.filter(q => q.section === sectionName);
+        const total = qs.length;
+        const cleared = qs.filter(q => stats[q.question] && stats[q.question].status?.includes('correct')).length;
+        const accuracy = total > 0 ? Math.round((cleared / total) * 100) : 0;
+        const needToUnlock = Math.max(0, Math.ceil(total * BATTLE_UNLOCK_RATE / 100) - cleared);
+        return { total, cleared, accuracy, needToUnlock };
+    }
+    function isBattleUnlocked(sectionName) {
+        return getSectionProgress(sectionName).accuracy >= BATTLE_UNLOCK_RATE;
+    }
+    function showBattleLockedAlert(sectionName) {
+        const p = getSectionProgress(sectionName);
+        alert(`🔒 「${sectionName}」はまだ対戦できないよ。\n\nテストで達成率を${BATTLE_UNLOCK_RATE}%以上にすると解放されます。\n（今 ${p.accuracy}%・あと ${p.needToUnlock} 問クリア）`);
+    }
     const PERFORMANCE_WEIGHTS = { 'unseen': 100, 'wrong': 60, 'slow_correct': 20, 'fast_correct': 1 };
     let questionStartTime = 0;
     let roundTotalTimeMs = 0;
@@ -2322,6 +2341,11 @@ body {
         if (currentMode === "report") { titleEl.innerText = "過去の間違いを確認 📊"; } 
         else {
             titleEl.innerText = currentMode === "battle" ? "対戦分野を選択 ⚔️" : "分野・弱点診断 📊"; 
+            if (currentMode === "battle") {
+                const info = document.createElement('div'); info.className = "section-screen-desc";
+                info.innerHTML = `🔒 テストで達成率を<b>${BATTLE_UNLOCK_RATE}%以上</b>にした分野で対戦できるよ！`;
+                container.appendChild(info);
+            }
             if(currentMode !== "battle") {
                 const allBtn = document.createElement('button'); allBtn.className = "btn nav-btn"; allBtn.style.backgroundColor = "#2563eb"; allBtn.style.marginBottom = "15px"; allBtn.innerText = "🌟 全範囲からランダム"; allBtn.onclick = () => prepareModeFlow("全範囲"); container.appendChild(allBtn);
             }
@@ -2336,8 +2360,12 @@ body {
         });
         sectionStats.forEach(stat => {
             const card = document.createElement('div'); card.className = "section-card";
-            if (currentMode === "report") { const isEnglish = (selectedSubject === 'english'); card.onclick = () => showWrongQuestionsDetail(`${selectedSubject}_${selectedGrade}`, stat.name, isEnglish, selectedGrade); } else { card.onclick = () => prepareModeFlow(stat.name); }
+            const isLockedForBattle = (currentMode === "battle" && stat.accuracy < BATTLE_UNLOCK_RATE);
+            if (currentMode === "report") { const isEnglish = (selectedSubject === 'english'); card.onclick = () => showWrongQuestionsDetail(`${selectedSubject}_${selectedGrade}`, stat.name, isEnglish, selectedGrade); }
+            else if (isLockedForBattle) { card.classList.add('title-card-locked'); card.onclick = () => showBattleLockedAlert(stat.name); }
+            else { card.onclick = () => prepareModeFlow(stat.name); }
             let badgeColor = getGaugeColor(stat.accuracy); let statusText = "🚨 弱点 (要対策)"; if (stat.accuracy > 90) statusText = "👑 完璧！"; else if (stat.accuracy > 70) statusText = "🍏 克服！"; else if (stat.accuracy > 30) statusText = "⚠️ あと少し";
+            if (isLockedForBattle) { const need = Math.max(0, Math.ceil(stat.total * BATTLE_UNLOCK_RATE / 100) - stat.cleared); statusText = `🔒 あと${need}問で解放`; badgeColor = "#64748b"; }
             card.innerHTML = `<div class="section-card-title"><span>${stat.name}</span><span class="section-status-badge" style="background-color: ${badgeColor};">${statusText}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${stat.accuracy}%; background-color: ${badgeColor};"></div></div><div class="section-card-footer"><span>クリア問数: <b>${stat.cleared}</b> / ${stat.total} 問</span><span>クリア率: <b>${stat.accuracy}%</b></span></div>`;
             container.appendChild(card);
         });
@@ -2345,6 +2373,7 @@ body {
 
     function prepareModeFlow(section) {
         selectedSectionName = section;
+        if (currentMode === "battle" && !isBattleUnlocked(section)) { showBattleLockedAlert(section); return; }
         if (currentMode === "battle") {
             let remaining = getBattleRemainingCount();
             if (remaining <= 0) {
