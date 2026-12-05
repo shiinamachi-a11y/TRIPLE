@@ -1570,6 +1570,7 @@ body {
             expiresAt: expiresAt
         });
         localStorage.setItem(`quiz_battle_tickets_${studentKey}`, JSON.stringify(validTickets));
+        schedulePlayerSync();
     }
 
     // チケットの消費（最も有効期限が近いものから優先消費）
@@ -1579,9 +1580,15 @@ body {
         if (validTickets.length === 0) return false;
 
         validTickets.sort((a, b) => a.expiresAt - b.expiresAt);
-        validTickets.shift();
+        const usedTicket = validTickets.shift();
+        // 使ったチケットを覚えておく（別の端末から同じチケットが戻ってこないように）
+        let usedIds = [];
+        try { usedIds = JSON.parse(localStorage.getItem(`quiz_used_tickets_${studentKey}`) || "[]"); } catch (e) {}
+        if (usedTicket && usedTicket.id) usedIds.push(usedTicket.id);
+        localStorage.setItem(`quiz_used_tickets_${studentKey}`, JSON.stringify(usedIds.slice(-200)));
 
         localStorage.setItem(`quiz_battle_tickets_${studentKey}`, JSON.stringify(validTickets));
+        schedulePlayerSync();
         return true;
     }
 
@@ -1720,6 +1727,7 @@ body {
     function saveMissionProgress(data) {
         if (!studentKey) return;
         localStorage.setItem(`quiz_missions_${studentKey}`, JSON.stringify(data));
+        schedulePlayerSync();
     }
 
     function updateDailyMission(type) {
@@ -1839,10 +1847,119 @@ body {
         }
     }
 
+
+    // ========================================================
+    // ☁️ プレイヤーデータ（チケット・称号・コンボなど）をシートにも保存する
+    // ========================================================
+    // 端末を変えても引き継ぐデータ（localStorage のキー名の前半）
+    const PLAYER_SCALAR_KEYS = [   // 新しいほうを採用
+        "quiz_selected_title_", "quiz_current_combo_", "quiz_max_combo_",
+        "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
+        "quiz_current_win_streak_", "quiz_last_clear_date_",
+        "quiz_battle_date_", "quiz_battle_count_",
+        "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_"
+    ];
+    const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
+        "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_"
+    ];
+    let playerSyncTimer = null;
+
+    function getCurrentMonthString() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function collectPlayerData() {
+        const d = { updatedAt: Date.now(), values: {}, counters: {} };
+        PLAYER_SCALAR_KEYS.forEach(k => {
+            let v = localStorage.getItem(k + studentKey);
+            if (v === null) return;
+            if (k.startsWith("quiz_rate_history_")) {   // 推移グラフは直近30件だけ
+                try { v = JSON.stringify(JSON.parse(v).slice(-30)); } catch (e) {}
+            }
+            d.values[k] = v;
+        });
+        PLAYER_COUNTER_KEYS.forEach(k => { d.counters[k] = parseInt(localStorage.getItem(k + studentKey) || '0'); });
+        d.tickets = getValidTickets();
+        try { d.usedTickets = JSON.parse(localStorage.getItem(`quiz_used_tickets_${studentKey}`) || "[]"); } catch (e) { d.usedTickets = []; }
+        try { d.titles = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]"); } catch (e) { d.titles = []; }
+        d.rateMonth = localStorage.getItem(`quiz_rate_month_${studentKey}`) || "";
+        return d;
+    }
+
+    // サーバーのデータと端末のデータを合わせて、端末に書き戻す
+    function mergePlayerData(server) {
+        if (!server || typeof server !== "object" || !server.updatedAt) return;
+        const localUpdatedAt = parseInt(localStorage.getItem(`quiz_player_updated_at_${studentKey}`) || '0');
+        const serverIsNewer = server.updatedAt > localUpdatedAt;
+
+        // 新しいほうを採用
+        Object.keys(server.values || {}).forEach(k => {
+            if (!PLAYER_SCALAR_KEYS.includes(k)) return;
+            if (serverIsNewer || localStorage.getItem(k + studentKey) === null) {
+                localStorage.setItem(k + studentKey, server.values[k]);
+            }
+        });
+        // 大きいほうを採用
+        Object.keys(server.counters || {}).forEach(k => {
+            if (!PLAYER_COUNTER_KEYS.includes(k)) return;
+            const local = parseInt(localStorage.getItem(k + studentKey) || '0');
+            localStorage.setItem(k + studentKey, String(Math.max(local, parseInt(server.counters[k]) || 0)));
+        });
+        // チケット：両方を合わせる（同じチケットは1枚として数える）
+        let localUsed = [];
+        try { localUsed = JSON.parse(localStorage.getItem(`quiz_used_tickets_${studentKey}`) || "[]"); } catch (e) {}
+        const usedSet = new Set([...localUsed, ...(server.usedTickets || [])]);
+        localStorage.setItem(`quiz_used_tickets_${studentKey}`, JSON.stringify(Array.from(usedSet).slice(-200)));
+        const ticketMap = {};
+        [...getValidTickets(), ...(server.tickets || [])].forEach(t => { if (t && t.id && t.expiresAt > Date.now() && !usedSet.has(t.id)) ticketMap[t.id] = t; });
+        localStorage.setItem(`quiz_battle_tickets_${studentKey}`, JSON.stringify(Object.values(ticketMap)));
+
+        // 称号：両方を合わせる。サーバー側が今月にリセット済みなら、端末に残った先月のレート称号は外す
+        const thisMonth = getCurrentMonthString();
+        const localMonth = localStorage.getItem(`quiz_rate_month_${studentKey}`) || "";
+        let localTitles = [];
+        try { localTitles = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]"); } catch (e) {}
+        if (server.rateMonth === thisMonth && localMonth !== thisMonth) {
+            localTitles = localTitles.filter(id => !id.startsWith("rate_"));
+            localStorage.setItem(`quiz_rate_month_${studentKey}`, thisMonth);
+        }
+        const titles = Array.from(new Set([...localTitles, ...(server.titles || [])]));
+        localStorage.setItem(`quiz_unlocked_titles_${studentKey}`, JSON.stringify(titles));
+
+        localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(Math.max(localUpdatedAt, server.updatedAt)));
+    }
+
+    async function loadPlayerDataFromServer() {
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_player_data&studentId=${studentId}`);
+            if (res.ok) mergePlayerData(await res.json());
+        } catch (e) { console.error("PlayerData load error:", e); }
+    }
+
+    function sendPlayerDataToSpreadsheet() {
+        if (!studentId || !studentKey) return;
+        const data = collectPlayerData();
+        localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(data.updatedAt));
+        const params = new URLSearchParams();
+        params.append('action', 'update_player_data');
+        params.append('studentId', studentId);
+        params.append('data', JSON.stringify(data));
+        fetch(GAS_WEB_APP_URL, { method: 'POST', body: params }).catch(e => console.error("PlayerData save error:", e));
+    }
+
+    // 変更があったら少し待ってまとめて保存（連続した変更を1回の送信にまとめる）
+    function schedulePlayerSync() {
+        if (!studentKey) return;
+        if (playerSyncTimer) clearTimeout(playerSyncTimer);
+        playerSyncTimer = setTimeout(() => { playerSyncTimer = null; sendPlayerDataToSpreadsheet(); }, 2000);
+    }
+
     function saveCombo() {
         if (!studentKey) return;
         localStorage.setItem(`quiz_current_combo_${studentKey}`, currentCombo);
         localStorage.setItem(`quiz_max_combo_${studentKey}`, maxCombo);
+        schedulePlayerSync();
     }
     
     function loadCombo() {
@@ -1913,6 +2030,7 @@ body {
                 
                 let count = parseInt(localStorage.getItem(`quiz_battle_count_${studentKey}`) || '3');
                 localStorage.setItem(`quiz_battle_count_${studentKey}`, String(Math.max(0, count - 1)));
+                schedulePlayerSync();
                 
                 alert("⚠️ 警告: 前回の対戦バトルが途中で切断されたため、チート防止ペナルティ（強制敗北・レート-20・バトル回数-1）が適用されました。");
                 clearSuspendedSession();
@@ -2037,6 +2155,7 @@ body {
             sendRateToSpreadsheet('science', 1500);
             sendRateToSpreadsheet('social', 1500);
             sendRateToSpreadsheet('english', 1500);
+            schedulePlayerSync();
         }
     }    
         function checkBattleLimit() {
@@ -2198,6 +2317,7 @@ body {
 } catch(e) { 
     console.error("PerfStats load error:", e); 
 }
+            await loadPlayerDataFromServer();
             loadCombo();
             dailySummaryData = {};
             localStorage.setItem('quiz_saved_id', studentId); 
@@ -3234,6 +3354,7 @@ if (validTickets.length > 0) {
         sendFieldSummaryToSpreadsheet(); 
         sendDataToGoogleForm();
         sendPerfStatsToSpreadsheet();
+        schedulePlayerSync();
     }
 
     function updateAllStudentBadges() {
@@ -3292,6 +3413,7 @@ if (validTickets.length > 0) {
         currentSelectedTitleValue = triggerSelect.value;
         if (studentKey) {
             localStorage.setItem(`quiz_selected_title_${studentKey}`, currentSelectedTitleValue);
+            schedulePlayerSync();
         }
         
         const allSelects = document.querySelectorAll('.title-select');
@@ -3443,6 +3565,7 @@ if (validTickets.length > 0) {
                 if(dCount >= 7) unlockTitle("daily_7");
                 if(dCount >= 30) unlockTitle("daily_30");
             }
+            schedulePlayerSync();
         }
         localStorage.removeItem(`quiz_daily_summary_` + studentKey); 
         
@@ -3764,6 +3887,7 @@ if (validTickets.length > 0) {
         const now = new Date();
         const timeLabel = `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
         history.push({ label: timeLabel, rate: rate });
+        if (history.length > 50) history = history.slice(-50);
         localStorage.setItem(historyKey, JSON.stringify(history));
     }
 
@@ -3939,6 +4063,7 @@ if (validTickets.length > 0) {
             unlocked.push(titleId);
             localStorage.setItem(`quiz_unlocked_titles_${studentKey}`, JSON.stringify(unlocked));
             titleQueue.push(titleId);
+            schedulePlayerSync();
         }
     }
 
@@ -4159,6 +4284,7 @@ if (validTickets.length > 0) {
         if (!studentKey) return;
         localStorage.setItem(`quiz_current_term_combo_${studentKey}`, termCombo);
         localStorage.setItem(`quiz_max_term_combo_${studentKey}`, maxTermCombo);
+        schedulePlayerSync();
     }
 
     function loadTermCombo() {
