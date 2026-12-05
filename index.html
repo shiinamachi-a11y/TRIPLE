@@ -2732,7 +2732,7 @@ if (validTickets.length > 0) {
             document.getElementById('quiz-abort-btn').style.display = 'none'; 
         }
         // 定期テスト対策（記述モード）と通常モードのUI切替
-        if (currentMode === "term_test" && !isReviewMode) {
+        if (currentMode === "term_test") {
             document.getElementById('answers').style.display = 'none';
             document.getElementById('term-input-container').style.display = 'block';
             const termInput = document.getElementById('term-input-text');
@@ -2747,7 +2747,9 @@ if (validTickets.length > 0) {
 
         document.getElementById('question').innerText = currentQuiz.question;
         const buttons = document.querySelectorAll('#answers .ans-btn');
-        buttons.forEach((button, index) => { button.innerText = `${index + 1}. ${currentQuiz.choices[index]}`; button.disabled = false; button.classList.remove('correct-choice', 'wrong-choice'); });
+        if (Array.isArray(currentQuiz.choices)) {
+            buttons.forEach((button, index) => { button.innerText = `${index + 1}. ${currentQuiz.choices[index]}`; button.disabled = false; button.classList.remove('correct-choice', 'wrong-choice'); });
+        }
         document.getElementById('result').innerText = ""; document.getElementById('next-btn').style.display = 'none';
         
         document.body.style.pointerEvents = "auto";
@@ -4131,9 +4133,9 @@ if (validTickets.length > 0) {
     function checkTermAnswer() {
         document.body.style.pointerEvents = "none";
         const answerTimeMs = getSafeAnswerTimeMs();
-        roundTotalTimeMs += answerTimeMs;
+        if (!isReviewMode) roundTotalTimeMs += answerTimeMs;
 
-        const currentQuiz = filteredQuizData[currentQuestionIndex];
+        const currentQuiz = isReviewMode ? reviewQuizData[reviewQuestionIndex] : filteredQuizData[currentQuestionIndex];
         const resultDiv = document.getElementById('result');
         const termInput = document.getElementById('term-input-text');
         const userVal = termInput.value.trim();
@@ -4148,6 +4150,27 @@ if (validTickets.length > 0) {
 
         const judge = judgeTermAnswer(currentQuiz, userVal, correctStr);
         let isCorrect = judge.isCorrect;
+
+        // 🔄 復習タイム：記録やスコアは変えず、結果だけ表示する
+        if (isReviewMode) {
+            const nextBtn = document.getElementById('next-btn');
+            if (isCorrect) {
+                resultDiv.innerText = `⭕ 正解！\n解答: ${correctStr}`; resultDiv.style.color = "#10b981";
+                const overlay = document.getElementById('correct-overlay'); overlay.style.display = 'flex'; setTimeout(() => { overlay.style.display = 'none'; }, 500);
+            } else {
+                resultDiv.innerText = `❌ 不正解...（次こそ合わせよう！） 正解: ${correctStr}`; resultDiv.style.color = "#ef4444";
+                unlockTitle("review_fail");
+            }
+            saveSuspendedSession(true);
+            const isLast = (reviewQuestionIndex === reviewQuizData.length - 1);
+            nextBtn.innerText = isLast ? "結果発表画面へ 📊" : "次へ ➡️";
+            nextBtn.style.background = isLast ? "linear-gradient(135deg, #9a3412 0%, #d97706 50%, #f59e0b 100%)" : "";
+            nextBtn.style.color = isLast ? "#0f172a" : "#ffffff";
+            nextBtn.style.pointerEvents = "auto";
+            nextBtn.style.display = 'block';
+            if (isLast) document.getElementById('review-end-message').style.display = 'block';
+            return;
+        }
 
         currentPlayerRoundLogs.push({ isCorrect: isCorrect, timeMs: answerTimeMs });
 
@@ -4321,11 +4344,47 @@ if (validTickets.length > 0) {
 
     document.getElementById('student-id-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') loginStudent(); });
 document.getElementById('student-name-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') loginStudent(); });
-document.getElementById('term-input-text').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter' && !document.getElementById('term-input-text').disabled) {
-        checkTermAnswer();
-    }
+// 日本語入力の「変換確定のEnter」で送信されないようにする
+let termInputComposing = false;
+let termInputCompositionEndAt = 0;
+document.getElementById('term-input-text').addEventListener('compositionstart', function() { termInputComposing = true; });
+document.getElementById('term-input-text').addEventListener('compositionend', function() { termInputComposing = false; termInputCompositionEndAt = Date.now(); });
+document.getElementById('term-input-text').addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter') return;
+    if (e.isComposing || e.keyCode === 229 || termInputComposing) return;   // 変換中
+    if (Date.now() - termInputCompositionEndAt < 100) return;                 // Safari：確定直後のEnter
+    e.preventDefault();
+    if (!document.getElementById('term-input-text').disabled) checkTermAnswer();
 });
+
+    // ==================== 🛠 DEBUG: ここから（開発が終わったらこのブロックごと削除） ====================
+    const DEBUG_MODE = true; // false にするとボタンが消える
+    (function setupDebugTopButton() {
+        if (!DEBUG_MODE) return;
+        const btn = document.createElement('div');
+        btn.id = 'debug-top-btn';
+        btn.innerText = '🛠 TOP';
+        btn.style.cssText = 'position:absolute; top:6px; left:50%; transform:translateX(-50%); z-index:100000; background:#dc2626; color:#fff; font-size:0.7rem; font-weight:bold; padding:3px 10px; border-radius:6px; cursor:pointer; opacity:0.85; pointer-events:auto; user-select:none;';
+        btn.onclick = function(e) {
+            e.stopPropagation();
+            // 動いているタイマーをすべて止める
+            if (ghostTimerInterval) { clearTimeout(ghostTimerInterval); ghostTimerInterval = null; }
+            if (typeof friendPollTimer !== 'undefined' && friendPollTimer) { clearInterval(friendPollTimer); friendPollTimer = null; }
+            if (typeof friendResultTimer !== 'undefined' && friendResultTimer) { clearInterval(friendResultTimer); friendResultTimer = null; }
+            stopLoadingTips();
+            // 途中の状態を捨てる（対戦の切断ペナルティも発生しない）
+            clearSuspendedSession();
+            isMainMenuBlocked = false;
+            isReviewMode = false;
+            document.querySelectorAll('.title-popup-overlay').forEach(el => el.style.display = 'none');
+            document.getElementById('correct-overlay').style.display = 'none';
+            document.body.style.pointerEvents = 'auto';
+            if (studentKey) { backToMainMenu(); }
+            else { hideAllScreens(); document.getElementById('login-screen').style.display = 'block'; }
+        };
+        document.querySelector('.quiz-container').appendChild(btn);
+    })();
+    // ==================== 🛠 DEBUG: ここまで ====================
     function toggleTheme() {
         const currentTheme = localStorage.getItem("quiz_app_theme") || "cyber";
         const newTheme = (currentTheme === "cyber") ? "cute" : "cyber";
