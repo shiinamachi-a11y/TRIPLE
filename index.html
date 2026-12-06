@@ -936,6 +936,60 @@ body {
 .raid-meta { font-size:0.8rem; color:#cbd5e1; font-weight:bold; display:flex; justify-content:space-between; }
 .theme-cute #raid-screen { background:radial-gradient(circle at 50% 35%, #fde7e7 0%, #fdfbf7 70%); }
 .theme-cute .raid-meta { color:#6d5440; }
+
+/* ⚔️ レイド：ボスのアニメーション */
+.boss-stage { position:relative; width:100%; max-width:300px; margin:6px auto 0; }
+.boss-stage img { width:100%; display:block; border-radius:14px; animation: bossFloat 3s ease-in-out infinite; }
+.boss-stage.boss-wizard img  { filter:drop-shadow(0 0 14px rgba(96,165,250,0.85)); }
+.boss-stage.boss-warrior img { filter:drop-shadow(0 0 14px rgba(192,132,252,0.85)); }
+.boss-stage.boss-king img    { filter:drop-shadow(0 0 16px rgba(217,70,239,0.85)); }
+.boss-stage::before { content:""; position:absolute; inset:-6%; border-radius:50%; pointer-events:none; z-index:0; opacity:0.55; }
+.boss-stage.boss-wizard::before  { background:radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 65%); animation: auraPulse 2.2s ease-in-out infinite; }
+.boss-stage.boss-warrior::before { background:radial-gradient(circle, rgba(168,85,247,0.5) 0%, transparent 65%); animation: auraFlicker 1.6s steps(2) infinite; }
+.boss-stage.boss-king::before    { background:radial-gradient(circle, rgba(217,70,239,0.5) 0%, transparent 65%); animation: auraPulse 1.8s ease-in-out infinite; }
+.boss-stage img { position:relative; z-index:1; }
+@keyframes auraPulse { 0%,100% { transform:scale(0.95); opacity:0.4; } 50% { transform:scale(1.08); opacity:0.75; } }
+@keyframes auraFlicker { 0% { opacity:0.35; } 50% { opacity:0.8; } }
+.boss-stage.hit img { animation: bossHit 0.45s steps(1) 1, bossShake 0.3s ease-out 1 !important; }
+@keyframes bossHit { 0% { filter:brightness(3) saturate(0); } 25% { filter:brightness(1); } 50% { filter:brightness(3) saturate(0); } 75% { filter:brightness(1); } }
+@keyframes bossShake { 0%{transform:translate(0,0)} 25%{transform:translate(-7px,2px)} 50%{transform:translate(6px,-3px)} 75%{transform:translate(-3px,1px)} 100%{transform:translate(0,0)} }
+.boss-stage.lowhp img { animation: bossFloat 3s ease-in-out infinite, bossDanger 0.8s ease-in-out infinite; }
+@keyframes bossDanger { 0%,100% { filter:drop-shadow(0 0 10px rgba(239,68,68,0.6)); } 50% { filter:drop-shadow(0 0 24px rgba(239,68,68,1)) sepia(0.4) hue-rotate(-30deg); } }
+.boss-stage.defeated img { animation: bossDefeat 1.4s ease-in forwards !important; }
+@keyframes bossDefeat { 0% { filter:brightness(1); transform:scale(1); opacity:1; } 30% { filter:brightness(4); transform:scale(1.08); } 100% { filter:brightness(6) blur(10px); transform:scale(1.4); opacity:0; } }
+.dmg-pop { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); z-index:5; font-weight:900; font-size:1.7rem; color:#fff;
+  text-shadow:0 0 6px #000, 0 0 12px rgba(239,68,68,0.9); pointer-events:none; animation: dmgPop 0.9s ease-out forwards; white-space:nowrap; }
+.dmg-pop.crit { font-size:2.3rem; color:#fde047; text-shadow:0 0 8px #000, 0 0 18px rgba(250,204,21,1); }
+.dmg-pop.super { font-size:2.8rem; color:#f0abfc; text-shadow:0 0 8px #000, 0 0 24px rgba(217,70,239,1); }
+@keyframes dmgPop { 0% { opacity:0; transform:translate(-50%,-30%) scale(0.6); } 20% { opacity:1; transform:translate(-50%,-60%) scale(1.15); } 100% { opacity:0; transform:translate(-50%,-140%) scale(1); } }
+
+/* ⚔️ レイド画面 */
+.raid-feed { margin-top:10px; background:rgba(15,23,42,0.6); border:1px solid #334155; border-radius:8px; padding:6px 8px; text-align:left; font-size:0.75rem; color:#cbd5e1; max-height:92px; overflow:hidden; }
+.raid-feed div { padding:2px 0; border-bottom:1px dashed rgba(148,163,184,0.15); }
+.raid-rank { margin-top:8px; font-size:0.78rem; text-align:left; color:#e2e8f0; }
+.raid-rank div { display:flex; justify-content:space-between; padding:2px 4px; }
+.raid-note { font-size:0.75rem; color:#fca5a5; font-weight:bold; margin-top:6px; min-height:1em; }
+.theme-cute .raid-feed { background:#fff; border-color:#ebdcc5; color:#6d5440; }
+.theme-cute .raid-rank { color:#6d5440; }
+
+/* ⚔️ レイドの戦闘画面 */
+#raid-battle-screen { padding:14px 22px; background:radial-gradient(circle at 50% 18%, #2a0a3d 0%, #0b0f19 65%); }
+#raid-battle-screen .boss-stage { max-width:170px; margin-top:2px; }
+.rb-me { display:flex; align-items:center; gap:8px; font-size:0.78rem; font-weight:bold; color:#93c5fd; margin:6px 0 2px; }
+.rb-me .bar { flex:1; height:10px; background:#0f172a; border:1px solid #1e3a8a; border-radius:6px; overflow:hidden; }
+.rb-me .bar div { height:100%; background:linear-gradient(90deg,#22c55e,#86efac); transition:width 0.3s; }
+.rb-me .bar div.mid { background:linear-gradient(90deg,#eab308,#fde047); }
+.rb-me .bar div.low { background:linear-gradient(90deg,#dc2626,#f87171); }
+.rb-status { display:flex; justify-content:space-between; font-size:0.8rem; font-weight:bold; color:#94a3b8; margin:4px 0; }
+.rb-fever { color:#f0abfc; text-shadow:0 0 8px rgba(217,70,239,0.9); animation: raidTextBlink 0.4s steps(1) infinite; }
+#rb-question { margin:6px 0 8px; font-size:1.05rem; }
+#rb-answers .btn { margin:7px 0; padding:11px 14px; }
+.rb-log { margin-top:6px; max-height:74px; overflow:hidden; font-size:0.75rem; text-align:left; font-weight:bold; }
+.rb-log div { padding:1px 0; }
+.rb-log .atk { color:#fde047; } .rb-log .hurt { color:#f87171; } .rb-log .info { color:#93c5fd; }
+#raid-battle-screen.hurt { animation: hurtFlash 0.35s ease-out 1; }
+@keyframes hurtFlash { 0% { box-shadow: inset 0 0 0 999px rgba(220,38,38,0.35); } 100% { box-shadow: inset 0 0 0 999px rgba(220,38,38,0); } }
+.theme-cute #raid-battle-screen { background:radial-gradient(circle at 50% 18%, #fde7e7 0%, #fdfbf7 65%); }
        </style>
 </head>
 <body>
@@ -1455,11 +1509,40 @@ body {
     <!-- ⚔️ レイド画面 -->
     <div id="raid-screen" class="screen" style="display: none;">
         <div class="raid-meta" style="margin-top:4px;"><span id="raid-boss-subject" style="color:#f87171;">出題：--</span><span id="raid-time-text">残り --</span></div>
-        <div class="raid-boss-wrap"><img id="raid-boss-img" src="" alt="ボス"></div>
+        <div id="raid-boss-stage" class="boss-stage"><img id="raid-boss-img" src="" alt="ボス"></div>
         <div class="raid-hp-bg"><div id="raid-hp-fill" class="raid-hp-fill" style="width:100%;"></div></div>
         <div class="raid-meta"><span id="raid-boss-name" class="raid-boss-name">ボス</span><span id="raid-hp-text">HP --</span></div>
-        <button class="btn" id="raid-start-btn" style="background:linear-gradient(135deg,#b91c1c,#ef4444); margin-top:16px;" onclick="alert('⚔️ 攻撃はこのあと作ります（準備中）')">⚔️ 挑戦する（準備中）</button>
-        <button class="btn back-btn" onclick="backToMainMenu()">戻る</button>
+        <div id="raid-note" class="raid-note"></div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn raid-start-btn" style="flex:1; margin:8px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="startRaidBattle('choice')">⚔️ 4択で挑戦</button>
+            <button class="btn raid-start-btn" style="flex:1; margin:8px 0; background:linear-gradient(135deg,#7c2d12,#ea580c);" onclick="startRaidBattle('input')">✍️ 入力で挑戦<br><small>ダメージ2.5倍</small></button>
+        </div>
+        <div class="raid-rank" id="raid-rank"></div>
+        <div class="raid-feed" id="raid-feed"></div>
+        <button class="btn back-btn" onclick="leaveRaid()">戻る</button>
+    </div>
+
+
+    <!-- ⚔️ レイドの戦闘画面 -->
+    <div id="raid-battle-screen" class="screen" style="display: none;">
+        <div id="rb-boss-stage" class="boss-stage"><img id="rb-boss-img" src="" alt="ボス"></div>
+        <div class="raid-hp-bg" style="margin-top:4px;"><div id="rb-boss-hp-fill" class="raid-hp-fill" style="width:100%;"></div></div>
+        <div class="raid-meta"><span id="rb-boss-name" class="raid-boss-name">ボス</span><span id="rb-boss-hp-text">HP --</span></div>
+        <div class="rb-me"><span>🧑 あなた</span><div class="bar"><div id="rb-my-hp-fill" style="width:100%;"></div></div><span id="rb-my-hp-text">100</span></div>
+        <div class="rb-status"><span id="rb-progress">1 / 10</span><span id="rb-combo"></span><span id="rb-total">与ダメ 0</span></div>
+        <div id="rb-question" class="question">問題</div>
+        <div id="rb-answers">
+            <button class="btn ans-btn" onclick="raidAnswerChoice(0)">1</button>
+            <button class="btn ans-btn" onclick="raidAnswerChoice(1)">2</button>
+            <button class="btn ans-btn" onclick="raidAnswerChoice(2)">3</button>
+            <button class="btn ans-btn" onclick="raidAnswerChoice(3)">4</button>
+        </div>
+        <div id="rb-input-box" style="display:none;">
+            <input type="text" id="rb-input" class="input-style input-dark" placeholder="答えを入力して攻撃！" style="margin:6px 0;">
+            <button class="btn" id="rb-input-btn" style="margin:4px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="raidAnswerInput()">⚔️ 攻撃！</button>
+        </div>
+        <div id="rb-log" class="rb-log"></div>
+        <button class="btn back-btn" id="rb-finish-btn" style="display:none; margin-top:10px;" onclick="openRaidScreen()">レイド画面に戻る</button>
     </div>
 
     <!-- 誤字脱字報告画面 -->
@@ -1736,6 +1819,13 @@ body {
     "test_multi_3": { name: "【マルチ分野の覇王】", glow: "", desc: "定期テスト対策で3分野以上同時に選択してクリア！", category: "学習・テスト" },
     "phoenix": { name: "【不屈の鳳凰】", glow: "", desc: "復習タイムで10問全問正解してミスを完全克服！", category: "学習・テスト" },
     "trinity": { name: "【三位一体】", glow: "", desc: "1日のうちに理科・社会・英語の3教科すべてをプレイ！", category: "学習・テスト" },
+
+    // ■ レイド
+    "raid_slayer_wizard":  { name: "【大魔導を討ちし者】", glow: "", desc: "レイドボス「大魔導ペンギウス」の討伐に参加した！", category: "レイド" },
+    "raid_slayer_warrior": { name: "【破壊臣を討ちし者】", glow: "", desc: "レイドボス「破壊臣ペンギラス」の討伐に参加した！", category: "レイド" },
+    "raid_slayer_king":    { name: "【征服王を討ちし者】", glow: "silver", desc: "レイドボス「征服王ペンキング」の討伐に参加した！", category: "レイド" },
+    "raid_last_hit":       { name: "【最後の一撃】", glow: "gold", desc: "レイドボスにとどめを刺した！", category: "レイド" },
+    "raid_mvp":            { name: "【レイドMVP】", glow: "rainbow", desc: "レイドで最も多くのダメージを与えた！", category: "レイド" },
 
     // ■ 隠し称号（未獲得時は ？？？？？？？ と表示）
     "time_morning": { name: "【暁の青鳥】", glow: "", desc: "朝の澄んだ時間（5時〜7時）にクイズをクリア！", category: "隠し称号", secret: true },
@@ -2027,7 +2117,8 @@ body {
         "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
         "quiz_current_win_streak_", "quiz_last_clear_date_",
         "quiz_battle_date_", "quiz_battle_count_",
-        "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_"
+        "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
+        "quiz_raid_down_until_"
     ];
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_"
@@ -2054,6 +2145,7 @@ body {
         try { d.usedTickets = JSON.parse(localStorage.getItem(`quiz_used_tickets_${studentKey}`) || "[]"); } catch (e) { d.usedTickets = []; }
         try { d.titles = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]"); } catch (e) { d.titles = []; }
         d.rateMonth = localStorage.getItem(`quiz_rate_month_${studentKey}`) || "";
+        try { d.raidClaimed = JSON.parse(localStorage.getItem(`quiz_raid_claimed_${studentKey}`) || "[]"); } catch (e) { d.raidClaimed = []; }
         return d;
     }
 
@@ -2096,6 +2188,10 @@ body {
         }
         const titles = Array.from(new Set([...localTitles, ...(server.titles || [])]));
         localStorage.setItem(`quiz_unlocked_titles_${studentKey}`, JSON.stringify(titles));
+
+        let localClaimed = [];
+        try { localClaimed = JSON.parse(localStorage.getItem(`quiz_raid_claimed_${studentKey}`) || "[]"); } catch (e) {}
+        localStorage.setItem(`quiz_raid_claimed_${studentKey}`, JSON.stringify(Array.from(new Set([...localClaimed, ...(server.raidClaimed || [])])).slice(-100)));
 
         localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(Math.max(localUpdatedAt, server.updatedAt)));
     }
@@ -3848,7 +3944,7 @@ if (validTickets.length > 0) {
     let unlocked = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]");
 
     // カテゴリ順序の定義
-    const categories = ["レート", "対戦・連勝", "コンボ・解答速度", "分野制覇", "学習・テスト", "隠し称号"];
+    const categories = ["レート", "対戦・連勝", "コンボ・解答速度", "分野制覇", "学習・テスト", "レイド", "隠し称号"];
     
     categories.forEach(catName => {
         const catTitles = Object.keys(TITLES_MASTER).filter(key => TITLES_MASTER[key].category === catName);
@@ -4772,6 +4868,17 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     if (!document.getElementById('term-input-text').disabled) checkTermAnswer();
 });
 
+    // ⚔️ レイドの入力欄：変換確定のEnterでは送信しない
+    (function () {
+        const el = document.getElementById('rb-input'); let composing = false, endAt = 0;
+        el.addEventListener('compositionstart', () => composing = true);
+        el.addEventListener('compositionend', () => { composing = false; endAt = Date.now(); });
+        el.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || composing || Date.now() - endAt < 100) return;
+            e.preventDefault(); raidAnswerInput();
+        });
+    })();
+
     // ==================== 🛠 DEBUG: ここから（開発が終わったらこのブロックごと削除） ====================
     const DEBUG_MODE = true; // false にするとデバッグ用TOPボタンが消える
     (function setupDebugTopButton() {
@@ -4787,6 +4894,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             if (typeof friendPollTimer !== 'undefined' && friendPollTimer) { clearInterval(friendPollTimer); friendPollTimer = null; }
             if (typeof friendResultTimer !== 'undefined' && friendResultTimer) { clearInterval(friendResultTimer); friendResultTimer = null; }
             stopLoadingTips();
+            if (typeof stopRaidBattleTimers === 'function') stopRaidBattleTimers();
+            if (typeof rb !== 'undefined' && rb) rb.ended = true;
             // 途中の状態を捨てる（対戦の切断ペナルティも発生しない）
             clearSuspendedSession();
             isMainMenuBlocked = false;
@@ -4813,6 +4922,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     let raidServerOffset = 0;      // サーバー時刻との差
     let raidAlertShownThisLaunch = false;
     let raidAlertTimer = null;
+    let raidServerNight = false;
+    let raidPollTimer = null;
 
     function raidNow() { return Date.now() + raidServerOffset; }
     function isRaidActive() { return !!(raidState && raidState.status === "active" && raidNow() < raidState.endAt); }
@@ -4827,11 +4938,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     async function refreshRaidState() {
         try {
-            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state`);
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state&studentId=${encodeURIComponent(studentId || "")}`);
             if (!res.ok) return;
             const data = await res.json();
             raidState = data && data.state ? data.state : null;
             if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
+            raidServerNight = !!(data && data.night);
+            if (data && Array.isArray(data.myResults)) claimRaidRewards(data.myResults);
         } catch (e) { console.error("RaidState load error:", e); }
         updateRaidCommand();
     }
@@ -4870,18 +4983,421 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (isRaidActive() && !raidAlertShownThisLaunch) showRaidAlert();
     }
 
-    function openRaidScreen() {
-        if (!isRaidActive()) { alert("レイドボスは去ってしまった…"); updateRaidCommand(); return; }
-        hideAllScreens();
+    // ---------- レイド画面 ----------
+    function isRaidNightLocal() { const h = new Date(raidNow()).getHours(); return h >= 23 || h < 6; }
+    function getRaidDownUntil() { return parseInt(localStorage.getItem(`quiz_raid_down_until_${studentKey}`) || '0'); }
+
+    function setBossStage(stageId, imgId) {
+        const view = RAID_BOSS_VIEW[raidState.bossKey] || {};
+        const stage = document.getElementById(stageId);
+        stage.className = `boss-stage boss-${raidState.bossKey}`;
+        document.getElementById(imgId).src = view.img || "";
+        if (raidState.hp / raidState.maxHp <= 0.2) stage.classList.add('lowhp');
+    }
+
+    function renderRaidScreen() {
+        if (!raidState) return;
         const view = RAID_BOSS_VIEW[raidState.bossKey] || {};
         document.getElementById('raid-boss-name').innerText = raidState.name;
         document.getElementById('raid-boss-subject').innerText = `出題：${view.subjectLabel || "--"}`;
-        document.getElementById('raid-boss-img').src = view.img || "";
         const pct = Math.max(0, Math.min(100, (raidState.hp / raidState.maxHp) * 100));
         document.getElementById('raid-hp-fill').style.width = pct + "%";
-        document.getElementById('raid-hp-text').innerText = `HP ${raidState.hp.toLocaleString()} / ${raidState.maxHp.toLocaleString()}`;
-        document.getElementById('raid-time-text').innerText = formatRaidRemaining(raidState.endAt - raidNow());
+        document.getElementById('raid-hp-text').innerText = `HP ${Number(raidState.hp).toLocaleString()} / ${Number(raidState.maxHp).toLocaleString()}`;
+        const stage = document.getElementById('raid-boss-stage');
+        stage.classList.toggle('lowhp', pct <= 20);
+
+        let note = "";
+        const downUntil = getRaidDownUntil();
+        const btns = document.querySelectorAll('.raid-start-btn');
+        let canFight = true;
+        if (raidState.status === "defeated") { note = `🎉 討伐成功！とどめ：${raidState.lastHitName || "？"}`; canFight = false; }
+        else if (!isRaidActive()) { note = "ボスは去ってしまった…"; canFight = false; }
+        else if (isRaidNightLocal() || raidServerNight) { note = "💤 ボスは眠っている…（朝6時に目覚める）"; canFight = false; }
+        else if (downUntil > Date.now()) { note = `😵 戦闘不能… あと${Math.ceil((downUntil - Date.now()) / 60000)}分で復活`; canFight = false; }
+        else if (raidState.myDmg > 0) { note = "✅ とどめを刺せる条件を満たしています"; }
+        else { note = "※ とどめを刺せるのは、このレイドで一度でもダメージを与えた人だけ"; }
+        document.getElementById('raid-note').innerText = note;
+        btns.forEach(b => { b.disabled = !canFight; b.style.opacity = canFight ? "1" : "0.45"; });
+        document.getElementById('raid-time-text').innerText = isRaidActive() ? formatRaidRemaining(raidState.endAt - raidNow()) : "終了";
+
+        const rank = document.getElementById('raid-rank');
+        rank.innerHTML = `<div style="font-weight:900;">🏆 ダメージランキング（${raidState.players || 0}人参加）</div>` +
+            (raidState.top || []).map((r, i) => `<div><span>${i + 1}. ${r.name}</span><span>${Number(r.dmg).toLocaleString()}</span></div>`).join("") +
+            (raidState.myRank ? `<div style="color:#fbbf24;"><span>あなた：${raidState.myRank}位</span><span>${Number(raidState.myDmg).toLocaleString()}</span></div>` : "");
+        const feed = document.getElementById('raid-feed');
+        const recent = (raidState.recent || []).slice(-6).reverse();
+        feed.innerHTML = recent.length ? recent.map(r => `<div>${r.e ? "🛡️" : (r.c ? "💥" : "⚔️")} ${r.n}さんが ${Number(r.d).toLocaleString()} ダメージ！${r.c === "super" ? "（超会心！）" : (r.c ? "（クリティカル）" : "")}${r.e ? " ボスは耐えた！" : ""}</div>`).join("") : "<div>まだ誰も攻撃していない…一番乗りしよう！</div>";
+    }
+
+    async function openRaidScreen() {
+        stopRaidBattleTimers();
+        hideAllScreens();
         document.getElementById('raid-screen').style.display = 'block';
+        if (raidState) { setBossStage('raid-boss-stage', 'raid-boss-img'); renderRaidScreen(); }
+        await refreshRaidState();
+        if (!raidState) { alert("レイドボスは去ってしまった…"); backToMainMenu(); return; }
+        setBossStage('raid-boss-stage', 'raid-boss-img');
+        renderRaidScreen();
+        if (raidPollTimer) clearInterval(raidPollTimer);
+        raidPollTimer = setInterval(async () => {
+            const onRaid = document.getElementById('raid-screen').style.display === 'block';
+            const onBattle = document.getElementById('raid-battle-screen').style.display === 'block';
+            if (!onRaid && !onBattle) { clearInterval(raidPollTimer); raidPollTimer = null; return; }
+            await refreshRaidState();
+            if (onRaid) renderRaidScreen(); else updateRaidBattleBossUI();
+        }, 5000);
+    }
+    function leaveRaid() { if (raidPollTimer) { clearInterval(raidPollTimer); raidPollTimer = null; } backToMainMenu(); }
+
+    // ---------- レイド報酬の受け取り ----------
+    function claimRaidRewards(results) {
+        if (!studentKey || !results.length) return;
+        let claimed = [];
+        try { claimed = JSON.parse(localStorage.getItem(`quiz_raid_claimed_${studentKey}`) || "[]"); } catch (e) {}
+        let changed = false;
+        results.forEach(r => {
+            if (!r.raidId || claimed.includes(r.raidId)) return;
+            claimed.push(r.raidId); changed = true;
+            const reward = parseInt(r.reward) || 0;
+            if (reward > 0 && ["science", "social", "english"].includes(r.subject)) {
+                const before = getMyRankInfo(r.subject);
+                let rate = parseInt(localStorage.getItem(`quiz_rate_${r.subject}_${studentKey}`) || '1500') + reward;
+                localStorage.setItem(`quiz_rate_${r.subject}_${studentKey}`, rate);
+                updateMySeasonPeak(r.subject, rate);
+                saveRateHistory(r.subject, rate);
+                sendRateToSpreadsheet(r.subject, rate);
+                const me = allStudentsList.find(st => st.id === studentId); if (me) me[`${r.subject}Rate`] = rate;
+                if (getMyRankInfo(r.subject).order > before.order) titleQueue.push(`__rank__:${r.subject}:tier`);
+            }
+            String(r.titles || "").split(",").filter(Boolean).forEach(t => unlockTitle(t));
+            const label = { science: "理科", social: "社会", english: "英語" }[r.subject] || "";
+            alert(`⚔️ レイド報酬！\n${r.status === "defeated" ? "ボス討伐成功！" : "ボスには逃げられた…（報酬は半分）"}\n与えたダメージ：${Number(r.dmg).toLocaleString()}\n${label}レート +${reward}`);
+        });
+        if (changed) {
+            localStorage.setItem(`quiz_raid_claimed_${studentKey}`, JSON.stringify(claimed.slice(-100)));
+            schedulePlayerSync();
+            updateAllStudentBadges();
+            if (titleQueue.length > 0 && document.getElementById('title-popup').style.display !== 'flex') showNextTitleFromQueue();
+        }
+    }
+
+    // ---------- 戦闘 ----------
+    const RAID_QUESTIONS = 10;
+    const RAID_BASE_DAMAGE = 100;
+    const RAID_MY_MAX_HP = 100;
+    const RAID_DRAIN = 3, RAID_WRONG_DAMAGE = 20;
+    const RAID_DRAIN_INTERVAL = { choice: 5000, input: 10000 };
+    const RAID_DOWN_MS = 10 * 60 * 1000;
+    let rb = null;              // 戦闘中の状態
+    let rbTickTimer = null;
+
+    function stopRaidBattleTimers() { if (rbTickTimer) { clearInterval(rbTickTimer); rbTickTimer = null; } }
+
+    // ボスの教科の問題を集める
+    function getRaidQuestionPool(subject) {
+        let keys = [];
+        if (subject === "english") keys = ["1","2","3","4","5"].flatMap(g => [`english_word_${g}`, `english_grammar_${g}`]);
+        if (subject === "science") keys = ["science_1", "science_2", "science_3"];
+        if (subject === "social")  keys = ["social_geography", "social_history", "social_civics"];
+        let pool = [];
+        keys.forEach(k => (allQuizData[k] || []).forEach(q => pool.push(q)));
+        return pool;
+    }
+
+    // 苦手4・挑戦3・得意2（＋足りない分はランダム）で10問選ぶ
+    function pickRaidQuestions(pool) {
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const weak = [], challenge = [], strong = [];
+        pool.forEach(q => {
+            const st = stats[qKey(q)];
+            if (st && (st.status === 'wrong' || st.status === 'slow_correct')) weak.push(q);
+            else if (st && st.status === 'fast_correct') strong.push(q);
+            else challenge.push(q);
+        });
+        shuffle(weak); shuffle(challenge); shuffle(strong);
+        const picked = [...weak.slice(0, 4), ...challenge.slice(0, 3), ...strong.slice(0, 2)];
+        const rest = shuffle(pool.filter(q => !picked.includes(q)));
+        while (picked.length < RAID_QUESTIONS && rest.length) picked.push(rest.shift());
+        return shuffle(picked).slice(0, RAID_QUESTIONS).map(q => {
+            const c = JSON.parse(JSON.stringify(q));
+            c._wasWrong = !!(stats[qKey(q)] && stats[qKey(q)].wrong_count > 0);
+            return c;
+        });
+    }
+
+    // 4択の選択肢を作る（英単語は同じ頭文字・同じ種類から）
+    function buildRaidChoices(quiz, pool) {
+        if (quiz.type === "en_to_ja" || quiz.type === "ja_to_en") {
+            const same = Array.from(new Set(pool.filter(q => q.type === quiz.type && q.section === quiz.section).map(q => q.correctText))).filter(t => t !== quiz.correctText);
+            const others = Array.from(new Set(pool.filter(q => q.type === quiz.type).map(q => q.correctText))).filter(t => t !== quiz.correctText && !same.includes(t));
+            const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+            const dummies = [...shuffle(same), ...shuffle(others)].slice(0, 3);
+            while (dummies.length < 3) dummies.push("---");
+            const choices = shuffle([quiz.correctText, ...dummies]);
+            quiz.choices = choices; quiz.correct = choices.indexOf(quiz.correctText);
+        } else {
+            const correctText = quiz.choices[quiz.correct];
+            const c = [...quiz.choices];
+            for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+            quiz.choices = c; quiz.correct = c.indexOf(correctText);
+        }
+    }
+
+    function raidCorrectText(quiz) {
+        return (quiz.type === "en_to_ja" || quiz.type === "ja_to_en") ? quiz.correctText : quiz.choices[quiz.correct];
+    }
+
+    function startRaidBattle(mode) {
+        if (!isRaidActive()) { alert("レイドボスは去ってしまった…"); return; }
+        if (isRaidNightLocal() || raidServerNight) { alert("💤 ボスは眠っている…朝6時に目覚めるよ。"); return; }
+        if (getRaidDownUntil() > Date.now()) { alert("😵 戦闘不能中… もう少し休もう。"); return; }
+        const pool = getRaidQuestionPool(raidState.subject);
+        if (pool.length < 4) { alert("出題できる問題がありません。"); return; }
+        const questions = pickRaidQuestions(pool);
+        questions.forEach(q => buildRaidChoices(q, pool));
+        rb = { mode, pool, questions, idx: 0, myHp: RAID_MY_MAX_HP, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false };
+        hideAllScreens();
+        document.getElementById('raid-battle-screen').style.display = 'block';
+        setBossStage('rb-boss-stage', 'rb-boss-img');
+        document.getElementById('rb-log').innerHTML = "";
+        document.getElementById('rb-finish-btn').style.display = 'none';
+        document.getElementById('rb-answers').style.display = mode === "choice" ? 'block' : 'none';
+        document.getElementById('rb-input-box').style.display = mode === "input" ? 'block' : 'none';
+        updateRaidBattleBossUI();
+        raidLog(`⚔️ ${raidState.name}に挑んだ！`, "info");
+        showRaidQuestion();
+        stopRaidBattleTimers();
+        rbTickTimer = setInterval(raidTick, 250);
+        if (!raidPollTimer) openRaidPollOnly();
+    }
+    function openRaidPollOnly() {
+        raidPollTimer = setInterval(async () => {
+            const onBattle = document.getElementById('raid-battle-screen').style.display === 'block';
+            const onRaid = document.getElementById('raid-screen').style.display === 'block';
+            if (!onRaid && !onBattle) { clearInterval(raidPollTimer); raidPollTimer = null; return; }
+            await refreshRaidState(); if (onRaid) renderRaidScreen(); else updateRaidBattleBossUI();
+        }, 5000);
+    }
+
+    function updateRaidBattleBossUI() {
+        if (!raidState) return;
+        document.getElementById('rb-boss-name').innerText = raidState.name;
+        const pct = Math.max(0, Math.min(100, (raidState.hp / raidState.maxHp) * 100));
+        document.getElementById('rb-boss-hp-fill').style.width = pct + "%";
+        document.getElementById('rb-boss-hp-text').innerText = `HP ${Number(raidState.hp).toLocaleString()} / ${Number(raidState.maxHp).toLocaleString()}`;
+        const stage = document.getElementById('rb-boss-stage');
+        if (!stage.classList.contains('defeated')) stage.classList.toggle('lowhp', pct <= 20);
+    }
+
+    function updateRaidMyUI() {
+        const fill = document.getElementById('rb-my-hp-fill');
+        const pct = Math.max(0, rb.myHp) / RAID_MY_MAX_HP * 100;
+        fill.style.width = pct + "%";
+        fill.className = pct <= 30 ? "low" : (pct <= 60 ? "mid" : "");
+        document.getElementById('rb-my-hp-text').innerText = Math.max(0, rb.myHp);
+        document.getElementById('rb-progress').innerText = `${Math.min(rb.idx + 1, RAID_QUESTIONS)} / ${rb.questions.length}`;
+        document.getElementById('rb-total').innerText = `与ダメ ${rb.total.toLocaleString()}`;
+        const combo = document.getElementById('rb-combo');
+        if (Date.now() < rb.feverUntil) { combo.className = "rb-fever"; combo.innerText = "🔥FEVER×2🔥"; }
+        else { combo.className = ""; combo.innerText = rb.combo > 0 ? `${rb.combo}コンボ` : ""; }
+    }
+
+    function raidLog(text, cls) {
+        const log = document.getElementById('rb-log');
+        const d = document.createElement('div'); d.className = cls || ""; d.innerText = text;
+        log.insertBefore(d, log.firstChild);
+        while (log.children.length > 5) log.removeChild(log.lastChild);
+    }
+
+    function showRaidQuestion() {
+        const q = rb.questions[rb.idx];
+        document.getElementById('rb-question').innerText = q.question;
+        if (rb.mode === "choice") {
+            document.querySelectorAll('#rb-answers .ans-btn').forEach((b, i) => {
+                b.innerText = `${i + 1}. ${q.choices[i]}`; b.disabled = false; b.classList.remove('correct-choice', 'wrong-choice');
+            });
+        } else {
+            const inp = document.getElementById('rb-input');
+            inp.value = ""; inp.disabled = false; document.getElementById('rb-input-btn').disabled = false;
+            setTimeout(() => inp.focus(), 100);
+        }
+        rb.answering = true; rb.retried = false;
+        rb.qStart = Date.now(); rb.lastDrain = rb.qStart;
+        updateRaidMyUI();
+    }
+
+    // 迷っている時間で自分のHPが減る
+    function raidTick() {
+        if (!rb || rb.ended) return;
+        updateRaidMyUI();
+        if (!rb.answering) return;
+        const interval = RAID_DRAIN_INTERVAL[rb.mode];
+        while (Date.now() - rb.lastDrain >= interval) {
+            rb.lastDrain += interval;
+            raidHurt(RAID_DRAIN, "迷っているスキに");
+            if (rb.ended) return;
+        }
+    }
+
+    function raidHurt(amount, why) {
+        rb.myHp -= amount;
+        raidLog(`💥 ボスからの攻撃！ ${why ? why + " " : ""}-${amount}`, "hurt");
+        const scr = document.getElementById('raid-battle-screen');
+        scr.classList.remove('hurt'); void scr.offsetWidth; scr.classList.add('hurt');
+        if (navigator.vibrate) navigator.vibrate(60);
+        updateRaidMyUI();
+        if (rb.myHp <= 0) raidDown();
+    }
+
+    function raidDown() {
+        rb.answering = false;
+        localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS));
+        schedulePlayerSync();
+        raidLog("😵 戦闘不能… 10分間は戦えない", "hurt");
+        finishRaidBattle(true);
+    }
+
+    function raidAnswerChoice(i) {
+        if (!rb || !rb.answering) return;
+        const q = rb.questions[rb.idx];
+        const btns = document.querySelectorAll('#rb-answers .ans-btn');
+        btns.forEach(b => b.disabled = true);
+        btns[q.correct].classList.add('correct-choice');
+        if (i !== q.correct) btns[i].classList.add('wrong-choice');
+        raidResolve(i === q.correct, null);
+    }
+
+    function raidAnswerInput() {
+        if (!rb || !rb.answering) return;
+        const q = rb.questions[rb.idx];
+        const inp = document.getElementById('rb-input');
+        const judge = judgeTermAnswer(q, inp.value.trim(), raidCorrectText(q));
+        if ((judge.result === "unknown" || judge.result === "unknown_kana") && !rb.retried) {
+            rb.retried = true;
+            raidLog(judge.result === "unknown" ? "✏️ ひらがなだと判定できない！漢字で入力しよう" : "✏️ 漢字だと判定できない！カタカナで入力しよう", "info");
+            inp.select(); return;
+        }
+        inp.disabled = true; document.getElementById('rb-input-btn').disabled = true;
+        raidResolve(judge.isCorrect, judge);
+    }
+
+    function raidResolve(isCorrect, judge) {
+        rb.answering = false;
+        const q = rb.questions[rb.idx];
+        const answerMs = Date.now() - rb.qStart;
+
+        // 達成率の記録（テストと同じ仕組み）
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const k = qKey(q);
+        if (!stats[k]) stats[k] = { status: 'unseen', best_time: 999999, wrong_count: 0 };
+
+        if (isCorrect) {
+            rb.combo++;
+            if (rb.combo > 0 && rb.combo % 10 === 0) { rb.feverUntil = Date.now() + 15000; raidLog("🔥 10コンボ！FEVER突入（15秒間ダメージ2倍）", "atk"); }
+            const { dmg, crit, tags } = calcRaidDamage(q, answerMs);
+            rb.total += dmg; rb.best = Math.max(rb.best, dmg); if (crit) rb.crits++;
+            showDamagePop(dmg, crit);
+            raidLog(`⚔️ ${dmg.toLocaleString()}ダメージ！${tags.length ? "（" + tags.join("・") + "）" : ""}`, "atk");
+            sendRaidHit(dmg, crit);
+            const fast = answerMs <= (rb.mode === "input" ? TERM_FAST_THRESHOLD : FAST_ANSWER_THRESHOLD);
+            stats[k].status = fast ? 'fast_correct' : 'slow_correct';
+            if (answerMs < stats[k].best_time) stats[k].best_time = answerMs;
+        } else {
+            rb.combo = 0;
+            raidLog(`❌ 不正解…（正解：${raidCorrectText(q)}）`, "info");
+            stats[k].wrong_count++; stats[k].status = 'wrong';
+            raidHurt(RAID_WRONG_DAMAGE, "");
+        }
+        localStorage.setItem('quiz_perf_stats_' + studentKey, JSON.stringify(stats));
+        updateRaidMyUI();
+        if (rb.ended) return;
+        setTimeout(() => {
+            if (!rb || rb.ended) return;
+            rb.idx++;
+            if (rb.idx >= rb.questions.length) finishRaidBattle(false); else showRaidQuestion();
+        }, isCorrect ? 750 : 1300);
+    }
+
+    // ダメージ計算（学習の中身で決める）
+    function calcRaidDamage(q, answerMs) {
+        let dmg = RAID_BASE_DAMAGE;
+        const tags = [];
+        const fastLimit = rb.mode === "input" ? 6000 : 3000;
+        if (answerMs <= fastLimit) { dmg += 50; tags.push("速攻"); }
+        const stage = String(q.section || "").match(/Stage\s*(\d+)/i);
+        if (stage) dmg *= 1 + 0.1 * (parseInt(stage[1]) - 1);
+        if (rb.mode === "input") { dmg *= 2.5; tags.push("入力×2.5"); }
+        if (q._wasWrong) { dmg *= 2; tags.push("苦手克服×2"); }
+        const rank = getMyRankInfo(raidState.subject);
+        dmg *= rank.key === "legend" ? 1.3 : 1 + 0.05 * RANK_TIERS.findIndex(t => t.key === rank.key);
+        if (Date.now() < rb.feverUntil) { dmg *= 2; tags.push("FEVER×2"); }
+        let crit = "";
+        const r = Math.random();
+        if (r < 0.01) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
+        else if (r < 0.11) { dmg *= 3; crit = "crit"; tags.push("クリティカル×3"); }
+        return { dmg: Math.round(dmg), crit, tags };
+    }
+
+    function showDamagePop(dmg, crit) {
+        const stage = document.getElementById('rb-boss-stage');
+        stage.classList.remove('hit'); void stage.offsetWidth; stage.classList.add('hit');
+        setTimeout(() => stage.classList.remove('hit'), 500);
+        const pop = document.createElement('div');
+        pop.className = "dmg-pop" + (crit === "super" ? " super" : (crit ? " crit" : ""));
+        pop.innerText = (crit === "super" ? "超会心！ " : (crit ? "CRITICAL! " : "")) + dmg.toLocaleString();
+        pop.style.left = (40 + Math.random() * 20) + "%";
+        stage.appendChild(pop);
+        setTimeout(() => pop.remove(), 950);
+        if (crit && navigator.vibrate) navigator.vibrate([40, 30, 80]);
+    }
+
+    function sendRaidHit(dmg, crit) {
+        if (!raidState) return;
+        // 画面はすぐ減らす（サーバーの結果が来たら合わせる）
+        raidState.hp = Math.max(0, raidState.hp - dmg);
+        updateRaidBattleBossUI();
+        const params = new URLSearchParams();
+        params.append('action', 'raid_hit'); params.append('raidId', raidState.id);
+        params.append('studentId', studentId); params.append('studentName', studentName);
+        params.append('damage', String(dmg)); params.append('crit', crit || "");
+        fetch(GAS_WEB_APP_URL, { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.state) raidState = data.state;
+                if (!data || !data.ok) {
+                    if (data && data.reason === "sleeping") raidLog("💤 ボスは眠ってしまった…", "info");
+                    else if (data && data.reason === "not_active") raidLog("ボスはもういない…", "info");
+                    updateRaidBattleBossUI(); return;
+                }
+                updateRaidBattleBossUI();
+                if (data.endured) raidLog(`🛡️ ${raidState.name}は耐えた！（最初の一撃ではとどめを刺せない）`, "info");
+                if (data.defeated) raidDefeated(true);
+            })
+            .catch(e => console.error("raid_hit error:", e));
+    }
+
+    function raidDefeated(byMe) {
+        const stage = document.getElementById('rb-boss-stage');
+        stage.classList.remove('lowhp', 'hit'); stage.classList.add('defeated');
+        raidLog(byMe ? "🎉 とどめを刺した！！ ボス討伐！" : "🎉 ボス討伐！", "atk");
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
+        finishRaidBattle(false, true);
+    }
+
+    function finishRaidBattle(down, defeated) {
+        if (!rb || rb.ended) return;
+        rb.ended = true; rb.answering = false;
+        stopRaidBattleTimers();
+        document.querySelectorAll('#rb-answers .ans-btn').forEach(b => b.disabled = true);
+        document.getElementById('rb-input').disabled = true;
+        document.getElementById('rb-input-btn').disabled = true;
+        document.getElementById('rb-question').innerText =
+            `${defeated ? "🎉 討伐成功！" : (down ? "😵 戦闘不能…" : "⚔️ 攻撃終了！")}\n与えたダメージ：${rb.total.toLocaleString()}（クリティカル ${rb.crits}回・最大 ${rb.best.toLocaleString()}）`;
+        document.getElementById('rb-finish-btn').style.display = 'block';
+        sendPerfStatsToSpreadsheet();
+        updateRaidMyUI();
+        setTimeout(() => refreshRaidState(), 1500);   // 討伐していれば報酬を受け取る
     }
 
     function toggleTheme() {
