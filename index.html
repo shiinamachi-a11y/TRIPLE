@@ -867,6 +867,31 @@ body {
 .theme-cute .term-section-item label {
     color: #6d5440 !important;
 }
+
+/* 🏅 称号ランク（チップ）— 各ランクが自分の背景色を持つので、どちらのテーマでも読める */
+.rank-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800; white-space:nowrap; letter-spacing:0.3px; border:1px solid rgba(255,255,255,0.25); line-height:1.5; }
+.rank-chip.big { font-size:1rem; padding:4px 14px; }
+.rank-bronze   { background:linear-gradient(135deg,#7c4a1e,#c27c3e); color:#fff; }
+.rank-silver   { background:linear-gradient(135deg,#64748b,#cbd5e1); color:#0f172a; }
+.rank-gold     { background:linear-gradient(135deg,#b45309,#facc15); color:#1f1300; box-shadow:0 0 8px rgba(250,204,21,0.45); }
+.rank-platinum { background:linear-gradient(135deg,#0f766e,#5eead4); color:#042f2e; box-shadow:0 0 8px rgba(94,234,212,0.45); }
+.rank-diamond  { background:linear-gradient(135deg,#1d4ed8,#93c5fd); color:#fff; box-shadow:0 0 10px rgba(147,197,253,0.6); }
+.rank-master   { background:linear-gradient(135deg,#6d28d9,#c084fc); color:#fff; box-shadow:0 0 12px rgba(192,132,252,0.7); }
+.rank-legend   { background:linear-gradient(90deg,#dc2626,#f59e0b,#dc2626); background-size:200% 100%; color:#fff; box-shadow:0 0 14px rgba(239,68,68,0.8); animation:legend-flow 2.5s linear infinite; }
+@keyframes legend-flow { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
+#main-menu-screen > .flex-center { padding-top: 64px; } /* 称号ランクの行のぶん、メニューを下げる */
+.rank-row { display:flex; gap:4px; flex-wrap:nowrap; margin-top:5px; }
+.rank-row .rank-chip { font-size:0.64rem; padding:2px 6px; }
+.rank-progress-text { font-size:0.78rem; color:#94a3b8; font-weight:bold; margin-top:6px; }
+/* 🌿 Cuteテーマ：光らせず、縁取りでくっきり見せる */
+.theme-cute .rank-chip { border:2px solid #ffffff; box-shadow:0 1px 3px rgba(109,84,64,0.25) !important; }
+.theme-cute .rank-bronze   { background:linear-gradient(135deg,#b07a4a,#d9a066); }
+.theme-cute .rank-silver   { background:linear-gradient(135deg,#9aa4ad,#dfe4e8); color:#3f4650; }
+.theme-cute .rank-gold     { background:linear-gradient(135deg,#e0a100,#ffd966); color:#5a3d00; }
+.theme-cute .rank-platinum { background:linear-gradient(135deg,#3fb8af,#9ee6dc); color:#0d3b37; }
+.theme-cute .rank-diamond  { background:linear-gradient(135deg,#4a7dff,#a9c4ff); }
+.theme-cute .rank-master   { background:linear-gradient(135deg,#9b5de5,#d4b3ff); }
+.theme-cute .rank-progress-text { color:#a69382; }
        </style>
 </head>
 <body>
@@ -1322,6 +1347,7 @@ body {
             <div id="rate-my-section" class="score-box" style="text-align: center; background-color: rgba(30, 41, 59, 0.4); border: 1px solid #1e3a8a; margin-bottom: 15px;">
                 <div style="font-size: 0.95rem; color: #3b82f6; font-weight: bold;"><span id="my-rate-subject-label">理科</span>の現在レート</div>
                 <div id="my-current-rate-val" style="font-size: 2.5rem; font-weight: bold; color: #ffffff; margin: 4px 0; text-shadow:0 0 10px rgba(59,130,246,0.3)">1500</div>
+                <div id="my-rank-display" style="margin:6px 0 8px;"></div>
                 <div id="my-rate-rank-text" style="font-size: 0.85rem; color: #94a3b8; font-weight: bold;">全体順位: 計算中...</div>
                 
                 <div style="margin-top: 12px; background: #0f172a; padding: 8px; border-radius: 6px; border: 1px solid #1e293b; height: 180px; position: relative;">
@@ -1848,6 +1874,86 @@ body {
     }
 
 
+
+    // ========================================================
+    // 🏅 称号ランク（教科ごと・月替わりのシーズン制）
+    // ========================================================
+    // min：そのランクに上がるレート（★実際の分布を見て調整）
+    const RANK_TIERS = [
+        { key: "bronze",   name: "ブロンズ", min: 0,    icon: "🥉" },
+        { key: "silver",   name: "シルバー", min: 1600, icon: "🥈" },
+        { key: "gold",     name: "ゴールド", min: 1750, icon: "🥇" },
+        { key: "platinum", name: "プラチナ", min: 1950, icon: "💠" },
+        { key: "diamond",  name: "ダイヤ",   min: 2200, icon: "💎" },
+        { key: "master",   name: "マスター", min: 2500, icon: "👑" }
+    ];
+    const LEGEND_TOP_N = 3;              // マスターのうち校内上位○名がレジェンド
+    const RANK_SUB_LABELS = ["Ⅲ", "Ⅱ", "Ⅰ"];
+    const SUBJECT_SHORT = { science: "理", social: "社", english: "英" };
+
+    function rankTierIndexOf(rate) {
+        let idx = 0;
+        RANK_TIERS.forEach((t, i) => { if (rate >= t.min) idx = i; });
+        return idx;
+    }
+
+    // rate：今のレート / peak：シーズン最高（降格保護） / place：校内順位
+    function getRankInfo(rate, peak, place) {
+        rate = Number(rate) || 1500;
+        peak = Math.max(Number(peak) || rate, rate);
+        const rateTier = rankTierIndexOf(rate);
+        const tierIdx = Math.max(rateTier, rankTierIndexOf(peak)); // 一度到達した大ランクからは落ちない
+        const t = RANK_TIERS[tierIdx];
+        const isTop = tierIdx === RANK_TIERS.length - 1;
+        if (isTop && place && place <= LEGEND_TOP_N) {
+            return { key: "legend", tier: "レジェンド", sub: "", label: `レジェンド #${place}`, icon: "🔥", order: 99, nextLabel: "", toNext: 0, progress: 1 };
+        }
+        if (isTop) {
+            return { key: t.key, tier: t.name, sub: "", label: t.name, icon: t.icon, order: tierIdx * 3 + 2,
+                     nextLabel: `レジェンド（校内${LEGEND_TOP_N}位以内）`, toNext: 0, progress: 1 };
+        }
+        const lo = t.min || 1500, hi = RANK_TIERS[tierIdx + 1].min;
+        const base = (tierIdx === 0) ? 1500 : lo;               // ブロンズは1500から数える
+        const step = (hi - base) / 3;
+        const subIdx = (rateTier < tierIdx) ? 0 : Math.max(0, Math.min(2, Math.floor((rate - base) / step)));
+        const nextMin = subIdx < 2 ? Math.round(base + step * (subIdx + 1)) : hi;
+        const nextLabel = subIdx < 2 ? t.name + RANK_SUB_LABELS[subIdx + 1] : RANK_TIERS[tierIdx + 1].name + "Ⅲ";
+        return {
+            key: t.key, tier: t.name, sub: RANK_SUB_LABELS[subIdx], label: t.name + RANK_SUB_LABELS[subIdx], icon: t.icon,
+            order: tierIdx * 3 + subIdx, nextLabel, toNext: Math.max(0, nextMin - rate),
+            progress: Math.max(0, Math.min(1, (rate - (base + step * subIdx)) / step))
+        };
+    }
+
+    function rankChipHtml(info, opts) {
+        const prefix = (opts && opts.prefix) ? `${opts.prefix} ` : "";
+        return `<span class="rank-chip rank-${info.key}${opts && opts.big ? " big" : ""}">${info.icon} ${prefix}${info.label}</span>`;
+    }
+
+    // 校内順位（同点は同じ順位）
+    function getSchoolPlace(subject, rate, selfId) {
+        const key = `${subject}Rate`;
+        let higher = 0;
+        allStudentsList.forEach(st => { if (st.id !== selfId && (st[key] || 1500) > rate) higher++; });
+        return higher + 1;
+    }
+
+    function getMyRankInfo(subject) {
+        const rate = parseInt(localStorage.getItem(`quiz_rate_${subject}_${studentKey}`) || '1500');
+        const peak = parseInt(localStorage.getItem(`quiz_season_peak_${subject}_${studentKey}`) || '1500');
+        return getRankInfo(rate, peak, getSchoolPlace(subject, rate, studentId));
+    }
+
+    function updateMySeasonPeak(subject, rate) {
+        const k = `quiz_season_peak_${subject}_${studentKey}`;
+        const cur = parseInt(localStorage.getItem(k) || '1500');
+        if (rate > cur) localStorage.setItem(k, String(rate));
+    }
+
+    function myRankRowHtml() {
+        return `<div class="rank-row">${["science", "social", "english"].map(sub => rankChipHtml(getMyRankInfo(sub), { prefix: SUBJECT_SHORT[sub] })).join("")}</div>`;
+    }
+
     // ========================================================
     // ☁️ プレイヤーデータ（チケット・称号・コンボなど）をシートにも保存する
     // ========================================================
@@ -2127,6 +2233,7 @@ body {
             localStorage.setItem(`quiz_rate_science_${studentKey}`, '1500'); 
             localStorage.setItem(`quiz_rate_social_${studentKey}`, '1500'); 
             localStorage.setItem(`quiz_rate_english_${studentKey}`, '1500');
+            ['science', 'social', 'english'].forEach(sub => localStorage.setItem(`quiz_season_peak_${sub}_${studentKey}`, '1500'));
             localStorage.setItem(`quiz_rate_month_${studentKey}`, currentMonthString);
             
             localStorage.setItem(`quiz_rate_history_science_${studentKey}`, JSON.stringify([{ label: "初期", rate: 1500 }]));
@@ -2246,6 +2353,9 @@ body {
                 const sRate = parseInt(currentCols[3]) || 1500;
                 const oRate = parseInt(currentCols[4]) || 1500;
                 const eRate = parseInt(currentCols[5]) || 1500;
+                const sPeak = Math.max(parseInt(currentCols[6]) || 1500, sRate);
+                const oPeak = Math.max(parseInt(currentCols[7]) || 1500, oRate);
+                const ePeak = Math.max(parseInt(currentCols[8]) || 1500, eRate);
 
                 allStudentsList.push({ 
                     id: currentCols[0].trim(), 
@@ -2254,6 +2364,7 @@ body {
                     scienceRate: sRate, 
                     socialRate: oRate, 
                     englishRate: eRate, 
+                    sciencePeak: sPeak, socialPeak: oPeak, englishPeak: ePeak,
                     campus: currentCols[2] ? currentCols[2].trim() : "---" 
                 });
                 
@@ -2268,6 +2379,9 @@ body {
                     localStorage.setItem(`quiz_rate_science_${studentKey}`, sRate);
                     localStorage.setItem(`quiz_rate_social_${studentKey}`, oRate);
                     localStorage.setItem(`quiz_rate_english_${studentKey}`, eRate);
+                    localStorage.setItem(`quiz_season_peak_science_${studentKey}`, sPeak);
+                    localStorage.setItem(`quiz_season_peak_social_${studentKey}`, oPeak);
+                    localStorage.setItem(`quiz_season_peak_english_${studentKey}`, ePeak);
                 }
             }
             
@@ -2365,7 +2479,7 @@ body {
 
             for (let i = 1; i < studentLines.length; i++) {
                 const line = studentLines[i].trim(); if (!line) continue; const cols = line.split("\t"); if (cols.length < 2) continue;
-                allStudentsList.push({ id: cols[0].trim(), name: cols[1].trim(), grade: "生徒", campus: cols[2]?cols[2].trim():"---", scienceRate: cols[3]?parseInt(cols[3].trim()):1500, socialRate: cols[4]?parseInt(cols[4].trim()):1500, englishRate: cols[5]?parseInt(cols[5].trim()):1500 });
+                allStudentsList.push({ id: cols[0].trim(), name: cols[1].trim(), grade: "生徒", campus: cols[2]?cols[2].trim():"---", scienceRate: cols[3]?parseInt(cols[3].trim()):1500, socialRate: cols[4]?parseInt(cols[4].trim()):1500, englishRate: cols[5]?parseInt(cols[5].trim()):1500, sciencePeak: parseInt(cols[6])||1500, socialPeak: parseInt(cols[7])||1500, englishPeak: parseInt(cols[8])||1500 });
             }
             keys.forEach((key, index) => {
                 const text = quizTexts[index]; if (!text) return; const lines = text.split("\n"); allQuizData[key] = [];
@@ -3228,8 +3342,17 @@ if (validTickets.length > 0) {
                 totalRateChange = baseRateChange + comboBonus + fieldBonus;
             }
         }
+        const rankBefore = getMyRankInfo(selectedSubject);
         let myRate = parseInt(localStorage.getItem(`quiz_rate_${selectedSubject}_` + studentKey) || '1500');
         myRate += totalRateChange; localStorage.setItem(`quiz_rate_${selectedSubject}_` + studentKey, myRate);
+        updateMySeasonPeak(selectedSubject, myRate);
+        const meInList = allStudentsList.find(st => st.id === studentId);
+        if (meInList) meInList[`${selectedSubject}Rate`] = myRate;
+        const rankAfter = getMyRankInfo(selectedSubject);
+        if (rankAfter.order > rankBefore.order) {
+            // 🎉 ランクアップ演出（称号ポップアップの列に先頭で入れる）
+            titleQueue.unshift(`__rank__:${selectedSubject}:${rankAfter.order > rankBefore.order && rankAfter.tier !== rankBefore.tier ? "tier" : "sub"}`);
+        }
 
         saveRateHistory(selectedSubject, myRate);
 
@@ -3248,6 +3371,7 @@ if (validTickets.length > 0) {
         } else {
             rateDisplayEl.innerText = `${subjectLabel}レート: ${myRate} (${rateSign})`;
         }
+        rateDisplayEl.insertAdjacentHTML('beforeend', `<div style="margin-top:6px;">${rankChipHtml(rankAfter, { prefix: SUBJECT_SHORT[selectedSubject] })}${rankAfter.toNext > 0 ? ` <span class="rank-progress-text">${rankAfter.nextLabel}まであと${rankAfter.toNext}</span>` : ""}</div>`);
         rateDisplayEl.style.color = totalRateChange > 0 ? '#10b981' : (totalRateChange < 0 ? '#ef4444' : '#cbd5e1');
 
         const breakdownBox = document.getElementById('bonus-breakdown-box');
@@ -3379,10 +3503,11 @@ if (validTickets.length > 0) {
             </div>
         `;
 
+        const rankRow = myRankRowHtml();
         for (let i = 0; i <= 5; i++) {
             const container = document.getElementById(`student-badge-container-${i}`);
             if (container) {
-                container.innerHTML = badgeInner;
+                container.innerHTML = badgeInner + ((i === 0 || i === 2) ? rankRow : "");
                 const selectEl = container.querySelector('.title-select');
                 if (selectEl) {
                     selectEl.value = currentSelectedTitleValue;
@@ -3783,6 +3908,11 @@ if (validTickets.length > 0) {
         
         const myRate = localStorage.getItem(`quiz_rate_${subject}_${studentKey}`) || '1500';
         document.getElementById('my-current-rate-val').innerText = myRate;
+        const myRankEl = document.getElementById('my-rank-display');
+        if (myRankEl) {
+            const info = getMyRankInfo(subject);
+            myRankEl.innerHTML = `${rankChipHtml(info, { big: true })}<div class="rank-progress-text">${info.toNext > 0 ? `${info.nextLabel}まで あと ${info.toNext}` : `次は「${info.nextLabel}」！`}</div><div class="progress-bar-bg" style="margin:6px auto 0; max-width:220px;"><div class="progress-bar-fill" style="width:${Math.round(info.progress * 100)}%; background:#fbbf24;"></div></div>`;
+        }
         
         renderRankingList(subject, parseInt(myRate));
         renderRateChart(subject);
@@ -3825,7 +3955,10 @@ if (validTickets.length > 0) {
             else if (rank === 2) medal = "🥈 2位";
             else if (rank === 3) medal = "🥉 3位";
             
-            row.innerHTML = `<span>${medal} ${student.name} <small style="opacity:0.5">(${student.campus})</small></span><span style="font-weight:bold;">${student[rateKey] || 1500}</span>`;
+            const stRate = student[rateKey] || 1500;
+            const stPeak = (student.id === studentId) ? parseInt(localStorage.getItem(`quiz_season_peak_${subject}_${studentKey}`) || '1500') : (student[`${subject}Peak`] || stRate);
+            const stInfo = getRankInfo(stRate, stPeak, getSchoolPlace(subject, stRate, student.id));
+            row.innerHTML = `<span>${medal} ${student.name} <small style="opacity:0.5">(${student.campus})</small></span><span style="font-weight:bold; display:flex; gap:6px; align-items:center;">${rankChipHtml(stInfo)} ${stRate}</span>`;
             container.appendChild(row);
         });
         
@@ -4068,6 +4201,24 @@ if (validTickets.length > 0) {
         }
         
         const nextTitleId = titleQueue.shift();
+        const badgeEl = document.querySelector('#title-popup .popup-badge-glow');
+        const headEl = document.querySelector('#title-popup h3');
+        const btnEl = document.querySelector('#title-popup button');
+        if (String(nextTitleId).startsWith("__rank__:")) {
+            const [, subject, kind] = nextTitleId.split(":");
+            const info = getMyRankInfo(subject);
+            const subjectName = { science: "理科", social: "社会", english: "英語" }[subject];
+            badgeEl.innerText = kind === "tier" ? "🎉 RANK UP!!" : "⬆️ RANK UP!";
+            headEl.innerText = `${subjectName}のランクが上がった！`;
+            document.getElementById('popup-title-name').innerHTML = rankChipHtml(info, { big: true });
+            document.getElementById('popup-title-desc').innerText = info.toNext > 0 ? `次の「${info.nextLabel}」まで あと ${info.toNext}` : `次は「${info.nextLabel}」を目指そう！`;
+            btnEl.innerText = "やったね！ ➡️";
+            document.getElementById('title-popup').style.display = 'flex';
+            return;
+        }
+        badgeEl.innerText = "🚨 ACCOMPLISHED!";
+        headEl.innerText = "新たな称号を獲得したぞ！";
+        btnEl.innerText = "称号を受け取る ➡️";
         const master = TITLES_MASTER[nextTitleId];
         if (!master) {
             showNextTitleFromQueue();
@@ -4555,7 +4706,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 });
 
     // ==================== 🛠 DEBUG: ここから（開発が終わったらこのブロックごと削除） ====================
-    const DEBUG_MODE = false; // true にするとデバッグ用TOPボタンが出る
+    const DEBUG_MODE = true; // false にするとデバッグ用TOPボタンが消える
     (function setupDebugTopButton() {
         if (!DEBUG_MODE) return;
         const btn = document.createElement('div');
