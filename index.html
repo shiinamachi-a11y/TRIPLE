@@ -5019,8 +5019,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         wizard:  { img: "images/boss_wizard.webp",  subjectLabel: "英語" },
         warrior: { img: "images/boss_warrior.webp", subjectLabel: "理科" },
         king:    { img: "images/boss_king.webp",    subjectLabel: "社会" },
-        xmas:    { img: "images/boss_xmas.webp",    subjectLabel: "3教科ミックス" }
+        xmas:    { img: "images/boss_xmas.webp",    subjectLabel: "3教科ミックス", rare: true }   // rare: true でレアボスの演出になる
     };
+    function isRareBoss() { return !!(raidState && (RAID_BOSS_VIEW[raidState.bossKey] || {}).rare); }
     let raidState = null;
     let raidServerOffset = 0;      // サーバー時刻との差
     let raidAlertShownThisLaunch = false;
@@ -5068,7 +5069,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!cmd) return;
         if (isRaidActive()) {
             cmd.style.display = 'block';
-            const rare = raidState.bossKey === "xmas";
+            const rare = isRareBoss();
             cmd.classList.toggle('rare', rare);
             document.getElementById('raid-command-label').innerText = rare ? "🌈 レアボス出現中！" : "⚔️ ボス出現中！";
             document.getElementById('raid-command-sub').innerText = `出題：${RAID_BOSS_VIEW[raidState.bossKey]?.subjectLabel || ""}／${formatRaidRemaining(raidState.endAt - raidNow())}`;
@@ -5080,7 +5081,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function showRaidAlert() {
         const el = document.getElementById('raid-alert');
         el.classList.remove('show'); void el.offsetWidth;   // アニメーションを最初から
-        const rare = !!(raidState && raidState.bossKey === "xmas");   // クリスマス限定はレアボスの演出
+        const rare = isRareBoss();   // レアボスは虹色の演出
         el.classList.toggle('rare', rare);
         el.querySelector('img').src = rare ? "images/rare_alert.webp" : "images/raid_alert.webp";
         el.querySelectorAll('.ra-stripe span').forEach(sp => sp.innerText = rare ? "★ RARE BOSS ★" : "⚠ WARNING ⚠");
