@@ -4449,13 +4449,24 @@ if (validTickets.length > 0) {
         }
     }
 
+    // 🗂️ お知らせポップアップは1つずつ順番に出す（レイド結果 → 称号・ランクアップ → ミッション達成）
+    function isResultPopupOpen() {
+        return ['raid-result-popup', 'title-popup', 'mission-clear-popup'].some(id => {
+            const el = document.getElementById(id); return el && el.style.display === 'flex';
+        });
+    }
+    function showNextPopup() {
+        if (isResultPopupOpen()) return;
+        if (typeof rb !== 'undefined' && rb && !rb.ended) return;   // レイド戦闘中は出さない
+        if (raidResultQueue.length > 0) { showNextRaidResult(); return; }
+        if (titleQueue.length > 0) { showNextTitleFromQueue(); return; }
+        if (missionQueue.length > 0) { showNextMissionFromQueue(); return; }
+        if (isPendingReload) location.reload();   // 全部見終わってから再読み込み
+    }
+
     function showNextTitleFromQueue() {
-        if (titleQueue.length === 0) {
-            if (isPendingReload) {
-                location.reload();
-            }
-            return;
-        }
+        if (isResultPopupOpen()) return;
+        if (titleQueue.length === 0) { showNextPopup(); return; }
         
         const nextTitleId = titleQueue.shift();
         const badgeEl = document.querySelector('#title-popup .popup-badge-glow');
@@ -4494,7 +4505,7 @@ if (validTickets.length > 0) {
 
     function closeTitlePopup() {
         document.getElementById('title-popup').style.display = 'none';
-        showNextTitleFromQueue();
+        showNextPopup();
     }
     let missionQueue = [];
 
@@ -4534,7 +4545,8 @@ if (validTickets.length > 0) {
     }
 
     function showNextMissionFromQueue() {
-        if (missionQueue.length === 0) return;
+        if (isResultPopupOpen()) return;
+        if (missionQueue.length === 0) { showNextPopup(); return; }
         const nextMissionText = missionQueue.shift();
         document.getElementById('popup-mission-name').innerText = nextMissionText;
         document.getElementById('mission-clear-popup').style.display = 'flex';
@@ -4542,7 +4554,7 @@ if (validTickets.length > 0) {
 
     function closeMissionClearPopup() {
         document.getElementById('mission-clear-popup').style.display = 'none';
-        showNextMissionFromQueue();
+        showNextPopup();
     }
     // ========================================================
     // 📝 記述モード用「あいまい判定」
@@ -5235,10 +5247,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function showNextRaidResult() {
         const pop = document.getElementById('raid-result-popup');
-        if (pop.style.display === 'flex') return;
+        if (isResultPopupOpen()) return;
         if (typeof rb !== 'undefined' && rb && !rb.ended) return;   // 戦闘中・討伐演出中は出さない（終わってから出す）
         const r = raidResultQueue.shift();
-        if (!r) { if (titleQueue.length > 0 && document.getElementById('title-popup').style.display !== 'flex') showNextTitleFromQueue(); return; }
+        if (!r) { showNextPopup(); return; }
         document.getElementById('rr-badge').innerText = r.win ? "⚔️ RAID CLEAR!" : "💨 RAID OVER";
         const img = document.getElementById('rr-img');
         img.src = (RAID_BOSS_VIEW[r.bossKey] || {}).img || ""; img.className = r.win ? "defeated" : "";
@@ -5250,7 +5262,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function closeRaidResultPopup() {
         document.getElementById('raid-result-popup').style.display = 'none';
-        showNextRaidResult();
+        showNextPopup();
     }
 
     // ---------- 戦闘 ----------
