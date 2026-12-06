@@ -996,6 +996,52 @@ body {
 #raid-battle-screen.hurt { animation: hurtFlash 0.35s ease-out 1; }
 @keyframes hurtFlash { 0% { box-shadow: inset 0 0 0 999px rgba(220,38,38,0.35); } 100% { box-shadow: inset 0 0 0 999px rgba(220,38,38,0); } }
 .theme-cute #raid-battle-screen { background:radial-gradient(circle at 50% 18%, #fde7e7 0%, #fdfbf7 65%); }
+
+/* 🎬 ボスのアニメーション（待機・攻撃・ダメージ数字・撃破・逃走） */
+.boss-stage img { animation: bossIdle 3.2s ease-in-out infinite; transform-origin:50% 85%; }
+@keyframes bossIdle { 0%,100% { transform:translateY(0) scale(1,1); } 25% { transform:translateY(-4px) scale(1.015,0.99); } 50% { transform:translateY(-9px) scale(1,1.02); } 75% { transform:translateY(-4px) scale(0.99,1.01); } }
+.boss-stage::after { content:""; position:absolute; left:22%; right:22%; bottom:-4px; height:10px; border-radius:50%; background:rgba(0,0,0,0.45); filter:blur(3px); z-index:0; animation: bossShadow 3.2s ease-in-out infinite; pointer-events:none; }
+.theme-cute .boss-stage::after { background:rgba(120,80,60,0.25); }
+@keyframes bossShadow { 0%,100% { transform:scaleX(1); opacity:0.55; } 50% { transform:scaleX(0.8); opacity:0.3; } }
+.boss-stage.lowhp img { animation: bossIdle 1.6s ease-in-out infinite, bossDanger 0.8s ease-in-out infinite; }
+.boss-stage.attack img { animation: bossLunge 0.5s cubic-bezier(.3,1.6,.5,1) 1 !important; }
+@keyframes bossLunge { 0% { transform:scale(1); } 20% { transform:scale(0.92) translateY(-6px); } 45% { transform:scale(1.3) translateY(14px); filter:brightness(1.7) drop-shadow(0 0 22px rgba(239,68,68,1)); } 100% { transform:scale(1); } }
+#raid-battle-screen.rb-shake { animation: screenShake 0.45s linear 1, hurtFlash 0.45s ease-out 1; }
+@keyframes screenShake { 0%,100% { transform:translate(0,0); } 15% { transform:translate(-10px,4px); } 30% { transform:translate(9px,-5px); } 45% { transform:translate(-7px,3px); } 60% { transform:translate(6px,-2px); } 80% { transform:translate(-3px,1px); } }
+.rb-claw { position:fixed; inset:0; pointer-events:none; z-index:60; }
+.rb-claw span { position:absolute; left:15%; width:70%; height:7px; border-radius:6px; background:linear-gradient(90deg,transparent,#fecaca 20%,#dc2626 50%,#fecaca 80%,transparent);
+  box-shadow:0 0 14px rgba(239,68,68,0.9); transform:rotate(-28deg) scaleX(0); animation: clawSlash 0.5s ease-out forwards; }
+.rb-claw span:nth-child(1) { top:38%; animation-delay:0s; } .rb-claw span:nth-child(2) { top:46%; animation-delay:0.05s; } .rb-claw span:nth-child(3) { top:54%; animation-delay:0.1s; }
+@keyframes clawSlash { 0% { transform:rotate(-28deg) scaleX(0); opacity:1; } 40% { transform:rotate(-28deg) scaleX(1); opacity:1; } 100% { transform:rotate(-28deg) scaleX(1); opacity:0; } }
+.dmg-pop { animation: dmgArc 1s ease-out forwards; }
+@keyframes dmgArc { 0% { opacity:0; transform:translate(-50%,-20%) scale(0.5); }
+  18% { opacity:1; transform:translate(calc(-50% + var(--dx,0px) * 0.4),-90%) scale(1.25); }
+  45% { opacity:1; transform:translate(calc(-50% + var(--dx,0px) * 0.8),-120%) scale(1); }
+  100% { opacity:0; transform:translate(calc(-50% + var(--dx,0px)),-60%) scale(0.9); } }
+.dmg-pop.crit, .dmg-pop.super { animation-duration:1.3s; text-align:center; line-height:1.05; }
+.dmg-pop.crit { font-size:2rem; } .dmg-pop.super { font-size:2.3rem; }
+.dmg-label { display:block; font-size:0.5em; letter-spacing:2px; }
+.hit-ring { position:absolute; left:50%; top:45%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:4px solid #fde047; z-index:4; pointer-events:none; animation: hitRing 0.5s ease-out forwards; }
+.hit-ring.super { border-color:#f0abfc; }
+@keyframes hitRing { 0% { transform:scale(0.3); opacity:1; } 100% { transform:scale(4); opacity:0; } }
+.rb-flash { position:fixed; inset:0; background:#fff; z-index:61; pointer-events:none; animation: rbFlash 0.45s ease-out forwards; }
+@keyframes rbFlash { 0% { opacity:0.85; } 100% { opacity:0; } }
+.boss-stage.dying img { animation: bossDying 0.9s linear forwards !important; }
+@keyframes bossDying { 0% { transform:translate(0,0); filter:brightness(1); } 20% { transform:translate(-6px,2px); } 40% { transform:translate(6px,-2px); filter:brightness(2) saturate(0.5); }
+  60% { transform:translate(-5px,1px); } 80% { transform:translate(5px,-1px); filter:brightness(3.5) saturate(0); } 100% { transform:translate(0,0); filter:brightness(4) saturate(0); } }
+.boss-spark { position:absolute; left:50%; top:45%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#fde047; box-shadow:0 0 10px #f97316; z-index:6; pointer-events:none; animation: sparkFly 1s ease-out forwards; }
+@keyframes sparkFly { 0% { transform:translate(0,0) scale(1); opacity:1; } 100% { transform:translate(var(--tx),var(--ty)) scale(0.2); opacity:0; } }
+.boss-stage.escaping img { animation: bossEscape 1.6s ease-in forwards !important; }
+@keyframes bossEscape { 0% { transform:translate(0,0) scale(1); opacity:1; } 25% { transform:translate(-10px,6px) scale(1.05); } 40% { transform:translate(0,0) scale(1) scaleX(-1); }
+  100% { transform:translate(140px,-180px) scale(0.2) scaleX(-1); opacity:0; } }
+.boss-stage.is-defeated img { animation:none; filter:grayscale(1) brightness(0.6); opacity:0.45; }
+.boss-stage.is-escaped img { animation:none; opacity:0.12; filter:blur(2px); }
+.boss-stage.is-defeated::after, .boss-stage.is-escaped::after, .boss-stage.defeated::after, .boss-stage.escaping::after { display:none; }
+.rb-banner { position:fixed; left:50%; top:30%; z-index:62; pointer-events:none; white-space:nowrap; font-weight:900; font-size:2.6rem; letter-spacing:4px;
+  color:#fde047; text-shadow:0 0 6px #000, 0 0 20px rgba(250,204,21,1), 3px 3px 0 #b91c1c; animation: bannerSlam 2.2s ease-out forwards; }
+.rb-banner.escape { color:#cbd5e1; font-size:1.7rem; text-shadow:0 0 6px #000, 0 0 14px rgba(148,163,184,0.9); }
+@keyframes bannerSlam { 0% { transform:translate(-50%,-50%) scale(3); opacity:0; } 12% { transform:translate(-50%,-50%) scale(0.92); opacity:1; } 20% { transform:translate(-50%,-50%) scale(1.05); }
+  28% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.1); } }
        </style>
 </head>
 <body>
@@ -5071,7 +5117,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('raid-hp-fill').style.width = pct + "%";
         document.getElementById('raid-hp-text').innerText = `HP ${Number(raidState.hp).toLocaleString()} / ${Number(raidState.maxHp).toLocaleString()}`;
         const stage = document.getElementById('raid-boss-stage');
-        stage.classList.toggle('lowhp', pct <= 20);
+        stage.classList.toggle('lowhp', pct <= 20 && isRaidActive());
+        stage.classList.toggle('is-defeated', raidState.status === "defeated");
+        stage.classList.toggle('is-escaped', raidState.status !== "defeated" && !isRaidActive());
 
         let note = "";
         const downUntil = getRaidDownUntil();
@@ -5340,6 +5388,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-boss-hp-text').innerText = `HP ${Number(raidState.hp).toLocaleString()} / ${Number(raidState.maxHp).toLocaleString()}`;
         const stage = document.getElementById('rb-boss-stage');
         if (!stage.classList.contains('defeated')) stage.classList.toggle('lowhp', pct <= 20);
+        if (rb && !rb.ended && !rb.finishing) {
+            if (raidState.status === "defeated") raidDefeated(!!raidState.lastHitName && raidState.lastHitName === studentName);
+            else if (!isRaidActive()) raidEscaped();
+        }
     }
 
     function updateRaidMyUI() {
@@ -5392,6 +5444,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             rb.bossAttacks++;
             const stage = document.getElementById('rb-boss-stage');
             stage.classList.remove('attack'); void stage.offsetWidth; stage.classList.add('attack');
+            playBossAttackFx();
             raidHurt(dmg, `👹 ${raidState ? raidState.name : "ボス"}の攻撃！`);
             if (rb.ended) return;
         }
@@ -5403,6 +5456,24 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             raidHurt(RAID_DRAIN, "迷っているスキに");
             if (rb.ended) return;
         }
+    }
+
+    // 🎬 演出用の小さな部品
+    function fxTemp(el, parent, ms) { (parent || document.body).appendChild(el); setTimeout(() => el.remove(), ms); }
+    function fxScreenShake() {
+        const scr = document.getElementById('raid-battle-screen');
+        scr.classList.remove('rb-shake'); void scr.offsetWidth; scr.classList.add('rb-shake');
+        setTimeout(() => scr.classList.remove('rb-shake'), 500);
+    }
+    function fxFlash() { const f = document.createElement('div'); f.className = 'rb-flash'; fxTemp(f, null, 500); }
+    function fxBanner(text, cls) { const b = document.createElement('div'); b.className = 'rb-banner' + (cls ? ' ' + cls : ''); b.innerText = text; fxTemp(b, null, 2300); }
+    function playBossAttackFx() {
+        setTimeout(() => {   // ボスが前に出たタイミングで斬撃
+            const c = document.createElement('div'); c.className = 'rb-claw'; c.innerHTML = '<span></span><span></span><span></span>';
+            fxTemp(c, null, 700);
+            fxScreenShake();
+            if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+        }, 200);
     }
 
     function raidHurt(amount, why) {
@@ -5484,9 +5555,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         }
         localStorage.setItem('quiz_perf_stats_' + studentKey, JSON.stringify(stats));
         updateRaidMyUI();
-        if (rb.ended) return;
+        if (rb.ended || rb.finishing) return;
         setTimeout(() => {
-            if (!rb || rb.ended) return;
+            if (!rb || rb.ended || rb.finishing) return;
             showRaidQuestion();      // 撤退するか戦闘不能になるまで、何問でも続く
         }, isCorrect ? 750 : 1300);
     }
@@ -5518,10 +5589,12 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         setTimeout(() => stage.classList.remove('hit'), 500);
         const pop = document.createElement('div');
         pop.className = "dmg-pop" + (crit === "super" ? " super" : (crit ? " crit" : ""));
-        pop.innerText = (crit === "super" ? "超会心！ " : (crit ? "CRITICAL! " : "")) + dmg.toLocaleString();
+        pop.innerHTML = (crit ? `<span class="dmg-label">${crit === "super" ? "超会心！" : "CRITICAL!"}</span>` : "") + dmg.toLocaleString();
         pop.style.left = (40 + Math.random() * 20) + "%";
-        stage.appendChild(pop);
-        setTimeout(() => pop.remove(), 950);
+        pop.style.setProperty('--dx', ((Math.random() < 0.5 ? -1 : 1) * (25 + Math.random() * 40)) + "px");
+        fxTemp(pop, stage, 1350);
+        if (crit) { const ring = document.createElement('div'); ring.className = 'hit-ring' + (crit === "super" ? " super" : ""); fxTemp(ring, stage, 550); }
+        if (crit === "super") { fxFlash(); fxScreenShake(); }
         if (crit && navigator.vibrate) navigator.vibrate([40, 30, 80]);
     }
 
@@ -5538,6 +5611,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             .then(res => res.json())
             .then(data => {
                 if (data && data.state) raidState = data.state;
+                if (data && data.ok && data.defeated) { raidDefeated(true); return; }
                 if (!data || !data.ok) {
                     if (data && data.reason === "sleeping") raidLog("💤 ボスは眠ってしまった…", "info");
                     else if (data && data.reason === "not_active") raidLog("ボスはもういない…", "info");
@@ -5545,20 +5619,56 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 }
                 updateRaidBattleBossUI();
                 if (data.endured) raidLog(`🛡️ ${raidState.name}は耐えた！（最初の一撃ではとどめを刺せない）`, "info");
-                if (data.defeated) raidDefeated(true);
             })
             .catch(e => console.error("raid_hit error:", e));
     }
 
-    function raidDefeated(byMe) {
-        const stage = document.getElementById('rb-boss-stage');
-        stage.classList.remove('lowhp', 'hit'); stage.classList.add('defeated');
-        raidLog(byMe ? "🎉 とどめを刺した！！ ボス討伐！" : "🎉 ボス討伐！", "atk");
-        if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
-        finishRaidBattle(false, true);
+    // 戦闘中の操作をすぐ止める（演出のあとで結果を出す）
+    function freezeRaidBattle() {
+        rb.finishing = true; rb.answering = false;
+        stopRaidBattleTimers();
+        document.querySelectorAll('#rb-answers .ans-btn').forEach(b => b.disabled = true);
+        const inp = document.getElementById('rb-input'); if (inp) inp.disabled = true;
+        const ib = document.getElementById('rb-input-btn'); if (ib) ib.disabled = true;
+        document.getElementById('rb-retreat-btn').style.display = 'none';
     }
 
-    function finishRaidBattle(down, defeated, retreated) {
+    function raidDefeated(byMe) {
+        if (!rb || rb.ended || rb.finishing) return;
+        freezeRaidBattle();
+        if (raidState) { raidState.hp = 0; }
+        document.getElementById('rb-boss-hp-fill').style.width = "0%";
+        if (raidState) document.getElementById('rb-boss-hp-text').innerText = `HP 0 / ${Number(raidState.maxHp).toLocaleString()}`;
+        const stage = document.getElementById('rb-boss-stage');
+        stage.classList.remove('lowhp', 'hit', 'attack'); stage.classList.add('dying');
+        raidLog(byMe ? "🎉 とどめを刺した！！ ボス討伐！" : "🎉 ボス討伐！", "atk");
+        if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 60, 40, 300]);
+        setTimeout(() => {           // 震えたあとに爆発して消える
+            stage.classList.remove('dying'); stage.classList.add('defeated');
+            fxFlash(); fxScreenShake();
+            for (let i = 0; i < 16; i++) {
+                const sp = document.createElement('div'); sp.className = 'boss-spark';
+                const a = (Math.PI * 2 * i) / 16 + Math.random() * 0.3, d = 70 + Math.random() * 70;
+                sp.style.setProperty('--tx', Math.cos(a) * d + "px"); sp.style.setProperty('--ty', Math.sin(a) * d + "px");
+                if (i % 3 === 0) sp.style.background = "#f0abfc";
+                fxTemp(sp, stage, 1100);
+            }
+            fxBanner(byMe ? "討伐！！" : "ボス討伐！");
+        }, 900);
+        setTimeout(() => finishRaidBattle(false, true), 2600);
+    }
+
+    function raidEscaped() {
+        if (!rb || rb.ended || rb.finishing) return;
+        freezeRaidBattle();
+        const stage = document.getElementById('rb-boss-stage');
+        stage.classList.remove('lowhp', 'hit', 'attack'); stage.classList.add('escaping');
+        raidLog(`💨 ${raidState ? raidState.name : "ボス"}は逃げ去った…`, "info");
+        fxBanner("ボスは逃げ去った…", "escape");
+        setTimeout(() => finishRaidBattle(false, false, false, true), 2000);
+    }
+
+    function finishRaidBattle(down, defeated, retreated, escaped) {
         if (!rb || rb.ended) return;
         const wasAnswering = rb.answering;   // 答えている途中の問題は数えない
         if (!down) saveRaidMyHp(rb.myHp);
@@ -5569,7 +5679,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-retreat-btn').style.display = 'none';
         const answered = Math.max(0, rb.count - (wasAnswering ? 1 : 0));
         document.getElementById('rb-question').innerText =
-            `${defeated ? "🎉 討伐成功！" : (down ? "😵 戦闘不能…" : (retreated ? "🏳️ 撤退した" : "⚔️ 攻撃終了！"))}\n${answered}問で 与えたダメージ：${rb.total.toLocaleString()}\n（クリティカル ${rb.crits}回・最大 ${rb.best.toLocaleString()}）`;
+            `${defeated ? "🎉 討伐成功！" : (down ? "😵 戦闘不能…" : (retreated ? "🏳️ 撤退した" : (escaped ? "💨 ボスは逃げ去った…" : "⚔️ 攻撃終了！")))}\n${answered}問で 与えたダメージ：${rb.total.toLocaleString()}\n（クリティカル ${rb.crits}回・最大 ${rb.best.toLocaleString()}）`;
         // 結果のすぐ下に「もう一度」「戻る」を出す（画面の外に隠れないように）
         document.getElementById('rb-finish-box').style.display = 'block';
         const again = document.getElementById('rb-again-btn');
