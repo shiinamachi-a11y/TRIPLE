@@ -971,9 +971,12 @@ body {
 .raid-note { font-size:0.75rem; color:#fca5a5; font-weight:bold; margin-top:6px; min-height:1em; }
 .theme-cute .raid-feed { background:#fff; border-color:#ebdcc5; color:#6d5440; }
 .theme-cute .raid-rank { color:#6d5440; }
+#rr-img.defeated { filter:grayscale(1) brightness(0.8); }
+.theme-cute #raid-result-popup .title-popup-card { background:linear-gradient(135deg,#fff5f5,#ffe4e4) !important; border-color:#f28482 !important; }
+.theme-cute #raid-result-popup h3, .theme-cute #rr-body { color:#6d5440 !important; }
 
 /* ⚔️ レイドの戦闘画面 */
-#raid-battle-screen { padding:14px 22px; background:radial-gradient(circle at 50% 18%, #2a0a3d 0%, #0b0f19 65%); }
+#raid-battle-screen { position:relative; padding:14px 22px; background:radial-gradient(circle at 50% 18%, #2a0a3d 0%, #0b0f19 65%); }
 #raid-battle-screen .boss-stage { max-width:170px; margin-top:2px; }
 .rb-me { display:flex; align-items:center; gap:8px; font-size:0.78rem; font-weight:bold; color:#93c5fd; margin:6px 0 2px; }
 .rb-me .bar { flex:1; height:10px; background:#0f172a; border:1px solid #1e3a8a; border-radius:6px; overflow:hidden; }
@@ -998,6 +1001,17 @@ body {
     
     <!-- 💡 UI崩れを防ぐため、すべてのオーバーレイ画面を筐体コンテナの内側に集約しました -->
     <div id="correct-overlay" class="correct-overlay">⭕</div>
+
+    <!-- ⚔️ レイド：報酬・討伐の知らせ -->
+    <div id="raid-result-popup" class="title-popup-overlay">
+        <div class="title-popup-card" style="border-color:#ef4444; box-shadow:0 0 35px rgba(239,68,68,0.55); background:linear-gradient(135deg,#1a0505 0%,#3b0a0a 100%); padding:22px 18px;">
+            <div id="rr-badge" class="popup-badge-glow" style="color:#fca5a5; font-weight:900; letter-spacing:2px;">⚔️ RAID CLEAR!</div>
+            <img id="rr-img" src="" alt="" style="width:120px; margin:10px auto 6px; display:block; border-radius:10px;">
+            <h3 id="rr-head" style="margin:4px 0; color:#fff;">討伐成功！</h3>
+            <div id="rr-body" style="font-size:0.9rem; color:#fde68a; line-height:1.7; font-weight:bold; margin-top:8px;"></div>
+            <button class="btn nav-btn" style="margin-top:18px; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="closeRaidResultPopup()">受け取る ➡️</button>
+        </div>
+    </div>
 
     <!-- ⚔️ レイド：ボス出現アラート（2秒で自動で消える） -->
     <div id="raid-alert" onclick="hideRaidAlert()">
@@ -1525,12 +1539,17 @@ body {
 
     <!-- ⚔️ レイドの戦闘画面 -->
     <div id="raid-battle-screen" class="screen" style="display: none;">
+        <button id="rb-retreat-btn" onclick="raidRetreat()" style="position:absolute; top:12px; left:14px; z-index:20; background:rgba(15,23,42,0.85); color:#e2e8f0; border:1px solid #64748b; border-radius:8px; padding:5px 10px; font-size:0.78rem; font-weight:bold; cursor:pointer;">🏳️ 撤退</button>
         <div id="rb-boss-stage" class="boss-stage"><img id="rb-boss-img" src="" alt="ボス"></div>
         <div class="raid-hp-bg" style="margin-top:4px;"><div id="rb-boss-hp-fill" class="raid-hp-fill" style="width:100%;"></div></div>
         <div class="raid-meta"><span id="rb-boss-name" class="raid-boss-name">ボス</span><span id="rb-boss-hp-text">HP --</span></div>
         <div class="rb-me"><span>🧑 あなた</span><div class="bar"><div id="rb-my-hp-fill" style="width:100%;"></div></div><span id="rb-my-hp-text">100</span></div>
-        <div class="rb-status"><span id="rb-progress">1 / 10</span><span id="rb-combo"></span><span id="rb-total">与ダメ 0</span></div>
+        <div class="rb-status"><span id="rb-progress">1問目</span><span id="rb-combo"></span><span id="rb-total">与ダメ 0</span></div>
         <div id="rb-question" class="question">問題</div>
+        <div id="rb-finish-box" style="display:none;">
+            <button class="btn" id="rb-again-btn" style="margin:6px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="startRaidBattle(rb ? rb.mode : 'choice')">⚔️ もう一度挑戦</button>
+            <button class="btn back-btn" style="margin:6px 0;" onclick="openRaidScreen()">レイド画面に戻る</button>
+        </div>
         <div id="rb-answers">
             <button class="btn ans-btn" onclick="raidAnswerChoice(0)">1</button>
             <button class="btn ans-btn" onclick="raidAnswerChoice(1)">2</button>
@@ -1542,7 +1561,6 @@ body {
             <button class="btn" id="rb-input-btn" style="margin:4px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="raidAnswerInput()">⚔️ 攻撃！</button>
         </div>
         <div id="rb-log" class="rb-log"></div>
-        <button class="btn back-btn" id="rb-finish-btn" style="display:none; margin-top:10px;" onclick="openRaidScreen()">レイド画面に戻る</button>
     </div>
 
     <!-- 誤字脱字報告画面 -->
@@ -2146,6 +2164,7 @@ body {
         try { d.titles = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]"); } catch (e) { d.titles = []; }
         d.rateMonth = localStorage.getItem(`quiz_rate_month_${studentKey}`) || "";
         try { d.raidClaimed = JSON.parse(localStorage.getItem(`quiz_raid_claimed_${studentKey}`) || "[]"); } catch (e) { d.raidClaimed = []; }
+        try { d.raidSeen = JSON.parse(localStorage.getItem(`quiz_raid_seen_${studentKey}`) || "[]"); } catch (e) { d.raidSeen = []; }
         return d;
     }
 
@@ -2192,6 +2211,9 @@ body {
         let localClaimed = [];
         try { localClaimed = JSON.parse(localStorage.getItem(`quiz_raid_claimed_${studentKey}`) || "[]"); } catch (e) {}
         localStorage.setItem(`quiz_raid_claimed_${studentKey}`, JSON.stringify(Array.from(new Set([...localClaimed, ...(server.raidClaimed || [])])).slice(-100)));
+        let localSeen = [];
+        try { localSeen = JSON.parse(localStorage.getItem(`quiz_raid_seen_${studentKey}`) || "[]"); } catch (e) {}
+        localStorage.setItem(`quiz_raid_seen_${studentKey}`, JSON.stringify(Array.from(new Set([...localSeen, ...(server.raidSeen || [])])).slice(-50)));
 
         localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(Math.max(localUpdatedAt, server.updatedAt)));
     }
@@ -4945,6 +4967,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
             raidServerNight = !!(data && data.night);
             if (data && Array.isArray(data.myResults)) claimRaidRewards(data.myResults);
+            announceRaidEndIfNeeded();
         } catch (e) { console.error("RaidState load error:", e); }
         updateRaidCommand();
     }
@@ -5071,18 +5094,64 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             }
             String(r.titles || "").split(",").filter(Boolean).forEach(t => unlockTitle(t));
             const label = { science: "理科", social: "社会", english: "英語" }[r.subject] || "";
-            alert(`⚔️ レイド報酬！\n${r.status === "defeated" ? "ボス討伐成功！" : "ボスには逃げられた…（報酬は半分）"}\n与えたダメージ：${Number(r.dmg).toLocaleString()}\n${label}レート +${reward}`);
+            const titleNames = String(r.titles || "").split(",").filter(Boolean).map(t => TITLES_MASTER[t] ? TITLES_MASTER[t].name : "").filter(Boolean);
+            raidResultQueue.push({
+                win: r.status === "defeated", bossKey: r.bossKey,
+                head: r.status === "defeated" ? "ボス討伐成功！" : "ボスには逃げられた…",
+                body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>${label}レート <span style="font-size:1.3rem;">+${reward}</span>${r.status === "defeated" ? "" : "（半分）"}` +
+                      (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "")
+            });
+            markRaidAnnounced(r.raidId);
         });
         if (changed) {
             localStorage.setItem(`quiz_raid_claimed_${studentKey}`, JSON.stringify(claimed.slice(-100)));
             schedulePlayerSync();
             updateAllStudentBadges();
-            if (titleQueue.length > 0 && document.getElementById('title-popup').style.display !== 'flex') showNextTitleFromQueue();
+            showNextRaidResult();
         }
     }
 
+    // ---------- 報酬・討伐の知らせ（順番に表示し、そのあと称号を表示） ----------
+    let raidResultQueue = [];
+    function markRaidAnnounced(raidId) {
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem(`quiz_raid_seen_${studentKey}`) || "[]"); } catch (e) {}
+        if (!seen.includes(raidId)) { seen.push(raidId); localStorage.setItem(`quiz_raid_seen_${studentKey}`, JSON.stringify(seen.slice(-50))); }
+    }
+    function isRaidAnnounced(raidId) {
+        try { return JSON.parse(localStorage.getItem(`quiz_raid_seen_${studentKey}`) || "[]").includes(raidId); } catch (e) { return false; }
+    }
+    // 参加していなくても、討伐・逃亡を一度だけ知らせる
+    function announceRaidEndIfNeeded() {
+        if (!raidState || !studentKey || raidState.status === "active" || raidState.status === "ended") return;
+        if (isRaidAnnounced(raidState.id)) return;
+        markRaidAnnounced(raidState.id);
+        if (raidState.myDmg > 0) return; // 参加者には報酬の知らせが出る
+        raidResultQueue.push(raidState.status === "defeated"
+            ? { win: true, bossKey: raidState.bossKey, head: `${raidState.name}は討伐された！`, body: `とどめ：${raidState.lastHitName || "？"}<br>${raidState.players || 0}人が参加しました。<br>次のボスでは一緒に戦おう！`, noReward: true }
+            : { win: false, bossKey: raidState.bossKey, head: `${raidState.name}は去っていった…`, body: "次のボスが現れたら、みんなで倒そう！", noReward: true });
+        showNextRaidResult();
+    }
+    function showNextRaidResult() {
+        const pop = document.getElementById('raid-result-popup');
+        if (pop.style.display === 'flex') return;
+        const r = raidResultQueue.shift();
+        if (!r) { if (titleQueue.length > 0 && document.getElementById('title-popup').style.display !== 'flex') showNextTitleFromQueue(); return; }
+        document.getElementById('rr-badge').innerText = r.win ? "⚔️ RAID CLEAR!" : "💨 RAID OVER";
+        const img = document.getElementById('rr-img');
+        img.src = (RAID_BOSS_VIEW[r.bossKey] || {}).img || ""; img.className = r.win ? "defeated" : "";
+        document.getElementById('rr-head').innerText = r.head;
+        document.getElementById('rr-body').innerHTML = r.body;
+        pop.querySelector('button').innerText = r.noReward ? "OK ➡️" : "受け取る ➡️";
+        pop.style.display = 'flex';
+        if (r.win && navigator.vibrate) navigator.vibrate([80, 40, 80]);
+    }
+    function closeRaidResultPopup() {
+        document.getElementById('raid-result-popup').style.display = 'none';
+        showNextRaidResult();
+    }
+
     // ---------- 戦闘 ----------
-    const RAID_QUESTIONS = 10;
     const RAID_BASE_DAMAGE = 100;
     const RAID_MY_MAX_HP = 100;
     const RAID_DRAIN = 3, RAID_WRONG_DAMAGE = 20;
@@ -5104,26 +5173,50 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         return pool;
     }
 
-    // 苦手4・挑戦3・得意2（＋足りない分はランダム）で10問選ぶ
-    function pickRaidQuestions(pool) {
+    // 範囲のまとまり：英単語は「英単語⇒日本語」「日本語⇒英単語」を同じステージとして扱う
+    function raidRangeOf(q) { return String(q.section || "").replace(/^(英単語⇒日本語|日本語⇒英単語)\s*/, ""); }
+
+    // すでに解いたことがある範囲（分野・ステージ）の問題だけに絞る
+    function getStudiedRaidPool(pool) {
         const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
-        const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-        const weak = [], challenge = [], strong = [];
+        const studied = new Set();
+        pool.forEach(q => { const st = stats[qKey(q)]; if (st && st.status && st.status !== 'unseen') studied.add(raidRangeOf(q)); });
+        return pool.filter(q => studied.has(raidRangeOf(q)));
+    }
+
+    // 出題の袋：苦手・挑戦（まだ覚えていない）・全校の苦手・得意 に分ける
+    function buildRaidBuckets(pool) {
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const schoolWeakSet = new Set((raidState && raidState.schoolWeak) || []);
+        const b = { weak: [], challenge: [], school: [], strong: [] };
         pool.forEach(q => {
             const st = stats[qKey(q)];
-            if (st && (st.status === 'wrong' || st.status === 'slow_correct')) weak.push(q);
-            else if (st && st.status === 'fast_correct') strong.push(q);
-            else challenge.push(q);
+            if (schoolWeakSet.has(qKey(q))) b.school.push(q);
+            if (st && (st.status === 'wrong' || st.status === 'slow_correct')) b.weak.push(q);
+            else if (st && st.status === 'fast_correct') b.strong.push(q);
+            else b.challenge.push(q);
         });
-        shuffle(weak); shuffle(challenge); shuffle(strong);
-        const picked = [...weak.slice(0, 4), ...challenge.slice(0, 3), ...strong.slice(0, 2)];
-        const rest = shuffle(pool.filter(q => !picked.includes(q)));
-        while (picked.length < RAID_QUESTIONS && rest.length) picked.push(rest.shift());
-        return shuffle(picked).slice(0, RAID_QUESTIONS).map(q => {
-            const c = JSON.parse(JSON.stringify(q));
-            c._wasWrong = !!(stats[qKey(q)] && stats[qKey(q)].wrong_count > 0);
-            return c;
-        });
+        return b;
+    }
+    const RAID_BUCKET_WEIGHTS = { weak: 40, challenge: 30, school: 10, strong: 20 };
+
+    // 次の1問を選ぶ（同じ挑戦の中では、全部出し切るまで同じ問題は出さない）
+    function nextRaidQuestion() {
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const schoolWeakSet = new Set((raidState && raidState.schoolWeak) || []);
+        const avail = k => rb.buckets[k].filter(q => !rb.used.has(qKey(q)));
+        let names = Object.keys(RAID_BUCKET_WEIGHTS).filter(k => avail(k).length > 0);
+        if (names.length === 0) { rb.used.clear(); names = Object.keys(RAID_BUCKET_WEIGHTS).filter(k => avail(k).length > 0); }
+        const total = names.reduce((sum, k) => sum + RAID_BUCKET_WEIGHTS[k], 0);
+        let r = Math.random() * total, pick = names[0];
+        for (const k of names) { r -= RAID_BUCKET_WEIGHTS[k]; if (r <= 0) { pick = k; break; } }
+        const cands = avail(pick);
+        const q = JSON.parse(JSON.stringify(cands[Math.floor(Math.random() * cands.length)]));
+        rb.used.add(qKey(q));
+        q._wasWrong = !!(stats[qKey(q)] && stats[qKey(q)].wrong_count > 0);
+        q._schoolWeak = schoolWeakSet.has(qKey(q));
+        buildRaidChoices(q, rb.pool);
+        return q;
     }
 
     // 4択の選択肢を作る（英単語は同じ頭文字・同じ種類から）
@@ -5152,16 +5245,22 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!isRaidActive()) { alert("レイドボスは去ってしまった…"); return; }
         if (isRaidNightLocal() || raidServerNight) { alert("💤 ボスは眠っている…朝6時に目覚めるよ。"); return; }
         if (getRaidDownUntil() > Date.now()) { alert("😵 戦闘不能中… もう少し休もう。"); return; }
-        const pool = getRaidQuestionPool(raidState.subject);
-        if (pool.length < 4) { alert("出題できる問題がありません。"); return; }
-        const questions = pickRaidQuestions(pool);
-        questions.forEach(q => buildRaidChoices(q, pool));
-        rb = { mode, pool, questions, idx: 0, myHp: RAID_MY_MAX_HP, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false };
+        const fullPool = getRaidQuestionPool(raidState.subject);
+        const studiedPool = getStudiedRaidPool(fullPool);
+        if (studiedPool.length < 4) {
+            const label = (RAID_BOSS_VIEW[raidState.bossKey] || {}).subjectLabel || "";
+            alert(`📚 レイドでは、テストで解いたことがある範囲から出題されます。\nまずは${label}のテストを解いてから挑もう！`);
+            return;
+        }
+        rb = { mode, pool: fullPool, buckets: buildRaidBuckets(studiedPool), used: new Set(), current: null, count: 0,
+               myHp: RAID_MY_MAX_HP, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false };
         hideAllScreens();
         document.getElementById('raid-battle-screen').style.display = 'block';
         setBossStage('rb-boss-stage', 'rb-boss-img');
         document.getElementById('rb-log').innerHTML = "";
-        document.getElementById('rb-finish-btn').style.display = 'none';
+        document.getElementById('rb-finish-box').style.display = 'none';
+        document.getElementById('rb-retreat-btn').style.display = 'block';
+        document.getElementById('rb-boss-stage').classList.remove('defeated');
         document.getElementById('rb-answers').style.display = mode === "choice" ? 'block' : 'none';
         document.getElementById('rb-input-box').style.display = mode === "input" ? 'block' : 'none';
         updateRaidBattleBossUI();
@@ -5196,7 +5295,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         fill.style.width = pct + "%";
         fill.className = pct <= 30 ? "low" : (pct <= 60 ? "mid" : "");
         document.getElementById('rb-my-hp-text').innerText = Math.max(0, rb.myHp);
-        document.getElementById('rb-progress').innerText = `${Math.min(rb.idx + 1, RAID_QUESTIONS)} / ${rb.questions.length}`;
+        document.getElementById('rb-progress').innerText = `${Math.max(1, rb.count)}問目`;
         document.getElementById('rb-total').innerText = `与ダメ ${rb.total.toLocaleString()}`;
         const combo = document.getElementById('rb-combo');
         if (Date.now() < rb.feverUntil) { combo.className = "rb-fever"; combo.innerText = "🔥FEVER×2🔥"; }
@@ -5211,8 +5310,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function showRaidQuestion() {
-        const q = rb.questions[rb.idx];
-        document.getElementById('rb-question').innerText = q.question;
+        const q = nextRaidQuestion();
+        rb.current = q; rb.count++;
+        document.getElementById('rb-question').innerText = (q._schoolWeak ? "🏫【全校の苦手問題】\n" : "") + q.question;
         if (rb.mode === "choice") {
             document.querySelectorAll('#rb-answers .ans-btn').forEach((b, i) => {
                 b.innerText = `${i + 1}. ${q.choices[i]}`; b.disabled = false; b.classList.remove('correct-choice', 'wrong-choice');
@@ -5250,6 +5350,12 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (rb.myHp <= 0) raidDown();
     }
 
+    function raidRetreat() {
+        if (!rb || rb.ended) return;
+        raidLog("🏳️ 撤退した", "info");
+        finishRaidBattle(false, false, true);
+    }
+
     function raidDown() {
         rb.answering = false;
         localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS));
@@ -5260,7 +5366,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     function raidAnswerChoice(i) {
         if (!rb || !rb.answering) return;
-        const q = rb.questions[rb.idx];
+        const q = rb.current;
         const btns = document.querySelectorAll('#rb-answers .ans-btn');
         btns.forEach(b => b.disabled = true);
         btns[q.correct].classList.add('correct-choice');
@@ -5270,7 +5376,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     function raidAnswerInput() {
         if (!rb || !rb.answering) return;
-        const q = rb.questions[rb.idx];
+        const q = rb.current;
         const inp = document.getElementById('rb-input');
         const judge = judgeTermAnswer(q, inp.value.trim(), raidCorrectText(q));
         if ((judge.result === "unknown" || judge.result === "unknown_kana") && !rb.retried) {
@@ -5284,7 +5390,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     function raidResolve(isCorrect, judge) {
         rb.answering = false;
-        const q = rb.questions[rb.idx];
+        const q = rb.current;
         const answerMs = Date.now() - rb.qStart;
 
         // 達成率の記録（テストと同じ仕組み）
@@ -5314,8 +5420,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (rb.ended) return;
         setTimeout(() => {
             if (!rb || rb.ended) return;
-            rb.idx++;
-            if (rb.idx >= rb.questions.length) finishRaidBattle(false); else showRaidQuestion();
+            showRaidQuestion();      // 撤退するか戦闘不能になるまで、何問でも続く
         }, isCorrect ? 750 : 1300);
     }
 
@@ -5329,6 +5434,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (stage) dmg *= 1 + 0.1 * (parseInt(stage[1]) - 1);
         if (rb.mode === "input") { dmg *= 2.5; tags.push("入力×2.5"); }
         if (q._wasWrong) { dmg *= 2; tags.push("苦手克服×2"); }
+        if (q._schoolWeak) { dmg *= 1.5; tags.push("全校の苦手×1.5"); }
         const rank = getMyRankInfo(raidState.subject);
         dmg *= rank.key === "legend" ? 1.3 : 1 + 0.05 * RANK_TIERS.findIndex(t => t.key === rank.key);
         if (Date.now() < rb.feverUntil) { dmg *= 2; tags.push("FEVER×2"); }
@@ -5385,16 +5491,22 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         finishRaidBattle(false, true);
     }
 
-    function finishRaidBattle(down, defeated) {
+    function finishRaidBattle(down, defeated, retreated) {
         if (!rb || rb.ended) return;
+        const wasAnswering = rb.answering;   // 答えている途中の問題は数えない
         rb.ended = true; rb.answering = false;
         stopRaidBattleTimers();
-        document.querySelectorAll('#rb-answers .ans-btn').forEach(b => b.disabled = true);
-        document.getElementById('rb-input').disabled = true;
-        document.getElementById('rb-input-btn').disabled = true;
+        document.getElementById('rb-answers').style.display = 'none';
+        document.getElementById('rb-input-box').style.display = 'none';
+        document.getElementById('rb-retreat-btn').style.display = 'none';
+        const answered = Math.max(0, rb.count - (wasAnswering ? 1 : 0));
         document.getElementById('rb-question').innerText =
-            `${defeated ? "🎉 討伐成功！" : (down ? "😵 戦闘不能…" : "⚔️ 攻撃終了！")}\n与えたダメージ：${rb.total.toLocaleString()}（クリティカル ${rb.crits}回・最大 ${rb.best.toLocaleString()}）`;
-        document.getElementById('rb-finish-btn').style.display = 'block';
+            `${defeated ? "🎉 討伐成功！" : (down ? "😵 戦闘不能…" : (retreated ? "🏳️ 撤退した" : "⚔️ 攻撃終了！"))}\n${answered}問で 与えたダメージ：${rb.total.toLocaleString()}\n（クリティカル ${rb.crits}回・最大 ${rb.best.toLocaleString()}）`;
+        // 結果のすぐ下に「もう一度」「戻る」を出す（画面の外に隠れないように）
+        document.getElementById('rb-finish-box').style.display = 'block';
+        const again = document.getElementById('rb-again-btn');
+        again.style.display = (down || defeated || !isRaidActive()) ? 'none' : 'block';
+        document.getElementById('rb-question').scrollIntoView({ behavior: 'smooth', block: 'start' });
         sendPerfStatsToSpreadsheet();
         updateRaidMyUI();
         setTimeout(() => refreshRaidState(), 1500);   // 討伐していれば報酬を受け取る
