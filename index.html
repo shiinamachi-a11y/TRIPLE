@@ -906,6 +906,14 @@ body {
 @keyframes raidSlam { 0% { opacity:0; transform:scale(3.2) rotate(-6deg); filter:blur(6px) drop-shadow(0 0 14px rgba(255,0,0,0.85)); }
   70% { opacity:1; transform:scale(0.92) rotate(1deg); filter:blur(0) drop-shadow(0 0 30px rgba(255,60,0,1)); }
   85% { transform:scale(1.05) rotate(0deg); } 100% { opacity:1; transform:scale(1); } }
+/* 🌈 レアボスの出現アラート（虹色・金色） */
+#raid-alert.rare .ra-flash { background:radial-gradient(circle at center, rgba(255,255,255,0.05) 20%, rgba(250,204,21,0.55) 60%, rgba(147,51,234,0.85) 100%); animation: rareGlow 0.6s ease-in-out infinite; }
+#raid-alert.rare .ra-stripe { background:repeating-linear-gradient(-45deg,#facc15 0 18px,#1e1b4b 18px 36px); background-size:51px 34px; }
+#raid-alert.rare .ra-stripe span { background:#1e1b4b; color:#fde047; text-shadow:0 0 8px #facc15; }
+#raid-alert.rare img { filter:drop-shadow(0 0 16px rgba(250,204,21,0.9));
+  animation: raidSlam 0.28s cubic-bezier(0.2, 0, 0.4, 1) forwards, raidPulse 0.5s ease-in-out 0.45s infinite, rareHue 1.2s linear 0.45s infinite; }
+@keyframes rareGlow { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+@keyframes rareHue { 0% { filter:drop-shadow(0 0 16px rgba(250,204,21,0.9)) brightness(1); } 50% { filter:drop-shadow(0 0 30px rgba(236,72,153,1)) brightness(1.35); } 100% { filter:drop-shadow(0 0 16px rgba(250,204,21,0.9)) brightness(1); } }
 #raid-alert .ra-impact { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
 #raid-alert.show .ra-impact { animation: raidImpact 0.35s ease-out 0.2s 1; }
 @keyframes raidImpact { 0% { opacity:0.85; } 100% { opacity:0; } }
@@ -921,6 +929,11 @@ body {
   background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 50%,#7f1d1d 100%); color:#fff; font-weight:900; font-size:0.95rem; letter-spacing:1px; cursor:pointer;
   box-shadow:0 0 18px rgba(239,68,68,0.6); animation: raidCmdPulse 1.2s ease-in-out infinite; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
 #raid-command small { display:block; font-size:0.72rem; font-weight:bold; opacity:0.9; margin-top:2px; letter-spacing:0; }
+/* 🌈 レアボス（クリスマス限定）のときのコマンド */
+#raid-command.rare { border-color:#fde047; background:linear-gradient(90deg,#dc2626,#f59e0b,#16a34a,#2563eb,#9333ea,#dc2626); background-size:300% 100%;
+  animation: rareCmdFlow 3s linear infinite, rareCmdGlow 1.2s ease-in-out infinite; }
+@keyframes rareCmdFlow { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
+@keyframes rareCmdGlow { 0%,100% { box-shadow:0 0 10px rgba(250,204,21,0.5); } 50% { box-shadow:0 0 28px rgba(250,204,21,1), 0 0 40px rgba(236,72,153,0.6); } }
 @keyframes raidCmdPulse { 0%,100% { box-shadow:0 0 10px rgba(239,68,68,0.45); } 50% { box-shadow:0 0 26px rgba(239,68,68,0.95); } }
 @media (max-height: 720px) { .menu-card { height: 100px; } .menu-grid { margin-top: 12px; gap: 12px; } #main-menu-screen .btn { margin-top: 10px !important; padding: 12px; } #main-menu-screen > .flex-center { padding-top: 58px; } }
 
@@ -946,6 +959,9 @@ body {
 .boss-stage::before { content:""; position:absolute; inset:-6%; border-radius:50%; pointer-events:none; z-index:0; opacity:0.55; }
 .boss-stage.boss-wizard::before  { background:radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 65%); animation: auraPulse 2.2s ease-in-out infinite; }
 .boss-stage.boss-warrior::before { background:radial-gradient(circle, rgba(168,85,247,0.5) 0%, transparent 65%); animation: auraFlicker 1.6s steps(2) infinite; }
+.boss-stage.boss-xmas img { filter:drop-shadow(0 0 16px rgba(250,204,21,0.9)); }
+.boss-stage.boss-xmas::before { background:radial-gradient(circle, rgba(250,204,21,0.45) 0%, rgba(239,68,68,0.25) 40%, transparent 65%); animation: auraPulse 2s ease-in-out infinite; }
+#raid-battle-screen .boss-stage.boss-xmas { max-width:230px; }
 .boss-stage.boss-king::before    { background:radial-gradient(circle, rgba(217,70,239,0.5) 0%, transparent 65%); animation: auraPulse 1.8s ease-in-out infinite; }
 .boss-stage img { position:relative; z-index:1; }
 @keyframes auraPulse { 0%,100% { transform:scale(0.95); opacity:0.4; } 50% { transform:scale(1.08); opacity:0.75; } }
@@ -1164,7 +1180,7 @@ body {
                 
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%); border: 1px solid #475569; margin-top: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" onclick="showTitleListScreen()">🏆 獲得した称号を確認する</button>
                  <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); border: 1px solid #3b82f6; margin-top: 12px; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);" onclick="openMissionPopup()">🎯 ミッションを確認する</button>
-                <button id="raid-command" onclick="openRaidScreen()">⚔️ ボス出現中！<small id="raid-command-sub">残り --</small></button>
+                <button id="raid-command" onclick="openRaidScreen()"><span id="raid-command-label">⚔️ ボス出現中！</span><small id="raid-command-sub">残り --</small></button>
             </div>
         </div>
         <!-- 💡 誤字報告は左下に維持、右下は次の新しいコマンド用に空けてあります -->
@@ -4038,7 +4054,7 @@ if (validTickets.length > 0) {
     let unlocked = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]");
 
     // カテゴリ順序の定義
-    const categories = ["レート", "対戦・連勝", "コンボ・解答速度", "分野制覇", "学習・テスト", "レイド", "隠し称号"];
+    const categories = ["レート", "対戦・連勝", "コンボ・解答速度", "分野制覇", "学習・テスト", "レイド", "クリスマス限定", "隠し称号"];
     
     categories.forEach(catName => {
         const catTitles = Object.keys(TITLES_MASTER).filter(key => TITLES_MASTER[key].category === catName);
@@ -4564,6 +4580,17 @@ if (validTickets.length > 0) {
         minPartialLen: 2,             // 部分一致を認める最小文字数
         partialRatio: 0.5             // 「苦痛を受ける」に「苦痛」→ 長さが半分以上なら○
     };
+
+    // 🎄 クリスマス限定の称号（年ごとに増える。2026年から今年までを表示）
+    (function addXmasTitles() {
+        const now = new Date();
+        const lastYear = now.getFullYear();
+        for (let y = 2026; y <= lastYear; y++) {
+            TITLES_MASTER[`xmas_guard_${y}`] = { name: `【聖夜を守りし者${y}】`, glow: "silver", desc: `${y}年のクリスマス限定ボス「幻獣ペンタクロース」の討伐に参加した！`, category: "クリスマス限定" };
+            TITLES_MASTER[`xmas_mvp_${y}`]   = { name: `【サンタの右腕${y}】`, glow: "rainbow", desc: `${y}年のクリスマス限定ボスで、最も多くのダメージを与えた！`, category: "クリスマス限定" };
+            TITLES_MASTER[`xmas_merry_${y}`] = { name: `【メリークリスマス${y}】`, glow: "gold", desc: `${y}年のクリスマス限定ボスにとどめを刺した！`, category: "クリスマス限定" };
+        }
+    })();
     const TERM_FAST_THRESHOLD = 6000; // 記述モードは入力に時間がかかるので「速い正解」は6秒以内
     const FUZZY_SPLIT_RE = /[\/／,，、;；・]|\s+or\s+/;
 
@@ -4991,7 +5018,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     const RAID_BOSS_VIEW = {
         wizard:  { img: "images/boss_wizard.webp",  subjectLabel: "英語" },
         warrior: { img: "images/boss_warrior.webp", subjectLabel: "理科" },
-        king:    { img: "images/boss_king.webp",    subjectLabel: "社会" }
+        king:    { img: "images/boss_king.webp",    subjectLabel: "社会" },
+        xmas:    { img: "images/boss_xmas.webp",    subjectLabel: "3教科ミックス" }
     };
     let raidState = null;
     let raidServerOffset = 0;      // サーバー時刻との差
@@ -5040,6 +5068,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!cmd) return;
         if (isRaidActive()) {
             cmd.style.display = 'block';
+            const rare = raidState.bossKey === "xmas";
+            cmd.classList.toggle('rare', rare);
+            document.getElementById('raid-command-label').innerText = rare ? "🌈 レアボス出現中！" : "⚔️ ボス出現中！";
             document.getElementById('raid-command-sub').innerText = `出題：${RAID_BOSS_VIEW[raidState.bossKey]?.subjectLabel || ""}／${formatRaidRemaining(raidState.endAt - raidNow())}`;
         } else {
             cmd.style.display = 'none';
@@ -5049,6 +5080,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function showRaidAlert() {
         const el = document.getElementById('raid-alert');
         el.classList.remove('show'); void el.offsetWidth;   // アニメーションを最初から
+        const rare = !!(raidState && raidState.bossKey === "xmas");   // クリスマス限定はレアボスの演出
+        el.classList.toggle('rare', rare);
+        el.querySelector('img').src = rare ? "images/rare_alert.webp" : "images/raid_alert.webp";
+        el.querySelectorAll('.ra-stripe span').forEach(sp => sp.innerText = rare ? "★ RARE BOSS ★" : "⚠ WARNING ⚠");
         const img = el.querySelector('img'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
         el.classList.add('show');
         raidAlertShownThisLaunch = true;
@@ -5164,19 +5199,32 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             if (!r.raidId || claimed.includes(r.raidId)) return;
             claimed.push(r.raidId); changed = true;
             const reward = parseInt(r.reward) || 0;
-            if (reward > 0 && ["science", "social", "english"].includes(r.subject)) {
-                const before = getMyRankInfo(r.subject);
-                let rate = parseInt(localStorage.getItem(`quiz_rate_${r.subject}_${studentKey}`) || '1500') + reward;
-                localStorage.setItem(`quiz_rate_${r.subject}_${studentKey}`, rate);
-                updateMySeasonPeak(r.subject, rate);
-                saveRateHistory(r.subject, rate);
-                sendRateToSpreadsheet(r.subject, rate);
-                const me = allStudentsList.find(st => st.id === studentId); if (me) me[`${r.subject}Rate`] = rate;
-                if (getMyRankInfo(r.subject).order > before.order) titleQueue.push(`__rank__:${r.subject}:tier`);
-            }
+            const rewardSubjects = r.subject === "mix" ? ["english", "science", "social"] : [r.subject];
+            rewardSubjects.forEach(sub => {
+                if (!(reward > 0 && ["science", "social", "english"].includes(sub))) return;
+                const before = getMyRankInfo(sub);
+                let rate = parseInt(localStorage.getItem(`quiz_rate_${sub}_${studentKey}`) || '1500') + reward;
+                localStorage.setItem(`quiz_rate_${sub}_${studentKey}`, rate);
+                updateMySeasonPeak(sub, rate);
+                saveRateHistory(sub, rate);
+                sendRateToSpreadsheet(sub, rate);
+                const me = allStudentsList.find(st => st.id === studentId); if (me) me[`${sub}Rate`] = rate;
+                if (getMyRankInfo(sub).order > before.order) titleQueue.push(`__rank__:${sub}:tier`);
+            });
             String(r.titles || "").split(",").filter(Boolean).forEach(t => unlockTitle(t));
             const label = { science: "理科", social: "社会", english: "英語" }[r.subject] || "";
             const titleNames = String(r.titles || "").split(",").filter(Boolean).map(t => TITLES_MASTER[t] ? TITLES_MASTER[t].name : "").filter(Boolean);
+            if (r.subject === "mix") {   // 🎄 クリスマス限定ボス
+                raidResultQueue.push({
+                    win: r.status === "defeated", bossKey: r.bossKey,
+                    head: r.status === "defeated" ? "🎄 幻獣ペンタクロース討伐成功！" : "幻獣ペンタクロースには逃げられた…",
+                    body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>` +
+                          (r.status === "defeated" ? `英語・理科・社会のレート <span style="font-size:1.3rem;">各+${reward}</span>` : "討伐できなかったので、プレゼントはなし…<br>また来年！") +
+                          (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "")
+                });
+                markRaidAnnounced(r.raidId);
+                return;
+            }
             raidResultQueue.push({
                 win: r.status === "defeated", bossKey: r.bossKey,
                 head: r.status === "defeated" ? "ボス討伐成功！" : "ボスには逃げられた…",
@@ -5256,8 +5304,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (subject === "english") keys = ["1","2","3","4","5"].flatMap(g => [`english_word_${g}`, `english_grammar_${g}`]);
         if (subject === "science") keys = ["science_1", "science_2", "science_3"];
         if (subject === "social")  keys = ["social_geography", "social_history", "social_civics"];
+        if (subject === "mix") return ["english", "science", "social"].flatMap(sub => getRaidQuestionPool(sub));
         let pool = [];
-        keys.forEach(k => (allQuizData[k] || []).forEach(q => pool.push(q)));
+        keys.forEach(k => (allQuizData[k] || []).forEach(q => { q._raidSubject = subject; pool.push(q); }));
         return pool;
     }
 
@@ -5563,7 +5612,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (rb.mode === "input") { dmg *= 2.5; tags.push("入力×2.5"); }
         if (q._wasWrong) { dmg *= 2; tags.push("苦手克服×2"); }
         if (q._schoolWeak) { dmg *= 1.5; tags.push("全校の苦手×1.5"); }
-        const rank = getMyRankInfo(raidState.subject);
+        const rank = getMyRankInfo(raidState.subject === "mix" ? (q._raidSubject || "english") : raidState.subject);
         dmg *= rank.key === "legend" ? 1.3 : 1 + 0.05 * RANK_TIERS.findIndex(t => t.key === rank.key);
         if (Date.now() < rb.feverUntil) { dmg *= 2; tags.push("FEVER×2"); }
         let crit = "";
@@ -5623,6 +5672,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-retreat-btn').style.display = 'none';
     }
 
+    const RARE_ALERT_IMG = new Image(); RARE_ALERT_IMG.src = 'images/rare_alert.webp';   // レアボスの演出を先に読み込む
     const ELIM_IMG = new Image(); ELIM_IMG.src = 'images/eliminate.webp';   // 討伐ロゴを先に読み込む
 
     function raidDefeated(byMe) {
