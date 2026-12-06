@@ -4985,37 +4985,6 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         });
     })();
 
-    // ==================== 🛠 DEBUG: ここから（開発が終わったらこのブロックごと削除） ====================
-    const DEBUG_MODE = true; // false にするとデバッグ用TOPボタンが消える
-    (function setupDebugTopButton() {
-        if (!DEBUG_MODE) return;
-        const btn = document.createElement('div');
-        btn.id = 'debug-top-btn';
-        btn.innerText = '🛠 TOP';
-        btn.style.cssText = 'position:absolute; top:6px; left:50%; transform:translateX(-50%); z-index:100000; background:#dc2626; color:#fff; font-size:0.7rem; font-weight:bold; padding:3px 10px; border-radius:6px; cursor:pointer; opacity:0.85; pointer-events:auto; user-select:none;';
-        btn.onclick = function(e) {
-            e.stopPropagation();
-            // 動いているタイマーをすべて止める
-            if (ghostTimerInterval) { clearTimeout(ghostTimerInterval); ghostTimerInterval = null; }
-            if (typeof friendPollTimer !== 'undefined' && friendPollTimer) { clearInterval(friendPollTimer); friendPollTimer = null; }
-            if (typeof friendResultTimer !== 'undefined' && friendResultTimer) { clearInterval(friendResultTimer); friendResultTimer = null; }
-            stopLoadingTips();
-            if (typeof stopRaidBattleTimers === 'function') stopRaidBattleTimers();
-            if (typeof rb !== 'undefined' && rb) rb.ended = true;
-            // 途中の状態を捨てる（対戦の切断ペナルティも発生しない）
-            clearSuspendedSession();
-            isMainMenuBlocked = false;
-            isReviewMode = false;
-            document.querySelectorAll('.title-popup-overlay').forEach(el => el.style.display = 'none');
-            document.getElementById('correct-overlay').style.display = 'none';
-            document.body.style.pointerEvents = 'auto';
-            if (studentKey) { backToMainMenu(); }
-            else { hideAllScreens(); document.getElementById('login-screen').style.display = 'block'; }
-        };
-        document.querySelector('.quiz-container').appendChild(btn);
-    })();
-    // ==================== 🛠 DEBUG: ここまで ====================
-
     // ========================================================
     // ⚔️ レイドバトル（出現の演出・メニューのコマンド・レイド画面）
     // ========================================================
