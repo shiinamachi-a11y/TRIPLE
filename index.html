@@ -1039,6 +1039,14 @@ body {
 .boss-stage.is-defeated::after, .boss-stage.is-escaped::after, .boss-stage.defeated::after, .boss-stage.escaping::after { display:none; }
 .rb-banner { position:fixed; left:50%; top:30%; z-index:62; pointer-events:none; white-space:nowrap; font-weight:900; font-size:2.6rem; letter-spacing:4px;
   color:#fde047; text-shadow:0 0 6px #000, 0 0 20px rgba(250,204,21,1), 3px 3px 0 #b91c1c; animation: bannerSlam 2.2s ease-out forwards; }
+.rb-elim { position:fixed; left:50%; top:32%; width:92vw; max-width:520px; z-index:62; pointer-events:none;
+  filter:drop-shadow(0 0 10px rgba(0,0,0,0.9)) drop-shadow(0 0 22px rgba(250,204,21,0.8)); animation: elimSlam 2.6s ease-out forwards; }
+@keyframes elimSlam { 0% { transform:translate(-50%,-50%) scale(3.2) rotate(-6deg); opacity:0; }
+  12% { transform:translate(-50%,-50%) scale(0.9) rotate(0deg); opacity:1; } 18% { transform:translate(-50%,-50%) scale(1.06); }
+  24% { transform:translate(-50%,-50%) scale(1); filter:drop-shadow(0 0 10px rgba(0,0,0,0.9)) drop-shadow(0 0 22px rgba(250,204,21,0.8)) brightness(1); }
+  40% { filter:drop-shadow(0 0 10px rgba(0,0,0,0.9)) drop-shadow(0 0 36px rgba(250,204,21,1)) brightness(1.5); }
+  56% { filter:drop-shadow(0 0 10px rgba(0,0,0,0.9)) drop-shadow(0 0 22px rgba(250,204,21,0.8)) brightness(1); }
+  85% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.12); } }
 .rb-banner.escape { color:#cbd5e1; font-size:1.7rem; text-shadow:0 0 6px #000, 0 0 14px rgba(148,163,184,0.9); }
 @keyframes bannerSlam { 0% { transform:translate(-50%,-50%) scale(3); opacity:0; } 12% { transform:translate(-50%,-50%) scale(0.92); opacity:1; } 20% { transform:translate(-50%,-50%) scale(1.05); }
   28% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.1); } }
@@ -5228,6 +5236,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function showNextRaidResult() {
         const pop = document.getElementById('raid-result-popup');
         if (pop.style.display === 'flex') return;
+        if (typeof rb !== 'undefined' && rb && !rb.ended) return;   // 戦闘中・討伐演出中は出さない（終わってから出す）
         const r = raidResultQueue.shift();
         if (!r) { if (titleQueue.length > 0 && document.getElementById('title-popup').style.display !== 'flex') showNextTitleFromQueue(); return; }
         document.getElementById('rr-badge').innerText = r.win ? "⚔️ RAID CLEAR!" : "💨 RAID OVER";
@@ -5633,6 +5642,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-retreat-btn').style.display = 'none';
     }
 
+    const ELIM_IMG = new Image(); ELIM_IMG.src = 'images/eliminate.webp';   // 討伐ロゴを先に読み込む
+
     function raidDefeated(byMe) {
         if (!rb || rb.ended || rb.finishing) return;
         freezeRaidBattle();
@@ -5653,7 +5664,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 if (i % 3 === 0) sp.style.background = "#f0abfc";
                 fxTemp(sp, stage, 1100);
             }
-            fxBanner(byMe ? "討伐！！" : "ボス討伐！");
+            const el = document.createElement('img'); el.className = 'rb-elim'; el.src = 'images/eliminate.webp'; el.alt = '討伐！！';
+            fxTemp(el, null, 2700);
         }, 900);
         setTimeout(() => finishRaidBattle(false, true), 2600);
     }
@@ -5687,7 +5699,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-question').scrollIntoView({ behavior: 'smooth', block: 'start' });
         sendPerfStatsToSpreadsheet();
         updateRaidMyUI();
-        setTimeout(() => refreshRaidState(), 1500);   // 討伐していれば報酬を受け取る
+        setTimeout(() => { refreshRaidState().then(() => showNextRaidResult()); }, 1500);   // 討伐していれば報酬を受け取る
     }
 
     function toggleTheme() {
