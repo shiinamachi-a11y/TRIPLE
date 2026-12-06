@@ -892,6 +892,50 @@ body {
 .theme-cute .rank-diamond  { background:linear-gradient(135deg,#4a7dff,#a9c4ff); }
 .theme-cute .rank-master   { background:linear-gradient(135deg,#9b5de5,#d4b3ff); }
 .theme-cute .rank-progress-text { color:#a69382; }
+
+/* ⚔️ レイド：出現アラート */
+#raid-alert { position:absolute; inset:0; z-index:10001; display:none; align-items:center; justify-content:center; background:#000; overflow:hidden; cursor:pointer; }
+#raid-alert.show { display:flex; animation: raidShake 0.4s ease-out 0.22s 1, raidFadeOut 0.3s ease-in 1.7s forwards; }
+#raid-alert .ra-flash { position:absolute; inset:0; background:radial-gradient(circle at center, rgba(120,0,0,0.15) 25%, rgba(220,0,0,0.9) 100%); animation: raidBlink 0.25s steps(1) infinite; }
+#raid-alert .ra-stripe { position:absolute; left:0; right:0; height:34px; background:repeating-linear-gradient(-45deg,#dc2626 0 18px,#0b0000 18px 36px); background-size:51px 34px; animation: raidStripe 0.6s linear infinite; display:flex; align-items:center; justify-content:center; }
+#raid-alert .ra-stripe span { background:#0b0000; color:#ff3b3b; font-weight:900; letter-spacing:4px; padding:2px 12px; font-size:0.85rem; text-shadow:0 0 8px #ff0000; }
+#raid-alert .ra-top { top:14%; } #raid-alert .ra-bottom { bottom:14%; animation-direction: reverse; }
+#raid-alert img { position:relative; width:94%; max-width:480px; filter:drop-shadow(0 0 14px rgba(255,0,0,0.85)); opacity:0;
+  animation: raidSlam 0.28s cubic-bezier(0.2, 0, 0.4, 1) forwards, raidPulse 0.5s ease-in-out 0.45s infinite, raidTextBlink 0.25s steps(1) 0.45s infinite; }
+/* 叩きつけ：大きく手前から一気に落ちてきて、少し潰れて跳ね返る */
+@keyframes raidSlam { 0% { opacity:0; transform:scale(3.2) rotate(-6deg); filter:blur(6px) drop-shadow(0 0 14px rgba(255,0,0,0.85)); }
+  70% { opacity:1; transform:scale(0.92) rotate(1deg); filter:blur(0) drop-shadow(0 0 30px rgba(255,60,0,1)); }
+  85% { transform:scale(1.05) rotate(0deg); } 100% { opacity:1; transform:scale(1); } }
+#raid-alert .ra-impact { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+#raid-alert.show .ra-impact { animation: raidImpact 0.35s ease-out 0.2s 1; }
+@keyframes raidImpact { 0% { opacity:0.85; } 100% { opacity:0; } }
+@keyframes raidBlink { 0% { opacity:1; } 50% { opacity:0.25; } }
+@keyframes raidTextBlink { 0% { opacity:1; } 50% { opacity:0.55; } }
+@keyframes raidPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+@keyframes raidStripe { from { background-position:0 0; } to { background-position:51px 0; } }
+@keyframes raidShake { 0%{transform:translate(0,0)} 20%{transform:translate(-8px,4px)} 40%{transform:translate(7px,-5px)} 60%{transform:translate(-5px,3px)} 80%{transform:translate(4px,-2px)} 100%{transform:translate(0,0)} }
+@keyframes raidFadeOut { to { opacity:0; } }
+
+/* ⚔️ レイド：メニューのコマンド */
+#raid-command { display:none; width:100%; margin:12px 0 0; padding:12px; border:2px solid #ef4444; border-radius:10px;
+  background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 50%,#7f1d1d 100%); color:#fff; font-weight:900; font-size:0.95rem; letter-spacing:1px; cursor:pointer;
+  box-shadow:0 0 18px rgba(239,68,68,0.6); animation: raidCmdPulse 1.2s ease-in-out infinite; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+#raid-command small { display:block; font-size:0.72rem; font-weight:bold; opacity:0.9; margin-top:2px; letter-spacing:0; }
+@keyframes raidCmdPulse { 0%,100% { box-shadow:0 0 10px rgba(239,68,68,0.45); } 50% { box-shadow:0 0 26px rgba(239,68,68,0.95); } }
+@media (max-height: 720px) { .menu-card { height: 100px; } .menu-grid { margin-top: 12px; gap: 12px; } #main-menu-screen .btn { margin-top: 10px !important; padding: 12px; } #main-menu-screen > .flex-center { padding-top: 58px; } }
+
+/* ⚔️ レイド：画面 */
+#raid-screen { background:radial-gradient(circle at 50% 35%, #2a0a3d 0%, #0b0f19 70%); }
+.raid-boss-wrap { position:relative; width:100%; max-width:300px; margin:6px auto 0; }
+.raid-boss-wrap img { width:100%; border-radius:14px; display:block; animation: bossFloat 3s ease-in-out infinite; filter:drop-shadow(0 0 16px rgba(168,85,247,0.6)); }
+@keyframes bossFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+.raid-hp-bg { height:16px; background:#1f0a0a; border:1px solid #7f1d1d; border-radius:8px; overflow:hidden; margin:8px 0 4px; }
+.raid-hp-fill { height:100%; background:linear-gradient(90deg,#dc2626,#f97316); transition:width 0.6s; }
+.raid-boss-name { font-size:1rem; font-weight:900; color:#fde68a; text-shadow:0 0 8px rgba(239,68,68,0.8); letter-spacing:1px; }
+.theme-cute .raid-boss-name { color:#b91c1c; text-shadow:none; }
+.raid-meta { font-size:0.8rem; color:#cbd5e1; font-weight:bold; display:flex; justify-content:space-between; }
+.theme-cute #raid-screen { background:radial-gradient(circle at 50% 35%, #fde7e7 0%, #fdfbf7 70%); }
+.theme-cute .raid-meta { color:#6d5440; }
        </style>
 </head>
 <body>
@@ -900,6 +944,15 @@ body {
     
     <!-- 💡 UI崩れを防ぐため、すべてのオーバーレイ画面を筐体コンテナの内側に集約しました -->
     <div id="correct-overlay" class="correct-overlay">⭕</div>
+
+    <!-- ⚔️ レイド：ボス出現アラート（2秒で自動で消える） -->
+    <div id="raid-alert" onclick="hideRaidAlert()">
+        <div class="ra-flash"></div>
+        <div class="ra-stripe ra-top"><span>⚠ WARNING ⚠</span></div>
+        <img src="images/raid_alert.webp" alt="ボス出現中">
+        <div class="ra-impact"></div>
+        <div class="ra-stripe ra-bottom"><span>⚠ WARNING ⚠</span></div>
+    </div>
 
     <!-- 🏆 称号獲得ポップアップ画面 -->
     <div id="title-popup" class="title-popup-overlay">
@@ -986,6 +1039,7 @@ body {
                 
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%); border: 1px solid #475569; margin-top: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" onclick="showTitleListScreen()">🏆 獲得した称号を確認する</button>
                  <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); border: 1px solid #3b82f6; margin-top: 12px; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);" onclick="openMissionPopup()">🎯 ミッションを確認する</button>
+                <button id="raid-command" onclick="openRaidScreen()">⚔️ ボス出現中！<small id="raid-command-sub">残り --</small></button>
             </div>
         </div>
         <!-- 💡 誤字報告は左下に維持、右下は次の新しいコマンド用に空けてあります -->
@@ -1396,6 +1450,16 @@ body {
             </div>
         </div>
         <button class="btn back-btn" onclick="backToScreenFromHelp()">戻る</button>
+    </div>
+
+    <!-- ⚔️ レイド画面 -->
+    <div id="raid-screen" class="screen" style="display: none;">
+        <div class="raid-meta" style="margin-top:4px;"><span id="raid-boss-subject" style="color:#f87171;">出題：--</span><span id="raid-time-text">残り --</span></div>
+        <div class="raid-boss-wrap"><img id="raid-boss-img" src="" alt="ボス"></div>
+        <div class="raid-hp-bg"><div id="raid-hp-fill" class="raid-hp-fill" style="width:100%;"></div></div>
+        <div class="raid-meta"><span id="raid-boss-name" class="raid-boss-name">ボス</span><span id="raid-hp-text">HP --</span></div>
+        <button class="btn" id="raid-start-btn" style="background:linear-gradient(135deg,#b91c1c,#ef4444); margin-top:16px;" onclick="alert('⚔️ 攻撃はこのあと作ります（準備中）')">⚔️ 挑戦する（準備中）</button>
+        <button class="btn back-btn" onclick="backToMainMenu()">戻る</button>
     </div>
 
     <!-- 誤字脱字報告画面 -->
@@ -2516,6 +2580,7 @@ body {
             stopLoadingTips();
             getMissionProgress(); 
             if (!resumed && titleQueue.length > 0) showNextTitleFromQueue(); // ログイン時に獲得した称号（月間王者など）を表示
+            if (!resumed) checkRaidOnLaunch(); // ⚔️ レイドボスが出ていれば警告演出
         } catch (error) { alert("問題データの同期に失敗しました。"); console.error(error); hideAllScreens(); document.getElementById('login-screen').style.display = 'block'; stopLoadingTips(); }
     }
 
@@ -3887,6 +3952,8 @@ if (validTickets.length > 0) {
         currentMode = "test";
         document.getElementById('main-menu-screen').style.display = 'block';
         updateAllStudentBadges();
+        updateRaidCommand();
+        refreshRaidState();
     }
 
     function showRateScreen() {
@@ -4733,6 +4800,90 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.querySelector('.quiz-container').appendChild(btn);
     })();
     // ==================== 🛠 DEBUG: ここまで ====================
+
+    // ========================================================
+    // ⚔️ レイドバトル（出現の演出・メニューのコマンド・レイド画面）
+    // ========================================================
+    const RAID_BOSS_VIEW = {
+        wizard:  { img: "images/boss_wizard.webp",  subjectLabel: "英語" },
+        warrior: { img: "images/boss_warrior.webp", subjectLabel: "理科" },
+        king:    { img: "images/boss_king.webp",    subjectLabel: "社会" }
+    };
+    let raidState = null;
+    let raidServerOffset = 0;      // サーバー時刻との差
+    let raidAlertShownThisLaunch = false;
+    let raidAlertTimer = null;
+
+    function raidNow() { return Date.now() + raidServerOffset; }
+    function isRaidActive() { return !!(raidState && raidState.status === "active" && raidNow() < raidState.endAt); }
+
+    function formatRaidRemaining(ms) {
+        if (ms <= 0) return "まもなく終了";
+        const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+        if (h >= 24) return `残り ${Math.floor(h / 24)}日${h % 24}時間`;
+        if (h >= 1) return `残り ${h}時間${m}分`;
+        return `残り ${m}分`;
+    }
+
+    async function refreshRaidState() {
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state`);
+            if (!res.ok) return;
+            const data = await res.json();
+            raidState = data && data.state ? data.state : null;
+            if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
+        } catch (e) { console.error("RaidState load error:", e); }
+        updateRaidCommand();
+    }
+
+    function updateRaidCommand() {
+        const cmd = document.getElementById('raid-command');
+        const menu = document.getElementById('main-menu-screen');
+        if (!cmd) return;
+        if (isRaidActive()) {
+            cmd.style.display = 'block';
+            document.getElementById('raid-command-sub').innerText = `出題：${RAID_BOSS_VIEW[raidState.bossKey]?.subjectLabel || ""}／${formatRaidRemaining(raidState.endAt - raidNow())}`;
+        } else {
+            cmd.style.display = 'none';
+        }
+    }
+
+    function showRaidAlert() {
+        const el = document.getElementById('raid-alert');
+        el.classList.remove('show'); void el.offsetWidth;   // アニメーションを最初から
+        const img = el.querySelector('img'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+        el.classList.add('show');
+        raidAlertShownThisLaunch = true;
+        if (navigator.vibrate) navigator.vibrate([120, 80, 120, 80, 200]);
+        if (raidAlertTimer) clearTimeout(raidAlertTimer);
+        raidAlertTimer = setTimeout(hideRaidAlert, 2000);
+    }
+    function hideRaidAlert() {
+        const el = document.getElementById('raid-alert');
+        el.classList.remove('show');
+        if (raidAlertTimer) { clearTimeout(raidAlertTimer); raidAlertTimer = null; }
+    }
+
+    // アプリ起動時（メインメニュー表示後）に呼ぶ
+    async function checkRaidOnLaunch() {
+        await refreshRaidState();
+        if (isRaidActive() && !raidAlertShownThisLaunch) showRaidAlert();
+    }
+
+    function openRaidScreen() {
+        if (!isRaidActive()) { alert("レイドボスは去ってしまった…"); updateRaidCommand(); return; }
+        hideAllScreens();
+        const view = RAID_BOSS_VIEW[raidState.bossKey] || {};
+        document.getElementById('raid-boss-name').innerText = raidState.name;
+        document.getElementById('raid-boss-subject').innerText = `出題：${view.subjectLabel || "--"}`;
+        document.getElementById('raid-boss-img').src = view.img || "";
+        const pct = Math.max(0, Math.min(100, (raidState.hp / raidState.maxHp) * 100));
+        document.getElementById('raid-hp-fill').style.width = pct + "%";
+        document.getElementById('raid-hp-text').innerText = `HP ${raidState.hp.toLocaleString()} / ${raidState.maxHp.toLocaleString()}`;
+        document.getElementById('raid-time-text').innerText = formatRaidRemaining(raidState.endAt - raidNow());
+        document.getElementById('raid-screen').style.display = 'block';
+    }
+
     function toggleTheme() {
         const currentTheme = localStorage.getItem("quiz_app_theme") || "cyber";
         const newTheme = (currentTheme === "cyber") ? "cute" : "cyber";
