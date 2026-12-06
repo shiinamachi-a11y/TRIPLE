@@ -1606,6 +1606,17 @@ body {
         "english_word_2": "", "english_grammar_2": "", "english_word_3": "", "english_grammar_3": ""
     };
 
+    // 🚀 問題データと名簿は、ページを開いた瞬間から読み込みを始める（ログイン操作と並行）
+    let quizPrefetchPromise = null;
+    function startQuizPrefetch() {
+        const keys = Object.keys(SPREADSHEET_URLS);
+        quizPrefetchPromise = Promise.all([
+            fetch(STUDENT_LIST_URL).then(r => r.text()),
+            ...keys.map(k => SPREADSHEET_URLS[k] ? fetch(SPREADSHEET_URLS[k]).then(r => r.text()) : Promise.resolve(""))
+        ]).catch(e => { console.error("prefetch error:", e); quizPrefetchPromise = null; throw e; });
+        return quizPrefetchPromise;
+    }
+
     const GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeUlfCjG2sm3AnzYUm2E4m5K-ppJQ1Af9yTULfWj0kz93WQYQ/formResponse"; 
     const FORM_ENTRY_IDS = {
         studentGrade: "entry.778118025", studentName: "entry.1910034637", studentId: "entry.1113201872",   
@@ -2384,17 +2395,35 @@ body {
         const screens = document.querySelectorAll('.screen'); screens.forEach(s => s.style.display = 'none'); 
         if (ghostTimerInterval) { clearTimeout(ghostTimerInterval); ghostTimerInterval = null; }
     }
+    let pendingLaunchRaidData = null;   // ログイン時にまとめて取ったレイドの状態
+
+    // サーバーの達成率データを端末のデータと合わせる（正解の記録を優先）
+    function applyServerPerfStats(serverStats) {
+        if (!serverStats || typeof serverStats !== 'object') return;
+        const localStats = JSON.parse(localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}');
+        const mergedStats = { ...serverStats, ...localStats };
+        Object.keys(serverStats).forEach(k => {
+            if (localStats[k]) {
+                const localStatus = localStats[k].status || '';
+                const serverStatus = serverStats[k].status || '';
+                if (serverStatus.includes('correct') && !localStatus.includes('correct')) mergedStats[k] = serverStats[k];
+            }
+        });
+        localStorage.setItem(`quiz_perf_stats_${studentKey}`, JSON.stringify(mergedStats));
+    }
+
     // 🏆 月間1位称号：GASが月替わりに保存した「シーズン記録」から判定する
+    function applySeasonAwards(records) {
+        if (!Array.isArray(records)) return;
+        const titleOf = { science: "monthly_champion_sci", social: "monthly_champion_soc", english: "monthly_champion_eng" };
+        records.forEach(r => { if (Number(r.rank) === 1 && titleOf[r.subject]) unlockTitle(titleOf[r.subject]); });
+        localStorage.setItem(`quiz_season_records_${studentKey}`, JSON.stringify(records));
+    }
     async function checkSeasonAwards() {
         if (!studentId) return;
         try {
             const res = await fetch(`${GAS_WEB_APP_URL}?action=get_season_awards&studentId=${studentId}`);
-            if (!res.ok) return;
-            const records = await res.json();
-            if (!Array.isArray(records)) return;
-            const titleOf = { science: "monthly_champion_sci", social: "monthly_champion_soc", english: "monthly_champion_eng" };
-            records.forEach(r => { if (Number(r.rank) === 1 && titleOf[r.subject]) unlockTitle(titleOf[r.subject]); });
-            localStorage.setItem(`quiz_season_records_${studentKey}`, JSON.stringify(records));
+            if (res.ok) applySeasonAwards(await res.json());
         } catch (e) { console.error("SeasonAwards load error:", e); }
     }
 
@@ -2513,12 +2542,18 @@ body {
         loginBtn.innerText = "認証中...";
         
         try {
-            const response = await fetch(STUDENT_LIST_URL); 
-            if (!response.ok) {
-                throw new Error(`生徒名簿シートの取得に失敗しました (HTTP ${response.status})`);
+            // GASへの問い合わせ（達成率・プレイヤーデータ・シーズン記録・レイド）は、名簿の確認と同時に始める
+            const bundlePromise = fetch(`${GAS_WEB_APP_URL}?action=login_bundle&studentId=${encodeURIComponent(idInput)}`)
+                .then(r => r.ok ? r.json() : null).catch(() => null);
+            let text;
+            try {
+                const pre = await (quizPrefetchPromise || startQuizPrefetch());
+                text = pre[0];
+            } catch (e) {
+                const response = await fetch(STUDENT_LIST_URL);
+                if (!response.ok) throw new Error(`生徒名簿シートの取得に失敗しました (HTTP ${response.status})`);
+                text = await response.text();
             }
-            
-            const text = await response.text(); 
             const lines = text.split("\n");
             let isUserFound = false; 
             allStudentsList = []; 
@@ -2577,37 +2612,22 @@ body {
                 return; 
             }
             
-            // クラウドから達成率データを取得
-            try {
-    const statsRes = await fetch(`${GAS_WEB_APP_URL}?action=get_perf_stats&studentId=${studentId}`);
-    if (statsRes.ok) {
-        const serverStats = await statsRes.json();
-        if (serverStats && typeof serverStats === 'object') {
-            // ローカルの既存データを取得
-            const localStats = JSON.parse(localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}');
-            
-            // クラウドのデータとローカルのデータをマージ（正解状態を優先）
-            const mergedStats = { ...serverStats, ...localStats };
-            
-            Object.keys(serverStats).forEach(qKey => {
-                if (localStats[qKey]) {
-                    // 正解（correct）のステータスを持っている方を優先保存
-                    const localStatus = localStats[qKey].status || '';
-                    const serverStatus = serverStats[qKey].status || '';
-                    if (serverStatus.includes('correct') && !localStatus.includes('correct')) {
-                        mergedStats[qKey] = serverStats[qKey];
-                    }
-                }
-            });
-
-            localStorage.setItem(`quiz_perf_stats_${studentKey}`, JSON.stringify(mergedStats));
-        }
-    }
-} catch(e) { 
-    console.error("PerfStats load error:", e); 
-}
-            await loadPlayerDataFromServer();
-            await checkSeasonAwards();
+            // サーバーのデータをまとめて反映（入力した番号と名簿の番号の書き方が違えば取り直す）
+            let bundle = (String(idInput) === String(studentId)) ? await bundlePromise : null;
+            if (!bundle) {
+                try { const r = await fetch(`${GAS_WEB_APP_URL}?action=login_bundle&studentId=${encodeURIComponent(studentId)}`); bundle = r.ok ? await r.json() : null; } catch (e) {}
+            }
+            if (bundle) {
+                applyServerPerfStats(bundle.perfStats);
+                mergePlayerData(bundle.playerData);
+                applySeasonAwards(bundle.seasonAwards);
+                pendingLaunchRaidData = bundle.raid || null;
+            } else {
+                // まとめて取れなかったときは、今までどおり1つずつ取る
+                try { const r = await fetch(`${GAS_WEB_APP_URL}?action=get_perf_stats&studentId=${studentId}`); if (r.ok) applyServerPerfStats(await r.json()); } catch (e) {}
+                await loadPlayerDataFromServer();
+                await checkSeasonAwards();
+            }
             loadCombo();
             dailySummaryData = {};
             localStorage.setItem('quiz_saved_id', studentId); 
@@ -2647,15 +2667,10 @@ body {
         document.getElementById('loading-text').innerText = "サーバーから最新の問題データを同期しています...";
         if (!loadingTipsInterval) startLoadingTips();
         try {
-            const keys = Object.keys(SPREADSHEET_URLS); const quizPromises = keys.map(key => SPREADSHEET_URLS[key] ? fetch(SPREADSHEET_URLS[key]).then(res => res.text()) : Promise.resolve(""));
-            const studentPromise = fetch(STUDENT_LIST_URL).then(res => res.text()); 
-            
-            const minWaitPromise = new Promise(resolve => setTimeout(resolve, 3000));
-            
-            const [fetchedData] = await Promise.all([
-                Promise.all([studentPromise, ...quizPromises]),
-                minWaitPromise
-            ]);
+            const keys = Object.keys(SPREADSHEET_URLS);
+            let fetchedData;
+            try { fetchedData = await (quizPrefetchPromise || startQuizPrefetch()); }
+            catch (e) { fetchedData = await startQuizPrefetch(); }   // 先読みに失敗したらもう一度
             
             const studentText = fetchedData[0];
             const quizTexts = fetchedData.slice(1);
@@ -4961,6 +4976,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         return `残り ${m}分`;
     }
 
+    function applyRaidData(data) {
+        raidState = data && data.state ? data.state : null;
+        if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
+        raidServerNight = !!(data && data.night);
+        if (data && Array.isArray(data.myResults)) claimRaidRewards(data.myResults);
+        announceRaidEndIfNeeded();
+        updateRaidCommand();
+    }
+
     async function refreshRaidState() {
         try {
             const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state&studentId=${encodeURIComponent(studentId || "")}`);
@@ -5005,7 +5029,12 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     // アプリ起動時（メインメニュー表示後）に呼ぶ
     async function checkRaidOnLaunch() {
-        await refreshRaidState();
+        if (pendingLaunchRaidData) {                 // ログイン時に取得済み → 待たずにすぐ演出
+            applyRaidData(pendingLaunchRaidData);
+            pendingLaunchRaidData = null;
+        } else {
+            await refreshRaidState();
+        }
         if (isRaidActive() && !raidAlertShownThisLaunch) showRaidAlert();
     }
 
@@ -5578,6 +5607,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // アプリ起動時に保存されたテーマを読み込む
     initTheme();
     checkAutoLogin();
+    startQuizPrefetch().catch(() => {});
  
     function submitMyResultAndWaitRival() {
         hideAllScreens();
