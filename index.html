@@ -880,6 +880,7 @@ body {
 .rank-legend   { background:linear-gradient(90deg,#dc2626,#f59e0b,#dc2626); background-size:200% 100%; color:#fff; box-shadow:0 0 14px rgba(239,68,68,0.8); animation:legend-flow 2.5s linear infinite; }
 @keyframes legend-flow { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
 #main-menu-screen > .flex-center { padding-top: 64px; } /* 称号ランクの行のぶん、メニューを下げる */
+#main-menu-screen > .flex-center { height:auto; min-height:calc(100% - 50px); } /* 中身が多くても下のボタンと重ならない */
 .rank-row { display:flex; gap:4px; flex-wrap:nowrap; margin-top:5px; }
 .rank-row .rank-chip { font-size:0.64rem; padding:2px 6px; }
 .rank-progress-text { font-size:0.78rem; color:#94a3b8; font-weight:bold; margin-top:6px; }
@@ -1066,6 +1067,127 @@ body {
 .rb-banner.escape { color:#cbd5e1; font-size:1.7rem; text-shadow:0 0 6px #000, 0 0 14px rgba(148,163,184,0.9); }
 @keyframes bannerSlam { 0% { transform:translate(-50%,-50%) scale(3); opacity:0; } 12% { transform:translate(-50%,-50%) scale(0.92); opacity:1; } 20% { transform:translate(-50%,-50%) scale(1.05); }
   28% { transform:translate(-50%,-50%) scale(1); } 80% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.1); } }
+
+/* ===== 🛡️ 装備・宝箱 ===== */
+.equip-open-btn { background:linear-gradient(135deg,#334155,#475569); color:#fff; font-weight:bold; margin:4px 0; }
+.equip-open-power { font-size:0.8rem; color:#fde047; }
+.rb-equip-line { font-size:0.72rem; color:#cbd5e1; text-align:center; margin:2px 0 4px; min-height:1em; }
+.rar-N { --rc:#94a3b8; } .rar-R { --rc:#38bdf8; } .rar-SR { --rc:#a855f7; } .rar-SSR { --rc:#f59e0b; } .rar-UR { --rc:#ec4899; }
+.drop-chest-box, #drop-chest-box { text-align:center; margin:14px 0 6px; }
+.drop-chest { display:inline-block; width:120px; height:110px; cursor:pointer; position:relative; animation: chestBounce 1.2s ease-in-out infinite; }
+.drop-chest img { width:100%; height:100%; object-fit:contain; }
+.chest-fallback { display:none; font-size:84px; line-height:110px; }
+.drop-chest.glow-SR  { filter:drop-shadow(0 0 12px #a855f7); } .drop-chest.glow-SSR { filter:drop-shadow(0 0 16px #f59e0b); }
+.drop-chest.glow-UR  { animation: chestBounce 1.2s ease-in-out infinite, chestRainbow 1.5s linear infinite; }
+.drop-chest.opening { animation: chestShake 0.9s linear forwards !important; }
+.drop-chest-hint { font-size:0.85rem; color:#fde047; font-weight:bold; margin-top:4px; animation: rareGlow 1.2s ease-in-out infinite; }
+@keyframes chestBounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+@keyframes chestShake { 0% { transform:rotate(0) scale(1); } 15% { transform:rotate(-8deg) scale(1.05); } 30% { transform:rotate(8deg) scale(1.08); } 45% { transform:rotate(-10deg) scale(1.1); }
+  60% { transform:rotate(10deg) scale(1.14); } 75% { transform:rotate(-6deg) scale(1.2); filter:brightness(1.6); } 100% { transform:rotate(0) scale(1.3); filter:brightness(2.5); } }
+@keyframes chestRainbow { 0% { filter:drop-shadow(0 0 16px #ef4444); } 33% { filter:drop-shadow(0 0 16px #22c55e); } 66% { filter:drop-shadow(0 0 16px #3b82f6); } 100% { filter:drop-shadow(0 0 16px #ef4444); } }
+.drop-popup { position:fixed; inset:0; z-index:9000; background:radial-gradient(circle at 50% 40%, rgba(30,27,75,0.95), rgba(2,6,23,0.97)); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+.dp-title { color:#fde047; font-weight:900; font-size:1.35rem; text-shadow:0 0 12px rgba(250,204,21,0.8); margin-bottom:4px; animation: cardPop 0.5s cubic-bezier(.2,1.6,.4,1) both; }
+.dp-stage { position:relative; width:min(72vw,280px); height:min(72vw,280px); cursor:pointer; margin-top:16px; }
+.dp-stage .drop-beam { opacity:0; animation:none; z-index:0; }
+.drop-popup.opened .dp-stage .drop-beam { filter:opacity(0.55); }
+.drop-popup.opened .dp-stage .drop-beam { animation: beamIn 0.6s ease-out forwards; }
+.dp-chest { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; animation: chestBounce 1.2s ease-in-out infinite; z-index:1; }
+.dp-chest-fb { display:none; position:absolute; inset:0; font-size:150px; text-align:center; line-height:300px; }
+.drop-popup.glow-SR  .dp-chest { filter:drop-shadow(0 0 18px #a855f7); }
+.drop-popup.glow-SSR .dp-chest { filter:drop-shadow(0 0 22px #f59e0b); }
+.drop-popup.glow-UR  .dp-chest { animation: chestBounce 1.2s ease-in-out infinite, chestRainbow 1.5s linear infinite; }
+.drop-popup.shaking .dp-chest { animation: chestShake 0.8s linear forwards !important; }
+.drop-popup.opened .dp-chest { animation: chestOpenPop 0.4s ease-out forwards !important; }
+@keyframes chestOpenPop { 0% { transform:scale(1.3); filter:brightness(2.5); } 100% { transform:scale(1); filter:brightness(1); } }
+.dp-item { position:absolute; left:50%; top:40%; width:140px; height:140px; margin:-70px 0 0 -70px; z-index:3; opacity:0; transform:translateY(40px) scale(0.2); pointer-events:none; }
+.drop-popup.opened .dp-item { animation: itemRise 0.9s cubic-bezier(.2,1.4,.4,1) 0.25s forwards; }
+@keyframes itemRise { 0% { opacity:0; transform:translateY(40px) scale(0.2); } 60% { opacity:1; transform:translateY(-40px) scale(1.15); } 100% { opacity:1; transform:translateY(-28px) scale(1); } }
+.dp-item-frame { width:100%; height:100%; border-radius:22px; border:4px solid var(--rc,#fff); background:radial-gradient(circle, rgba(255,255,255,0.25), rgba(15,23,42,0.85) 70%);
+  box-shadow:0 0 18px var(--rc,#fff), 0 0 40px var(--rc,#fff), inset 0 0 18px var(--rc,#fff); display:flex; align-items:center; justify-content:center; animation: frameGlow 1.2s ease-in-out infinite; }
+.drop-popup.rar-UR .dp-item-frame { border-image:linear-gradient(45deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7) 1; animation: frameGlow 1.2s ease-in-out infinite, chestRainbow 1.5s linear infinite; }
+@keyframes frameGlow { 0%,100% { box-shadow:0 0 14px var(--rc,#fff), 0 0 30px var(--rc,#fff), inset 0 0 14px var(--rc,#fff); } 50% { box-shadow:0 0 26px var(--rc,#fff), 0 0 60px var(--rc,#fff), inset 0 0 22px var(--rc,#fff); } }
+.dp-item-icon { width:118px; height:118px; display:flex; align-items:center; justify-content:center; font-size:90px; }
+.dp-item-icon img { width:100%; height:100%; object-fit:contain; image-rendering:auto; border-radius:14px; }
+.dp-hint { color:#fde047; font-weight:bold; margin-top:4px; animation: rareGlow 1.2s ease-in-out infinite; }
+.drop-popup.opened .dp-hint { visibility:hidden; }
+.dp-info { visibility:hidden; width:min(86vw,330px); text-align:center; background:rgba(15,23,42,0.9); border:2px solid var(--rc,#fff); border-radius:14px; padding:10px 12px; margin-top:-6px; position:relative; z-index:4; }
+.drop-popup.revealed .dp-info { visibility:visible; animation: cardPop 0.45s cubic-bezier(.2,1.6,.4,1) both; }
+.drop-popup.rar-UR .drop-beam { background:linear-gradient(90deg,transparent,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7,transparent); width:260px; margin-left:-130px; }
+.drop-popup.rar-UR .drop-rarity { background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:2rem; }
+.drop-reveal { position:fixed; inset:0; z-index:9000; background:rgba(2,6,23,0.88); display:flex; align-items:center; justify-content:center; }
+.drop-beam { position:absolute; left:50%; top:50%; width:160px; height:140vh; margin-left:-80px; transform:translateY(-50%) scaleX(0);
+  background:linear-gradient(90deg,transparent,var(--rc,#fff),transparent); opacity:0.6; animation: beamIn 0.6s ease-out forwards; pointer-events:none; }
+.drop-reveal.rar-UR .drop-beam { background:linear-gradient(90deg,transparent,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7,transparent); width:260px; margin-left:-130px; }
+@keyframes beamIn { 0% { transform:translateY(-50%) scaleX(0); opacity:0; } 60% { transform:translateY(-50%) scaleX(1.3); opacity:0.9; } 100% { transform:translateY(-50%) scaleX(1); opacity:0.55; } }
+.drop-card { position:relative; width:min(84vw,320px); background:linear-gradient(160deg,#0f172a,#1e293b); border:3px solid var(--rc,#fff); border-radius:16px; padding:16px; text-align:center;
+  box-shadow:0 0 30px var(--rc,#fff); animation: cardPop 0.55s cubic-bezier(.2,1.6,.4,1) 0.35s both; }
+@keyframes cardPop { 0% { transform:scale(0.2) rotate(-12deg); opacity:0; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+.drop-rarity { font-weight:900; font-size:1.6rem; color:var(--rc); text-shadow:0 0 10px var(--rc); letter-spacing:3px; }
+.drop-reveal.rar-UR .drop-rarity { background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:2rem; }
+.drop-icon { width:110px; height:110px; margin:6px auto; display:flex; align-items:center; justify-content:center; font-size:72px; }
+.drop-icon img, .equip-item .ei-icon img, .equip-slot .es-icon img { width:100%; height:100%; object-fit:contain; }
+.drop-name { font-weight:bold; font-size:1.2rem; color:#fff; }
+.drop-slot { font-size:0.8rem; color:#94a3b8; margin:2px 0 6px; }
+.drop-effect { font-size:0.9rem; color:#fde047; margin-bottom:6px; }
+.drop-level { font-size:0.85rem; color:#22d3ee; font-weight:bold; min-height:1em; margin-bottom:8px; }
+#drop-equip-btn { background:linear-gradient(135deg,#16a34a,#22c55e); color:#fff; font-weight:bold; }
+.equip-modal { position:fixed; inset:0; z-index:8500; background:rgba(2,6,23,0.8); display:flex; align-items:flex-end; justify-content:center; }
+.equip-panel { width:100%; max-width:520px; max-height:88vh; overflow-y:auto; background:#0f172a; color:#e2e8f0; border-radius:18px 18px 0 0; padding:14px; border-top:2px solid #475569; }
+.theme-cute .equip-panel { background:#fff7ed; color:#3f3f46; }
+.equip-title { font-weight:bold; font-size:1.1rem; margin-bottom:8px; } .equip-title small { font-size:0.7rem; color:#94a3b8; }
+.equip-slots { display:flex; gap:6px; }
+.equip-slot { flex:1; border:2px solid var(--rc,#475569); border-radius:10px; padding:6px 4px; text-align:center; font-size:0.72rem; cursor:pointer; background:rgba(148,163,184,0.08); }
+.equip-slot.active { box-shadow:0 0 0 2px #fde047; }
+.equip-slot .es-icon { width:44px; height:44px; margin:2px auto; font-size:32px; display:flex; align-items:center; justify-content:center; }
+.equip-slot .es-name { font-weight:bold; min-height:2.2em; }
+.equip-total { margin:8px 0; padding:8px; border-radius:8px; background:rgba(250,204,21,0.1); font-size:0.85rem; text-align:center; }
+.equip-total b { color:#f59e0b; font-size:1.05rem; }
+.equip-tabs { display:none; }
+.equip-list { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.equip-item { position:relative; border:2px solid var(--rc); border-radius:10px; padding:4px; text-align:center; font-size:0.68rem; cursor:pointer; background:rgba(148,163,184,0.06); }
+.equip-item.locked { opacity:0.35; cursor:default; filter:grayscale(1); }
+.equip-item.equipped { box-shadow:0 0 0 2px #22c55e; }
+.equip-item .ei-icon { width:46px; height:46px; margin:0 auto; font-size:34px; display:flex; align-items:center; justify-content:center; }
+.equip-item .ei-rar { font-weight:900; color:var(--rc); }
+.ei-subj { font-size:0.6rem; padding:0 3px; border-radius:4px; color:#fff; font-weight:bold; } .subj-english { background:#2563eb; } .subj-science { background:#16a34a; } .subj-social { background:#dc2626; } .equip-item .ei-lv { color:#22d3ee; font-weight:bold; }
+.equip-item .ei-new { position:absolute; top:-6px; right:-4px; background:#ef4444; color:#fff; font-size:0.6rem; font-weight:bold; padding:1px 4px; border-radius:6px; }
+.equip-item .ei-desc { color:#94a3b8; font-size:0.62rem; line-height:1.2; }
+.equip-pity { font-size:0.72rem; color:#94a3b8; text-align:center; margin:8px 0 2px; }
+
+/* ===== 📖 ボス戦ガイド ===== */
+.menu-mini-row { display:flex; gap:8px; margin-top:12px; }
+.menu-corner-row { display:flex; justify-content:space-between; gap:8px; margin-top:16px; }
+.menu-corner-row .report-corner-btn, .menu-corner-row .theme-corner-btn { position:static !important; white-space:nowrap; font-size:0.72rem; }
+.menu-mini-btn { flex:1; margin:0 !important; padding:10px 6px !important; font-size:0.9rem !important; font-weight:bold; color:#fff;
+  background:linear-gradient(135deg,#7c2d12,#b45309); border:1px solid #f59e0b; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+.menu-mini-btn:last-child { background:linear-gradient(135deg,#4c1d95,#7c3aed); border-color:#a78bfa; }
+.raid-help { position:fixed; inset:0; z-index:8600; background:rgba(2,6,23,0.85); display:flex; align-items:center; justify-content:center; perspective:1200px; }
+.rh-book { width:min(92vw,420px); max-height:90vh; display:flex; flex-direction:column; background:linear-gradient(160deg,#1e1b4b,#0f172a); border:2px solid #a78bfa;
+  border-radius:16px; padding:14px; box-shadow:0 0 30px rgba(167,139,250,0.4); color:#e2e8f0; }
+.rh-page { flex:1; overflow-y:auto; min-height:360px; transform-origin:left center; }
+.rh-page.flip-next { animation: pageNext 0.45s ease-out; } .rh-page.flip-prev { animation: pagePrev 0.45s ease-out; }
+@keyframes pageNext { 0% { transform:rotateY(-70deg); opacity:0; } 100% { transform:rotateY(0); opacity:1; } }
+@keyframes pagePrev { 0% { transform:rotateY(70deg); opacity:0; transform-origin:right center; } 100% { transform:rotateY(0); opacity:1; } }
+.rh-h { font-weight:900; font-size:1.3rem; text-align:center; color:#fde047; text-shadow:0 0 10px rgba(250,204,21,0.6); margin:4px 0 8px; }
+.rh-catch { text-align:center; font-weight:bold; color:#f87171; font-size:1.05rem; margin:6px 0; }
+.rh-p { font-size:0.88rem; line-height:1.6; margin:6px 0; }
+.rh-p b { color:#fbbf24; }
+.rh-imgs { display:flex; justify-content:center; gap:6px; margin:8px 0; }
+.rh-imgs img { width:31%; border-radius:10px; border:2px solid #7c3aed; }
+.rh-table { width:100%; border-collapse:collapse; font-size:0.82rem; margin:6px 0; }
+.rh-table td, .rh-table th { border-bottom:1px solid rgba(148,163,184,0.25); padding:4px 6px; text-align:left; }
+.rh-table th { color:#a78bfa; font-size:0.75rem; }
+.rh-table td:last-child { text-align:right; font-weight:bold; color:#fbbf24; }
+.rh-silhouette { display:block; width:80%; margin:10px auto; border-radius:14px; filter:brightness(0.22) contrast(1.4) blur(2px) saturate(0.4);
+  -webkit-mask-image:radial-gradient(ellipse at center, #000 45%, transparent 75%); mask-image:radial-gradient(ellipse at center, #000 45%, transparent 75%); animation: rhMystery 2.4s ease-in-out infinite; }
+@keyframes rhMystery { 0%,100% { filter:brightness(0.18) contrast(1.4) blur(3px) saturate(0.3); } 50% { filter:brightness(0.32) contrast(1.4) blur(2px) saturate(0.6); } }
+.rh-nav { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+.rh-arrow { background:#4c1d95; color:#fff; border:1px solid #a78bfa; border-radius:50%; width:42px; height:42px; font-size:1rem; cursor:pointer; }
+.rh-arrow:disabled { opacity:0.3; }
+.rh-dots span { display:inline-block; width:8px; height:8px; border-radius:50%; background:#475569; margin:0 3px; }
+.rh-dots span.on { background:#fde047; box-shadow:0 0 6px #fde047; }
+.theme-cute .rh-book { background:linear-gradient(160deg,#fff7ed,#fdf2f8); color:#3f3f46; }
+.theme-cute .rh-h { color:#b45309; text-shadow:none; } .theme-cute .rh-p b { color:#c2410c; }
        </style>
 </head>
 <body>
@@ -1153,7 +1275,7 @@ body {
     </div>
 
     <!-- メインメニュー画面 -->
-    <div id="main-menu-screen" class="screen" style="display: none; padding-bottom: 60px;">
+    <div id="main-menu-screen" class="screen" style="display: none; padding-bottom: 16px;">
         <div id="student-badge-container-0" class="student-badge"></div>
         <div class="flex-center">
             <div>
@@ -1180,12 +1302,18 @@ body {
                 
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%); border: 1px solid #475569; margin-top: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" onclick="showTitleListScreen()">🏆 獲得した称号を確認する</button>
                  <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); border: 1px solid #3b82f6; margin-top: 12px; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);" onclick="openMissionPopup()">🎯 ミッションを確認する</button>
+                <div class="menu-mini-row">
+                    <button class="btn menu-mini-btn" onclick="openEquipModal()">🛡️ 装備 <span class="equip-open-power"></span></button>
+                    <button class="btn menu-mini-btn" onclick="openRaidHelp()">📖 ボス戦ガイド</button>
+                </div>
                 <button id="raid-command" onclick="openRaidScreen()"><span id="raid-command-label">⚔️ ボス出現中！</span><small id="raid-command-sub">残り --</small></button>
             </div>
         </div>
         <!-- 💡 誤字報告は左下に維持、右下は次の新しいコマンド用に空けてあります -->
-        <div class="report-corner-btn" onclick="showReportIssueScreen()">⚠️ 誤字・誤植報告</div>
-        <div class="theme-corner-btn" onclick="toggleTheme()">🎨 スタイル切替</div>
+        <div class="menu-corner-row">
+            <div class="report-corner-btn" onclick="showReportIssueScreen()">⚠️ 誤字・誤植報告</div>
+            <div class="theme-corner-btn" onclick="toggleTheme()">🎨 スタイル切替</div>
+        </div>
     </div>       
     <!-- 教科選択画面 -->
     <div id="subject-screen" class="screen" style="display: none;">
@@ -1604,6 +1732,10 @@ body {
             <button class="btn raid-start-btn" style="flex:1; margin:8px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="startRaidBattle('choice')">⚔️ 4択で挑戦</button>
             <button class="btn raid-start-btn" style="flex:1; margin:8px 0; background:linear-gradient(135deg,#7c2d12,#ea580c);" onclick="startRaidBattle('input')">✍️ 入力で挑戦<br><small>ダメージ2.5倍</small></button>
         </div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn equip-open-btn" style="flex:2;" onclick="openEquipModal()">🛡️ 装備を変更 <span class="equip-open-power"></span></button>
+            <button class="btn equip-open-btn" style="flex:1;" onclick="openRaidHelp()">📖 ガイド</button>
+        </div>
         <div class="raid-rank" id="raid-rank"></div>
         <div class="raid-feed" id="raid-feed"></div>
         <button class="btn back-btn" onclick="leaveRaid()">戻る</button>
@@ -1616,11 +1748,13 @@ body {
         <div id="rb-boss-stage" class="boss-stage"><img id="rb-boss-img" src="" alt="ボス"></div>
         <div class="raid-hp-bg" style="margin-top:4px;"><div id="rb-boss-hp-fill" class="raid-hp-fill" style="width:100%;"></div></div>
         <div class="raid-meta"><span id="rb-boss-name" class="raid-boss-name">ボス</span><span id="rb-boss-hp-text">HP --</span></div>
+        <div id="rb-equip-line" class="rb-equip-line"></div>
         <div class="rb-me"><span>🧑 あなた</span><div class="bar"><div id="rb-my-hp-fill" style="width:100%;"></div></div><span id="rb-my-hp-text">100</span></div>
         <div class="rb-status"><span id="rb-progress">1問目</span><span id="rb-combo"></span><span id="rb-total">与ダメ 0</span></div>
         <div id="rb-question" class="question">問題</div>
         <div id="rb-finish-box" style="display:none;">
             <button class="btn" id="rb-again-btn" style="margin:6px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="startRaidBattle(rb ? rb.mode : 'choice')">⚔️ もう一度挑戦</button>
+            <button class="btn equip-open-btn" style="margin:6px 0;" onclick="openEquipModal()">🛡️ 装備を変更 <span class="equip-open-power"></span></button>
             <button class="btn back-btn" style="margin:6px 0;" onclick="openRaidScreen()">レイド画面に戻る</button>
         </div>
         <div id="rb-answers">
@@ -2220,7 +2354,8 @@ body {
         "quiz_current_win_streak_", "quiz_last_clear_date_",
         "quiz_battle_date_", "quiz_battle_count_",
         "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
-        "quiz_raid_down_until_", "quiz_raid_hp_"
+        "quiz_raid_down_until_", "quiz_raid_hp_",
+        "quiz_equip_slots_", "quiz_equip_pity_"
     ];
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_"
@@ -2249,6 +2384,7 @@ body {
         d.rateMonth = localStorage.getItem(`quiz_rate_month_${studentKey}`) || "";
         try { d.raidClaimed = JSON.parse(localStorage.getItem(`quiz_raid_claimed_${studentKey}`) || "[]"); } catch (e) { d.raidClaimed = []; }
         try { d.raidSeen = JSON.parse(localStorage.getItem(`quiz_raid_seen_${studentKey}`) || "[]"); } catch (e) { d.raidSeen = []; }
+        try { d.equipInv = JSON.parse(localStorage.getItem(`quiz_equip_inv_${studentKey}`) || "{}"); } catch (e) { d.equipInv = {}; }
         return d;
     }
 
@@ -2298,6 +2434,14 @@ body {
         let localSeen = [];
         try { localSeen = JSON.parse(localStorage.getItem(`quiz_raid_seen_${studentKey}`) || "[]"); } catch (e) {}
         localStorage.setItem(`quiz_raid_seen_${studentKey}`, JSON.stringify(Array.from(new Set([...localSeen, ...(server.raidSeen || [])])).slice(-50)));
+        // 装備：両方を合わせる（同じ装備は強化の高いほう）
+        let localInv = {};
+        try { localInv = JSON.parse(localStorage.getItem(`quiz_equip_inv_${studentKey}`) || "{}"); } catch (e) {}
+        Object.keys(server.equipInv || {}).forEach(id => {
+            const v = parseInt(server.equipInv[id]) || 0;
+            localInv[id] = localInv[id] === undefined ? v : Math.max(localInv[id], v);
+        });
+        localStorage.setItem(`quiz_equip_inv_${studentKey}`, JSON.stringify(localInv));
 
         localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(Math.max(localUpdatedAt, server.updatedAt)));
     }
@@ -3742,6 +3886,10 @@ if (validTickets.length > 0) {
         if (perfectFieldsCount === Object.keys(sectionMap).length && Object.keys(sectionMap).length > 0) unlockTitle("field_all");
 
         updateAllStudentBadges();
+        // 🎁 装備のドロップ抽選（対戦は勝ったときだけ／テストは10問＋復習タイムまで終えたとき）
+        //    宝箱は「称号 → 宝箱 → ミッション」の順にポップアップで出る
+        if (currentMode === "battle") { if (isPlayerWin) dropQueue.push(...[rollEquipDrop("battle")].filter(Boolean)); }
+        else if (filteredQuizData.length >= 10) dropQueue.push(...[rollEquipDrop("test")].filter(Boolean));
         showNextTitleFromQueue();
         checkMissionMilestones();
         if (typeof sendDataToTeacher === "function") { sendDataToTeacher(clearedCount, totalCount); }
@@ -4503,7 +4651,7 @@ if (validTickets.length > 0) {
 
     // 🗂️ お知らせポップアップは1つずつ順番に出す（レイド結果 → 称号・ランクアップ → ミッション達成）
     function isResultPopupOpen() {
-        return ['raid-result-popup', 'title-popup', 'mission-clear-popup'].some(id => {
+        return ['raid-result-popup', 'title-popup', 'mission-clear-popup', 'drop-chest-popup'].some(id => {
             const el = document.getElementById(id); return el && el.style.display === 'flex';
         });
     }
@@ -4512,6 +4660,7 @@ if (validTickets.length > 0) {
         if (typeof rb !== 'undefined' && rb && !rb.ended) return;   // レイド戦闘中は出さない
         if (raidResultQueue.length > 0) { showNextRaidResult(); return; }
         if (titleQueue.length > 0) { showNextTitleFromQueue(); return; }
+        if (dropQueue.length > 0) { showNextDropChest(); return; }
         if (missionQueue.length > 0) { showNextMissionFromQueue(); return; }
         if (isPendingReload) location.reload();   // 全部見終わってから再読み込み
     }
@@ -5100,6 +5249,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function updateRaidCommand() {
+        try { updateEquipPowerLabels(); } catch (e) {}
         const cmd = document.getElementById('raid-command');
         const menu = document.getElementById('main-menu-screen');
         if (!cmd) return;
@@ -5210,6 +5360,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         stopRaidBattleTimers();
         hideAllScreens();
         document.getElementById('raid-screen').style.display = 'block';
+        updateEquipPowerLabels();
+        if (!localStorage.getItem(`quiz_raid_help_seen_${studentKey}`)) setTimeout(() => openRaidHelp(0), 400);
         if (raidState) { setBossStage('raid-boss-stage', 'raid-boss-img'); renderRaidScreen(); }
         await refreshRaidState();
         if (!raidState) { alert("レイドボスは去ってしまった…"); backToMainMenu(); return; }
@@ -5430,7 +5582,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         }
         rb = { mode, pool: fullPool, buckets: buildRaidBuckets(studiedPool), used: new Set(), current: null, count: 0,
                myHp: startHp, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false,
-               nextBossAttackAt: Date.now() + RAID_BOSS_ATTACK_INTERVAL, bossAttacks: 0 };
+               nextBossAttackAt: Date.now() + RAID_BOSS_ATTACK_INTERVAL, bossAttacks: 0,
+               equip: getEquipBonus(), chain: 0, phoenixUsed: false, lastRegen: Date.now() };
+        rb.nextBossAttackAt = Date.now() + raidBossInterval();
         hideAllScreens();
         document.getElementById('raid-battle-screen').style.display = 'block';
         setBossStage('rb-boss-stage', 'rb-boss-img');
@@ -5441,6 +5595,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-answers').style.display = mode === "choice" ? 'block' : 'none';
         document.getElementById('rb-input-box').style.display = mode === "input" ? 'block' : 'none';
         updateRaidBattleBossUI();
+        updateRaidEquipLine();
         raidLog(`⚔️ ${raidState.name}に挑んだ！`, "info");
         showRaidQuestion();
         stopRaidBattleTimers();
@@ -5510,23 +5665,40 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         updateRaidMyUI();
     }
 
+    function raidBossInterval() {
+        return RAID_BOSS_ATTACK_INTERVAL * (eqSp("armor", "tokidome") ? 2 : 1) + Math.round(ringVal("interval")) * 1000;
+    }
     // 迷っている時間で自分のHPが減る
     function raidTick() {
         if (!rb || rb.ended) return;
         // 👹 一定時間ごとのボスの攻撃
         if (Date.now() >= rb.nextBossAttackAt) {
-            rb.nextBossAttackAt += RAID_BOSS_ATTACK_INTERVAL;
+            rb.nextBossAttackAt += raidBossInterval();
             const dmg = RAID_BOSS_ATTACK_BASE + RAID_BOSS_ATTACK_GROW * rb.bossAttacks;
             rb.bossAttacks++;
             const stage = document.getElementById('rb-boss-stage');
             stage.classList.remove('attack'); void stage.offsetWidth; stage.classList.add('attack');
             playBossAttackFx();
-            raidHurt(dmg, `👹 ${raidState ? raidState.name : "ボス"}の攻撃！`);
+            if (eqSp("armor", "aegis") && rb.bossAttacks % 3 === 0) {
+                raidLog("🛡️ 聖鎧アイギスがボスの攻撃を防いだ！", "info");
+            } else {
+                const before = rb.myHp;
+                raidHurt(dmg, `👹 ${raidState ? raidState.name : "ボス"}の攻撃！`);
+                if (eqSp("armor", "hansha") && !rb.finishing) {   // 🪞 反射
+                    const back = Math.max(1, before - Math.max(0, rb.myHp)) * 20;
+                    showDamagePop(back, ""); raidLog(`🪞 反射の鏡鎧！ ${back.toLocaleString()}ダメージを返した！`, "atk");
+                    rb.total += back; sendRaidHit(back, "");
+                }
+            }
             if (rb.ended) return;
+        }
+        if (eqSp("armor", "saisei") && Date.now() - (rb.lastRegen || 0) >= 5000) {   // 💚 再生
+            rb.lastRegen = Date.now();
+            if (rb.myHp < RAID_MY_MAX_HP) rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + 2);
         }
         updateRaidMyUI();
         if (!rb.answering) return;
-        const interval = RAID_DRAIN_INTERVAL[rb.mode];
+        const interval = RAID_DRAIN_INTERVAL[rb.mode] * (rb.equip && rb.equip.ur === "u_hourglass" ? 2 : 1);
         while (Date.now() - rb.lastDrain >= interval) {
             rb.lastDrain += interval;
             raidHurt(RAID_DRAIN, "迷っているスキに");
@@ -5553,6 +5725,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function raidHurt(amount, why) {
+        const guard = Math.round(eqGuardPct());
+        if (guard) amount = Math.max(1, Math.round(amount * (1 - guard / 100)));
         rb.myHp -= amount;
         raidLog(why && why.includes("の攻撃！") ? `${why} -${amount}` : `💥 ボスからの攻撃！ ${why ? why + " " : ""}-${amount}`, "hurt");
         const scr = document.getElementById('raid-battle-screen');
@@ -5569,6 +5743,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function raidDown() {
+        if (rb.equip && rb.equip.ur === "u_phoenix" && !rb.phoenixUsed) {   // 🔥 不死鳥の羽
+            rb.phoenixUsed = true; rb.myHp = 50;
+            raidLog("🔥 不死鳥の羽が燃え上がった！ HP50で復活！", "atk");
+            fxBanner("不死鳥の羽！");
+            updateRaidMyUI();
+            return;
+        }
         rb.answering = false;
         localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS));
         // 復活の時刻に満タンになるように記録（0から10分で100回復）
@@ -5614,20 +5795,28 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
         if (isCorrect) {
             rb.combo++;
-            if (rb.combo > 0 && rb.combo % 10 === 0) { rb.feverUntil = Date.now() + 15000; raidLog("🔥 10コンボ！FEVER突入（15秒間ダメージ2倍）", "atk"); }
+            rb.chain = (rb.chain || 0);
+            if (rb.combo > 0 && rb.combo % 10 === 0) {
+                const fs = 15 + Math.round(ringVal("fever"));
+                rb.feverUntil = Date.now() + fs * 1000; raidLog(`🔥 10コンボ！FEVER突入（${fs}秒間ダメージ2倍）`, "atk");
+            }
             const { dmg, crit, tags } = calcRaidDamage(q, answerMs);
             rb.total += dmg; rb.best = Math.max(rb.best, dmg); if (crit) rb.crits++;
             showDamagePop(dmg, crit);
             raidLog(`⚔️ ${dmg.toLocaleString()}ダメージ！${tags.length ? "（" + tags.join("・") + "）" : ""}`, "atk");
             sendRaidHit(dmg, crit);
+            rb.chain++;
+            const heal = Math.round(ringVal("heal")) + (eqSp("weapon", "kyumei") ? 4 : 0);
+            if (heal > 0 && rb.myHp < RAID_MY_MAX_HP) { rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + heal); raidLog(`💚 HP+${heal}`, "info"); }
             const fast = answerMs <= (rb.mode === "input" ? TERM_FAST_THRESHOLD : FAST_ANSWER_THRESHOLD);
             stats[k].status = fast ? 'fast_correct' : 'slow_correct';
             if (answerMs < stats[k].best_time) stats[k].best_time = answerMs;
         } else {
-            rb.combo = 0;
+            rb.combo = 0; rb.chain = 0;
             raidLog(`❌ 不正解…（正解：${raidCorrectText(q)}）`, "info");
             stats[k].wrong_count++; stats[k].status = 'wrong';
-            raidHurt(RAID_WRONG_DAMAGE, "");
+            if (eqSp("armor", "meikyo")) raidLog("🪞 明鏡の鎧がミスのダメージを防いだ！", "info");
+            else raidHurt(Math.max(1, RAID_WRONG_DAMAGE - Math.round(ringVal("miss"))), "");
         }
         localStorage.setItem('quiz_perf_stats_' + studentKey, JSON.stringify(stats));
         updateRaidMyUI();
@@ -5638,24 +5827,451 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         }, isCorrect ? 750 : 1300);
     }
 
+
+    // ==================== 📖 ボス戦ガイド ====================
+    let raidHelpPage = 0;
+    function raidHelpPages() {
+        const rankRows = RANK_TIERS.map((t, i) => `<tr><td>${t.icon} ${t.name}</td><td>×${(1 + 0.05 * i).toFixed(2)}</td></tr>`).join("") + `<tr><td>🌟 レジェンド（校内トップ${LEGEND_TOP_N}）</td><td>×1.30</td></tr>`;
+        return [
+            `<div class="rh-h">⚔️ 週に一度、ボスが登場！</div>
+             <div class="rh-imgs"><img src="images/boss_wizard.webp" alt=""><img src="images/boss_warrior.webp" alt=""><img src="images/boss_king.webp" alt=""></div>
+             <div class="rh-catch">みんなで倒して、レートと称号をGET！</div>
+             <div class="rh-p">平日のどこかの朝、ボスが突然あらわれます。出ていられるのは<b>3日間</b>。学校のみんなでダメージを合わせて、逃げられる前に倒そう！</div>
+             <div class="rh-p">ボスごとに出る教科が決まっています。<br>🧙 大魔導ペンギウス＝<b>英語</b>　🪓 破壊臣ペンギラス＝<b>理科</b>　👑 征服王ペンキング＝<b>社会</b></div>
+             <div class="rh-p">💤 夜23時〜朝6時はボスが眠っていて戦えません。</div>`,
+            `<div class="rh-h">🗡️ 戦い方</div>
+             <div class="rh-p">問題に正解するとボスにダメージ！<b>4択</b>と<b>入力</b>から選べて、入力はダメージ<b>2.5倍</b>。</div>
+             <div class="rh-p">出るのは、<b>テストで解いたことがある範囲</b>だけ。まずはテストで範囲を広げよう。</div>
+             <table class="rh-table"><tr><th>あなたのHPが減るとき</th><th></th></tr>
+               <tr><td>迷っている間（4択は5秒・入力は10秒ごと）</td><td>−3</td></tr>
+               <tr><td>間違えたとき</td><td>−20</td></tr>
+               <tr><td>ボスの攻撃（15秒ごと・だんだん強く）</td><td>−8〜</td></tr></table>
+             <div class="rh-p">HPが0になると<b>10分間休憩</b>。HPは1分で10回復します。いつでも<b>撤退</b>できて、何回でも挑戦OK！</div>`,
+            `<div class="rh-h">💥 ダメージを上げるコツ</div>
+             <table class="rh-table">
+               <tr><td>⚡ 速く答える</td><td>+50</td></tr>
+               <tr><td>📚 前に間違えた問題に正解（苦手克服）</td><td>×2</td></tr>
+               <tr><td>🏫 学校のみんなが苦手な問題</td><td>×1.5</td></tr>
+               <tr><td>📈 Stageが上の問題ほど</td><td>UP</td></tr>
+               <tr><td>🔥 10コンボでFEVER（15秒）</td><td>×2</td></tr>
+               <tr><td>💥 クリティカル（10%）</td><td>×3</td></tr>
+               <tr><td>🌈 超会心（1%）</td><td>×10</td></tr></table>
+             <div class="rh-p">苦手な問題ほど大ダメージ！ 間違えた問題を覚え直すのが、いちばんの近道です。</div>`,
+            `<div class="rh-h">🏅 ランクが上がるほど火力UP！</div>
+             <div class="rh-p">ボスの教科の<b>ランク</b>が高いほど、すべての攻撃が強くなります。テストや対戦でレートを上げておこう！</div>
+             <table class="rh-table"><tr><th>ランク</th><th>火力</th></tr>${rankRows}</table>`,
+            `<div class="rh-h">🎁 ドロップ品で更に強くなろう！</div>
+             <div class="rh-p">宝箱から<b>装備</b>が手に入ります。装備の効果はボス戦の中だけ。</div>
+             <table class="rh-table"><tr><th>宝箱が出るとき</th><th>確率</th></tr>
+               <tr><td>テストを10問＋復習タイムまでやり切る</td><td>60%</td></tr>
+               <tr><td>対戦で勝つ</td><td>90%</td></tr></table>
+             <div class="rh-p">⚔️ <b>剣</b>＝火力UP　🛡️ <b>鎧</b>＝ボスの攻撃を軽く<br>剣と鎧は<b>教科専用</b>。ボスの教科に合わせて付け替えよう！<br>💍 <b>指輪</b>はどの教科でも効く便利な効果。</div>
+             <div class="rh-p">レア度は N・R・SR・SSR・<b>UR</b>。SSRとURには特別な効果！ 同じ装備が出ると<b>強化+1</b>（最大+5）。15回SR以上が出なかったら、次は<b>SR以上確定</b>。</div>`,
+            `<div class="rh-h">🏆 報酬と称号</div>
+             <div class="rh-p">ボスを倒すと、ダメージを与えた全員のレートが<b>+5〜+30</b>（たくさん攻撃した人ほど多い）。逃げられても半分もらえます。</div>
+             <table class="rh-table"><tr><th>称号</th><th></th></tr>
+               <tr><td>討伐に参加</td><td>【〇〇を討ちし者】</td></tr>
+               <tr><td>とどめを刺した</td><td>【最後の一撃】</td></tr>
+               <tr><td>ダメージ1位</td><td>【レイドMVP】</td></tr></table>
+             <div class="rh-p">ボス戦で<b>レートが下がることはありません</b>。気軽に挑戦しよう！</div>`,
+            `<div class="rh-h">❓ ？？？</div>
+             <img class="rh-silhouette" src="images/boss_xmas.webp" alt="">
+             <div class="rh-catch" style="color:#f0abfc;">特別な日に、特別なボスが現れるという……</div>
+             <div class="rh-p" style="text-align:center;">その姿を見た者は少ない。<br>倒した者には、その日だけの<b>限定の称号</b>が贈られるらしい。</div>`
+        ];
+    }
+    function openRaidHelp(page) {
+        raidHelpPage = page || 0;
+        renderRaidHelp("");
+        document.getElementById('raid-help').style.display = 'flex';
+        try { localStorage.setItem(`quiz_raid_help_seen_${studentKey}`, "1"); } catch (e) {}
+    }
+    function closeRaidHelp() { document.getElementById('raid-help').style.display = 'none'; }
+    function flipRaidHelp(dir) {
+        const n = raidHelpPages().length;
+        const next = raidHelpPage + dir;
+        if (next < 0 || next >= n) return;
+        raidHelpPage = next;
+        renderRaidHelp(dir > 0 ? "flip-next" : "flip-prev");
+    }
+    function renderRaidHelp(anim) {
+        const pages = raidHelpPages();
+        const el = document.getElementById('rh-page');
+        el.innerHTML = pages[raidHelpPage];
+        el.scrollTop = 0;
+        el.classList.remove('flip-next', 'flip-prev'); void el.offsetWidth;
+        if (anim) el.classList.add(anim);
+        document.getElementById('rh-dots').innerHTML = pages.map((_, i) => `<span class="${i === raidHelpPage ? 'on' : ''}"></span>`).join("");
+        document.getElementById('rh-prev').disabled = raidHelpPage === 0;
+        document.getElementById('rh-next').disabled = raidHelpPage === pages.length - 1;
+    }
+    // スワイプでめくる
+    (function () {
+        let sx = null;
+        document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#raid-help')) sx = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', e => {
+            if (sx === null) return;
+            const dx = e.changedTouches[0].clientX - sx; sx = null;
+            if (Math.abs(dx) > 50) flipRaidHelp(dx < 0 ? 1 : -1);
+        }, { passive: true });
+    })();
+    // ==================== 📖 ボス戦ガイド ここまで ====================
+
+    // ==================== 🛡️ 装備システム ====================
+    // 画像は images/<名前>.webp（無いときは絵文字を表示）
+    const EQUIP_SLOTS = { weapon: "武器", armor: "防具", acc: "アクセサリー" };
+    const EQUIP_RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
+    const EQUIP_WEAPON_PCT = { N: 3, R: 6, SR: 12, SSR: 20 };     // 火力 +%
+    const EQUIP_ARMOR_PCT  = { N: 5, R: 8, SR: 14, SSR: 20 };     // ボスの攻撃 −%
+    const EQUIP_UR_POWER_PCT = 10;                                 // URの火力 +%
+    const EQUIP_MAX_LEVEL = 5;                                     // 強化+5まで（1段階ごとに元の効果の20%アップ）
+    const EQUIP_PITY_LIMIT = 15;                                   // 15回連続でSR未満なら、次は必ずSR以上
+    const EQUIP_DROP_TABLE = {                                     // 合計が宝箱の出る確率（%）
+        test:   { N: 38, R: 15, SR: 6,  SSR: 0.9, UR: 0.1 },        // 計60%
+        battle: { N: 50, R: 21, SR: 15, SSR: 3,   UR: 1 }           // 計90%
+    };
+    // 30色 × 剣・鎧・指輪。色ごとに教科（英・理・社）とレア度を割り振る
+    const EQUIP_COLORS = ["紅","朱","橙","柑子","山吹","黄","若草","萌黄","緑","翡翠","青緑","水","空","天","青",
+                          "瑠璃","藍","菫","紫","赤紫","牡丹","桃","薄桃","肌","生成","白","銀","灰","鈍","漆黒"];
+    // 💍 指輪：30色すべて（教科なし・どの教科でも効く）
+    const RING_RARITY_PLAN = {
+        N: [14, 16, 20, 7, 8, 28, 4, 24, 25], R: [15, 21, 29, 10, 12, 27, 2, 5, 23],
+        SR: [17, 19, 11, 13, 3, 22], SSR: [18, 30, 9, 26, 1, 6]
+    };
+    const SUBJECT_LABEL = { english: "英語", science: "理科", social: "社会" };
+    // 剣と鎧は教科専用：問題（ボス）の教科が同じときだけ効果がある。指輪とURはどの教科でも効く
+    // ⚔️🛡️ 剣と鎧：N・R・SR は教科ごとに1色、SSR は特殊効果6種 × 教科ごとに1色（名前は教科ごとに違う）
+    const GEAR_PLAN = {
+        english: { N: 14, R: 15, SR: 17, SSR: { a: 18, b: 30, c: 19, d: 20, e: 21, f: 29 } },
+        science: { N: 7,  R: 8,  SR: 11, SSR: { a: 12, b: 28, c: 9,  d: 26, e: 10, f: 27 } },
+        social:  { N: 24, R: 4,  SR: 3,  SSR: { a: 6,  b: 25, c: 5,  d: 22, e: 1,  f: 2 } }
+    };
+    const SSR_SWORD_FX = {   // 効果は同じ・名前は教科ごと
+        a: { sp: "tenkei",  desc: "1秒以内に正解するとダメージ×2",     names: { english: "天啓の剣グロリア",     science: "光速の剣フォトン",   social: "神速の太刀・韋駄天" } },
+        b: { sp: "sougeki", desc: "20%の確率で2回攻撃（ダメージ×2）",  names: { english: "双撃剣ツインエッジ",   science: "双極剣ダイポール",   social: "二天一流の双刀" } },
+        c: { sp: "kakusei", desc: "1問ごとに火力+2%（最大+60%）",      names: { english: "覚醒剣アウェイク",     science: "連鎖反応の剣",       social: "天下統一の大太刀" } },
+        d: { sp: "kyumei",  desc: "正解するたびにHP+4",                names: { english: "吸命剣ドレイン",       science: "光合成の剣",         social: "薬師の霊刀" } },
+        e: { sp: "haisui",  desc: "自分のHPが30以下のときダメージ×1.8", names: { english: "背水剣ラストスタンド", science: "臨界の剣",           social: "背水の陣の太刀" } },
+        f: { sp: "kokki",   desc: "苦手克服 ×2 → ×2.5",                names: { english: "克己剣オーバーカム",   science: "試行錯誤の剣",       social: "臥薪嘗胆の剣" } }
+    };
+    const SSR_ARMOR_FX = {
+        a: { sp: "tokidome", desc: "ボスの攻撃の間隔が2倍",                         names: { english: "時止めの鎧クロノス",   science: "絶対零度の鎧",     social: "永劫の甲冑" } },
+        b: { sp: "hansha",   desc: "ボスの攻撃を受けると、その20倍のダメージを返す", names: { english: "反射の鏡鎧ミラー",     science: "全反射の鎧プリズム", social: "八咫鏡の鎧" } },
+        c: { sp: "saisei",   desc: "5秒ごとにHP+2",                                 names: { english: "再生の鎧リジェネ",     science: "細胞分裂の鎧",     social: "不老長寿の鎧" } },
+        d: { sp: "aegis",    desc: "ボスの攻撃を3回に1回、完全に防ぐ",              names: { english: "聖鎧アイギス",         science: "電磁バリアの鎧",   social: "不落城の大鎧" } },
+        e: { sp: "teppeki",  desc: "ボスの攻撃の軽減が −20% → −35%",               names: { english: "鉄壁の鎧フォートレス", science: "ダイヤモンドの鎧", social: "万里の長城の鎧" } },
+        f: { sp: "meikyo",   desc: "間違えてもHPが減らない",                        names: { english: "明鏡の鎧クリアマインド", science: "仮説検証の鎧",   social: "明鏡止水の鎧" } }
+    };
+    // 指輪の効果（N / R / SR / SSR の数値）
+    const RING_TYPES = {
+        speed:    { label: "速攻",   vals: { N: 10, R: 20, SR: 40, SSR: 70 }, text: v => `速攻ボーナス +${v}` },
+        heal:     { label: "回復",   vals: { N: 1, R: 2, SR: 3, SSR: 5 },     text: v => `正解するたびにHP+${v}` },
+        miss:     { label: "守り",   vals: { N: 2, R: 4, SR: 7, SSR: 10 },    text: v => `間違えたときのダメージ −${v}` },
+        fever:    { label: "情熱",   vals: { N: 2, R: 4, SR: 7, SSR: 10 },    text: v => `FEVERが ${v}秒 長くなる` },
+        crit:     { label: "狙撃",   vals: { N: 1, R: 2, SR: 3, SSR: 5 },     text: v => `クリティカル率 +${v}%` },
+        weak:     { label: "克己",   vals: { N: 0.1, R: 0.2, SR: 0.4, SSR: 0.6 }, text: v => `苦手克服の倍率 +${v}` },
+        interval: { label: "結界",   vals: { N: 1, R: 2, SR: 3, SSR: 5 },     text: v => `ボスの攻撃の間隔 +${v}秒` }
+    };
+    const RING_PLAN = {   // 色番号 → 指輪の効果
+        14: "speed", 16: "crit", 20: "heal", 15: "miss", 21: "fever", 29: "interval", 17: "weak", 19: "speed", 18: "crit", 30: "interval",
+        7: "heal", 8: "weak", 28: "miss", 10: "speed", 12: "crit", 27: "interval", 11: "heal", 13: "fever", 9: "weak", 26: "heal",
+        4: "fever", 24: "interval", 25: "speed", 2: "heal", 5: "weak", 23: "miss", 3: "crit", 22: "miss", 1: "fever", 6: "speed"
+    };
+    const RARITY_NAME = {
+        weapon: { N: "の剣", R: "の騎士剣", SR: "の魔剣" },
+        armor:  { N: "の鎧", R: "の騎士鎧", SR: "の魔鎧" },
+        acc:    { N: "の指輪", R: "の宝石指輪", SR: "の魔法指輪", SSR: "の王の指輪" }
+    };
+    const EQUIP_MASTER = {};
+    const nn2 = c => String(c).padStart(2, "0");
+    Object.keys(GEAR_PLAN).forEach(subject => {
+        const plan = GEAR_PLAN[subject];
+        ["N", "R", "SR"].forEach(rarity => {
+            const c = plan[rarity], color = EQUIP_COLORS[c - 1];
+            EQUIP_MASTER[`sw_${nn2(c)}`] = { slot: "weapon", rarity, subject, img: `sword_${nn2(c)}`, emoji: "🗡️", name: color + RARITY_NAME.weapon[rarity], sp: "", desc: "" };
+            EQUIP_MASTER[`ar_${nn2(c)}`] = { slot: "armor",  rarity, subject, img: `armor_${nn2(c)}`, emoji: "🛡️", name: color + RARITY_NAME.armor[rarity],  sp: "", desc: "" };
+        });
+        Object.keys(plan.SSR).forEach(fx => {
+            const c = plan.SSR[fx], sw = SSR_SWORD_FX[fx], ar = SSR_ARMOR_FX[fx];
+            EQUIP_MASTER[`sw_${nn2(c)}`] = { slot: "weapon", rarity: "SSR", subject, img: `sword_${nn2(c)}`, emoji: "🗡️", name: sw.names[subject], sp: sw.sp, desc: sw.desc };
+            EQUIP_MASTER[`ar_${nn2(c)}`] = { slot: "armor",  rarity: "SSR", subject, img: `armor_${nn2(c)}`, emoji: "🛡️", name: ar.names[subject], sp: ar.sp, desc: ar.desc };
+        });
+    });
+    Object.keys(RING_RARITY_PLAN).forEach(rarity => RING_RARITY_PLAN[rarity].forEach(c => {
+        EQUIP_MASTER[`rg_${nn2(c)}`] = { slot: "acc", rarity, img: `ring_${nn2(c)}`, emoji: "💍", name: EQUIP_COLORS[c - 1] + RARITY_NAME.acc[rarity], ring: RING_PLAN[c] };
+    }));
+    // 💍 UR（アクセサリー限定・特殊効果）
+    Object.assign(EQUIP_MASTER, {
+        u_monocle:   { slot: "acc", rarity: "UR", name: "賢者のモノクル",     emoji: "🧐", desc: "苦手克服のダメージ ×3" },
+        u_quill:     { slot: "acc", rarity: "UR", name: "言霊の羽ペン",       emoji: "🪶", desc: "入力モードの倍率 ×2.5 → ×3.5" },
+        u_tome:      { slot: "acc", rarity: "UR", name: "全知の書",           emoji: "📖", desc: "レアボス（3教科ミックス）へのダメージ ×1.5" },
+        u_ring:      { slot: "acc", rarity: "UR", name: "連鎖の指輪",         emoji: "💍", desc: "連続正解ごとにダメージ+5%（最大+50%）。ミスでリセット" },
+        u_phoenix:   { slot: "acc", rarity: "UR", name: "不死鳥の羽",         emoji: "🔥", desc: "1回の戦闘で1度だけ、戦闘不能を回避してHP50で復活" },
+        u_hourglass: { slot: "acc", rarity: "UR", name: "時の砂時計",         emoji: "⏳", desc: "迷っている間にHPが減るスピードが半分" },
+        u_greatsword:{ slot: "acc", rarity: "UR", name: "断罪の大剣",         emoji: "⚔️", desc: "ボスのHPが残り10%以下のとき、ダメージ ×2" },
+        u_fang:      { slot: "acc", rarity: "UR", name: "会心の牙",           emoji: "🦷", desc: "クリティカル率 +10%" },
+        u_bell:      { slot: "acc", rarity: "UR", name: "早起きペンギンの鈴", emoji: "🔔", desc: "朝6〜8時の攻撃 ×1.5" }
+    });
+
+    function equipIconHtml(id) {
+        const m = EQUIP_MASTER[id]; if (!m) return "";
+        return `<img src="images/${m.img || id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${m.emoji}'))">`;
+    }
+    function getEquipInv() { try { return JSON.parse(localStorage.getItem(`quiz_equip_inv_${studentKey}`) || "{}"); } catch (e) { return {}; } }
+    function saveEquipInv(inv) { localStorage.setItem(`quiz_equip_inv_${studentKey}`, JSON.stringify(inv)); }
+    function getEquipSlots() { try { return Object.assign({ weapon: "", armor: "", acc: "" }, JSON.parse(localStorage.getItem(`quiz_equip_slots_${studentKey}`) || "{}")); } catch (e) { return { weapon: "", armor: "", acc: "" }; } }
+    function saveEquipSlots(sl) { localStorage.setItem(`quiz_equip_slots_${studentKey}`, JSON.stringify(sl)); schedulePlayerSync(); }
+    function getEquipNew() { try { return JSON.parse(localStorage.getItem(`quiz_equip_new_${studentKey}`) || "[]"); } catch (e) { return []; } }
+    function equipLevelMult(lv) { return 1 + 0.2 * Math.min(EQUIP_MAX_LEVEL, lv || 0); }
+    function equipEffectText(id, lv) {
+        const m = EQUIP_MASTER[id]; if (!m) return "";
+        const k = equipLevelMult(lv);
+        const subj = m.subject ? `【${SUBJECT_LABEL[m.subject]}専用】` : "";
+        if (m.slot === "weapon") return `${subj}火力 +${Math.round(EQUIP_WEAPON_PCT[m.rarity] * k)}%` + (m.desc ? ` ／ ${m.desc}` : "");
+        if (m.slot === "armor") return `${subj}ボスの攻撃 −${Math.round((m.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[m.rarity]) * k)}%` + (m.desc && m.sp !== "teppeki" ? ` ／ ${m.desc}` : "");
+        if (m.ring) { const t = RING_TYPES[m.ring]; return `${subj}${t.text(Math.round(t.vals[m.rarity] * k * 10) / 10)}`; }
+        return `火力 +${Math.round(EQUIP_UR_POWER_PCT * k)}% ／ ${m.desc}`;
+    }
+    // 今の装備のまとめ（レイドの計算で使う）。教科が合うかは問題ごとに判定する
+    function getEquipBonus() {
+        const inv = getEquipInv(), sl = getEquipSlots();
+        const b = { powerPct: 0, guardPct: 0, ur: "", weapon: null, armor: null, ring: null };
+        const w = EQUIP_MASTER[sl.weapon], a = EQUIP_MASTER[sl.armor], c = EQUIP_MASTER[sl.acc];
+        if (w && inv[sl.weapon] !== undefined) b.weapon = { pct: EQUIP_WEAPON_PCT[w.rarity] * equipLevelMult(inv[sl.weapon]), subject: w.subject, sp: w.sp };
+        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[a.rarity]) * equipLevelMult(inv[sl.armor]), subject: a.subject, sp: a.sp };
+        if (c && inv[sl.acc] !== undefined) {
+            if (c.rarity === "UR") b.ur = sl.acc;
+            else b.ring = { type: c.ring, val: RING_TYPES[c.ring].vals[c.rarity] * equipLevelMult(inv[sl.acc]) };
+        }
+        b.urPct = b.ur ? EQUIP_UR_POWER_PCT * equipLevelMult(inv[b.ur]) : 0;
+        // 表示用（教科ボーナスなし）
+        // 表示用：今のボスの教科に合わない剣・鎧は数えない（3教科ミックスは合わせて表示）
+        const bossSubj = (raidState && raidState.subject && raidState.subject !== "mix") ? raidState.subject : "";
+        const on = part => part && (!bossSubj || part.subject === bossSubj);
+        b.powerPct = Math.round((on(b.weapon) ? b.weapon.pct : 0) + b.urPct);
+        b.guardPct = Math.min(60, Math.round(on(b.armor) ? b.armor.pct : 0));
+        return b;
+    }
+    // 戦闘中の「今の教科」（3教科ミックスは出ている問題の教科）
+    function curRaidSubject() {
+        if (!raidState) return "";
+        return raidState.subject === "mix" ? ((rb && rb.current && rb.current._raidSubject) || "") : raidState.subject;
+    }
+    function eqMatch(part, subj) { return part && part.subject && part.subject === (subj || curRaidSubject()) ? 1 : 0; }
+    function eqPowerPct(subj) { const e = rb && rb.equip; if (!e) return 0; return (e.weapon ? e.weapon.pct * eqMatch(e.weapon, subj) : 0) + (e.urPct || 0); }
+    function eqGuardPct(subj) { const e = rb && rb.equip; if (!e || !e.armor) return 0; return Math.min(60, e.armor.pct * eqMatch(e.armor, subj)); }
+    function ringVal(type) { const e = rb && rb.equip; if (!e || !e.ring || e.ring.type !== type) return 0; return e.ring.val; }
+    function eqSp(part, sp, subj) { const e = rb && rb.equip; return !!(e && e[part] && e[part].sp === sp && eqMatch(e[part], subj)); }
+    function updateEquipPowerLabels() {
+        const b = getEquipBonus();
+        document.querySelectorAll('.equip-open-power').forEach(el => el.innerText = b.powerPct || b.guardPct || b.ur ? `（火力+${b.powerPct}%）` : "");
+    }
+
+    // 🎲 ドロップ抽選（テスト：10問＋復習タイムまで終えたとき／対戦：勝ったときだけ）
+    function rollEquipDrop(kind) {
+        const table = EQUIP_DROP_TABLE[kind]; if (!table || !studentKey) return null;
+        const total = Object.values(table).reduce((a, b) => a + b, 0);
+        const r = Math.random() * 100;
+        if (r >= total) return null;                       // 宝箱なし
+        let pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
+        let rarity = "N", acc = 0;
+        const rr = Math.random() * total;
+        for (const k of EQUIP_RARITY_ORDER) { acc += table[k]; if (rr < acc) { rarity = k; break; } }
+        if (pity >= EQUIP_PITY_LIMIT && EQUIP_RARITY_ORDER.indexOf(rarity) < 2) {   // 🛟 天井：必ずSR以上
+            const hi = ["SR", "SSR", "UR"], hiTotal = hi.reduce((a, k) => a + table[k], 0);
+            let x = Math.random() * hiTotal; rarity = "SR";
+            for (const k of hi) { x -= table[k]; if (x < 0) { rarity = k; break; } }
+        }
+        pity = EQUIP_RARITY_ORDER.indexOf(rarity) >= 2 ? 0 : pity + 1;
+        localStorage.setItem(`quiz_equip_pity_${studentKey}`, String(pity));
+        const candidates = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === rarity);
+        const id = candidates[Math.floor(Math.random() * candidates.length)];
+        // その場で持ち物に入れる（宝箱を開けずに進んでも失われない）
+        const inv = getEquipInv();
+        let result = "new";
+        if (inv[id] === undefined) inv[id] = 0;
+        else if (inv[id] < EQUIP_MAX_LEVEL) { inv[id]++; result = "levelup"; }
+        else result = "max";
+        saveEquipInv(inv);
+        if (result === "new") { const nw = getEquipNew(); nw.push(id); localStorage.setItem(`quiz_equip_new_${studentKey}`, JSON.stringify(nw)); }
+        // 初めての装備は、空いている枠なら自動で付ける
+        const sl = getEquipSlots();
+        if (!sl[EQUIP_MASTER[id].slot]) { sl[EQUIP_MASTER[id].slot] = id; saveEquipSlots(sl); }
+        schedulePlayerSync();
+        return { id, rarity, result, level: inv[id] };
+    }
+
+    // 🎁 宝箱はポップアップの順番待ちに入れる（称号のあとに出る）
+    const dropQueue = [];
+    let currentDrop = null, dropStage = "";
+    function showDropChest(drop) {
+        if (!drop) return;
+        dropQueue.push(drop);
+        showNextPopup();
+    }
+    function showNextDropChest() {
+        if (isResultPopupOpen()) return;
+        const drop = dropQueue.shift();
+        if (!drop) { showNextPopup(); return; }
+        currentDrop = drop; dropStage = "closed";
+        const m = EQUIP_MASTER[drop.id];
+        const el = document.getElementById('drop-chest-popup');
+        el.className = 'drop-popup rar-' + m.rarity + (["SR", "SSR", "UR"].includes(m.rarity) ? ' glow-' + m.rarity : '');
+        const img = document.getElementById('dp-chest');
+        img.style.display = ''; document.getElementById('dp-chest-fb').style.display = 'none';
+        img.src = "images/chest_closed.webp";
+        document.getElementById('dp-title').innerText = "🎁 宝箱を手に入れた！";
+        el.style.display = 'flex';
+    }
+    function openDropChest() {
+        if (dropStage !== "closed" || !currentDrop) return;
+        dropStage = "opening";
+        const drop = currentDrop, m = EQUIP_MASTER[drop.id];
+        const el = document.getElementById('drop-chest-popup');
+        el.classList.add('shaking');
+        if (navigator.vibrate) navigator.vibrate(m.rarity === "UR" ? [60, 40, 60, 40, 200] : [40, 30, 80]);
+        setTimeout(() => {   // 開いた宝箱に切り替え → アイテムが飛び出す
+            el.classList.remove('shaking');
+            const img = document.getElementById('dp-chest');
+            if (img.style.display !== 'none') img.src = "images/chest_open.webp";
+            document.getElementById('dp-item-icon').innerHTML = equipIconHtml(drop.id);
+            el.classList.add('opened');
+            document.getElementById('dp-title').innerText = m.rarity === "UR" ? "🌈 超レア！！" : (m.rarity === "SSR" ? "✨ 大当たり！" : "🎁 GET！");
+            if (["SSR", "UR"].includes(m.rarity)) { const f = document.createElement('div'); f.className = 'rb-flash'; fxTemp(f, null, 500); }
+            setTimeout(() => { showDropInfo(drop); el.classList.add('revealed'); dropStage = "revealed"; }, 1000);
+        }, 800);
+    }
+    let revealItemId = null;
+    function showDropInfo(drop) {
+        const m = EQUIP_MASTER[drop.id]; revealItemId = drop.id;
+        document.getElementById('drop-rarity').innerText = m.rarity === "UR" ? "★ UR ★" : m.rarity;
+        document.getElementById('drop-name').innerText = m.name;
+        document.getElementById('drop-slot').innerText = EQUIP_SLOTS[m.slot] + (m.subject ? `（${SUBJECT_LABEL[m.subject]}専用）` : "");
+        document.getElementById('drop-effect').innerText = equipEffectText(drop.id, drop.level);
+        document.getElementById('drop-level').innerText = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" : "🆕 NEW!");
+        document.getElementById('drop-equip-btn').style.display = getEquipSlots()[m.slot] === drop.id ? 'none' : 'block';
+    }
+    function equipFromReveal() {
+        if (!revealItemId) return;
+        equipItem(revealItemId);
+        document.getElementById('drop-equip-btn').style.display = 'none';
+    }
+    function closeDropReveal() {
+        if (dropStage !== "revealed") return;
+        document.getElementById('drop-chest-popup').style.display = 'none';
+        currentDrop = null; dropStage = "";
+        showNextPopup();
+    }
+
+    function equipItem(id) {
+        const m = EQUIP_MASTER[id]; if (!m || getEquipInv()[id] === undefined) return;
+        const sl = getEquipSlots(); sl[m.slot] = id; saveEquipSlots(sl);
+        updateEquipPowerLabels();
+    }
+
+    let equipTab = "weapon";
+    function openEquipModal() {
+        if (rb && !rb.ended && !rb.finishing && document.getElementById('raid-battle-screen').style.display === 'block') {
+            alert("戦闘中は装備を変えられません。"); return;
+        }
+        renderEquipModal();
+        document.getElementById('equip-modal').style.display = 'flex';
+    }
+    function closeEquipModal() {
+        document.getElementById('equip-modal').style.display = 'none';
+        localStorage.setItem(`quiz_equip_new_${studentKey}`, "[]");
+        updateEquipPowerLabels();
+    }
+    function renderEquipModal() {
+        const inv = getEquipInv(), sl = getEquipSlots(), nw = getEquipNew();
+        document.getElementById('equip-slots').innerHTML = Object.keys(EQUIP_SLOTS).map(slot => {
+            const id = sl[slot], m = EQUIP_MASTER[id];
+            return `<div class="equip-slot ${m ? 'rar-' + m.rarity : ''} ${equipTab === slot ? 'active' : ''}" onclick="equipTab='${slot}'; renderEquipModal();">
+                <div>${EQUIP_SLOTS[slot]}</div>
+                <div class="es-icon">${m ? equipIconHtml(id) : "－"}</div>
+                <div class="es-name">${m ? m.name + (inv[id] ? ` +${inv[id]}` : "") : "なし"}</div></div>`;
+        }).join("");
+        const b = getEquipBonus();
+        const sp = [];
+        if (b.weapon && b.weapon.sp) sp.push("⚔️ " + EQUIP_MASTER[sl.weapon].desc);
+        if (b.armor && b.armor.sp && b.armor.sp !== "teppeki") sp.push("🛡️ " + EQUIP_MASTER[sl.armor].desc);
+        if (b.ring) sp.push("💍 " + RING_TYPES[b.ring.type].text(Math.round(b.ring.val * 10) / 10));
+        if (b.ur) sp.push("💍 " + EQUIP_MASTER[b.ur].desc);
+        const subjs = ["weapon", "armor", "acc"].map(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject).filter(Boolean);
+        document.getElementById('equip-total').innerHTML = `火力 <b>+${b.powerPct}%</b>　ボスの攻撃 <b>−${b.guardPct}%</b>` +
+            (sp.length ? `<br>${sp.join("<br>")}` : "") +
+            (subjs.length ? `<br><small>📚 剣と鎧は専用の教科の問題でだけ効果を発揮（ほかの教科では効果なし）</small>` : "") +
+            ((raidState && isRaidActive() && raidState.subject !== "mix")
+                ? (() => { const off = ["weapon", "armor"].filter(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject !== raidState.subject).map(k => EQUIP_SLOTS[k]);
+                           return off.length ? `<br><span style="color:#f87171;font-weight:bold;">⚠️ 今のボスは${SUBJECT_LABEL[raidState.subject]}。${off.join("・")}は効果なし</span>` : ""; })()
+                : "");
+        const ids = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].slot === equipTab)
+            .sort((a, b2) => EQUIP_RARITY_ORDER.indexOf(EQUIP_MASTER[b2].rarity) - EQUIP_RARITY_ORDER.indexOf(EQUIP_MASTER[a].rarity));
+        document.getElementById('equip-list').innerHTML = ids.map(id => {
+            const m = EQUIP_MASTER[id], have = inv[id] !== undefined;
+            if (!have) return `<div class="equip-item locked rar-${m.rarity}"><div class="ei-icon">❔</div><div class="ei-rar">${m.rarity}</div><div>？？？</div></div>`;
+            return `<div class="equip-item rar-${m.rarity} ${sl[m.slot] === id ? 'equipped' : ''}" onclick="equipItem('${id}'); renderEquipModal();">
+                ${nw.includes(id) ? '<span class="ei-new">NEW</span>' : ''}
+                <div class="ei-icon">${equipIconHtml(id)}</div><div class="ei-rar">${m.rarity}${m.subject ? ` <span class="ei-subj subj-${m.subject}">${SUBJECT_LABEL[m.subject]}</span>` : ""}</div>
+                <div>${m.name}${inv[id] ? ` <span class="ei-lv">+${inv[id]}</span>` : ""}</div>
+                <div class="ei-desc">${equipEffectText(id, inv[id])}</div>
+                ${sl[m.slot] === id ? '<div style="color:#22c55e;font-weight:bold;">装備中</div>' : ''}</div>`;
+        }).join("");
+        const pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
+        document.getElementById('equip-pity').innerText =
+            `🎁 宝箱：テストを10問＋復習まで終えると60%、対戦に勝つと90%で手に入る\n🛟 あと${Math.max(1, EQUIP_PITY_LIMIT - pity)}回でSR以上確定`;
+    }
+    function updateRaidEquipLine() {
+        const b = getEquipBonus(), sl = getEquipSlots();
+        const parts = [];
+        if (sl.weapon && EQUIP_MASTER[sl.weapon]) parts.push(`⚔️${EQUIP_MASTER[sl.weapon].name}`);
+        if (sl.armor && EQUIP_MASTER[sl.armor]) parts.push(`🛡️${EQUIP_MASTER[sl.armor].name}`);
+        if (sl.acc && EQUIP_MASTER[sl.acc]) parts.push(`💍${EQUIP_MASTER[sl.acc].name}`);
+        let warn = "";
+        if (raidState && raidState.subject !== "mix") {
+            const off = ["weapon", "armor"].filter(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject !== raidState.subject).map(k => EQUIP_SLOTS[k]);
+            if (off.length) warn = `\n⚠️ ${off.join("・")}が${SUBJECT_LABEL[raidState.subject]}専用ではないので効果なし`;
+        }
+        document.getElementById('rb-equip-line').innerText = parts.length ? `${parts.join("　")}${warn}` : "装備なし";
+    }
+    // ==================== 🛡️ 装備システム ここまで ====================
+
     // ダメージ計算（学習の中身で決める）
     function calcRaidDamage(q, answerMs) {
         let dmg = RAID_BASE_DAMAGE;
         const tags = [];
         const fastLimit = rb.mode === "input" ? 6000 : 3000;
-        if (answerMs <= fastLimit) { dmg += 50; tags.push("速攻"); }
+        const qs = raidState.subject === "mix" ? (q._raidSubject || "") : raidState.subject;   // この問題の教科
+        if (answerMs <= fastLimit) { const sb = 50 + Math.round(ringVal("speed", qs)); dmg += sb; tags.push(sb > 50 ? `速攻+${sb}` : "速攻"); }
         const stage = String(q.section || "").match(/Stage\s*(\d+)/i);
         if (stage) dmg *= 1 + 0.1 * (parseInt(stage[1]) - 1);
-        if (rb.mode === "input") { dmg *= 2.5; tags.push("入力×2.5"); }
-        if (q._wasWrong) { dmg *= 2; tags.push("苦手克服×2"); }
+        const eq = rb.equip || { ur: "" };
+        if (rb.mode === "input") { if (eq.ur === "u_quill") { dmg *= 3.5; tags.push("入力×3.5🪶"); } else { dmg *= 2.5; tags.push("入力×2.5"); } }
+        if (q._wasWrong) {
+            let wm = eq.ur === "u_monocle" ? 3 : (eqSp("weapon", "kokki") ? 2.5 : 2);
+            wm = Math.round((wm + ringVal("weak", qs)) * 100) / 100;
+            dmg *= wm; tags.push(`苦手克服×${wm}`);
+        }
         if (q._schoolWeak) { dmg *= 1.5; tags.push("全校の苦手×1.5"); }
         const rank = getMyRankInfo(raidState.subject === "mix" ? (q._raidSubject || "english") : raidState.subject);
         dmg *= rank.key === "legend" ? 1.3 : 1 + 0.05 * RANK_TIERS.findIndex(t => t.key === rank.key);
         if (Date.now() < rb.feverUntil) { dmg *= 2; tags.push("FEVER×2"); }
+        // 🛡️ 装備
+        const pp = Math.round(eqPowerPct(qs));
+        if (pp) { dmg *= 1 + pp / 100; tags.push(`装備+${pp}%`); }
+        if (eqSp("weapon", "tenkei") && answerMs <= 1000) { dmg *= 2; tags.push("天啓×2"); }
+        if (eqSp("weapon", "kakusei") && rb.count > 1) { const kb = Math.min(60, (rb.count - 1) * 2); dmg *= 1 + kb / 100; tags.push(`覚醒+${kb}%`); }
+        if (eqSp("weapon", "haisui") && rb.myHp <= 30) { dmg *= 1.8; tags.push("背水×1.8"); }
+        if (eqSp("weapon", "sougeki") && Math.random() < 0.2) { dmg *= 2; tags.push("双撃！"); }
+        if (eq.ur === "u_tome" && raidState.subject === "mix") { dmg *= 1.5; tags.push("全知の書×1.5"); }
+        if (eq.ur === "u_ring" && rb.chain > 0) { const c = Math.min(50, rb.chain * 5); dmg *= 1 + c / 100; tags.push(`連鎖+${c}%`); }
+        if (eq.ur === "u_greatsword" && raidState.hp <= raidState.maxHp * 0.1) { dmg *= 2; tags.push("断罪×2"); }
+        if (eq.ur === "u_bell") { const h = new Date().getHours(); if (h >= 6 && h < 8) { dmg *= 1.5; tags.push("早起き×1.5"); } }
         let crit = "";
         const r = Math.random();
+        const critRate = 0.10 + (eq.ur === "u_fang" ? 0.10 : 0) + ringVal("crit", qs) / 100;
         if (r < 0.01) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
-        else if (r < 0.11) { dmg *= 3; crit = "crit"; tags.push("クリティカル×3"); }
+        else if (r < 0.01 + critRate) { dmg *= 3; crit = "crit"; tags.push("クリティカル×3"); }
         return { dmg: Math.round(dmg), crit, tags };
     }
 
@@ -5754,6 +6370,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!down) saveRaidMyHp(rb.myHp);
         rb.ended = true; rb.answering = false;
         stopRaidBattleTimers();
+        updateEquipPowerLabels();
         document.getElementById('rb-answers').style.display = 'none';
         document.getElementById('rb-input-box').style.display = 'none';
         document.getElementById('rb-retreat-btn').style.display = 'none';
@@ -5851,5 +6468,52 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             }
         });
     }</script>
+
+    <!-- 🎁 宝箱のポップアップ（称号のあとに出る） -->
+    <div id="drop-chest-popup" class="drop-popup" style="display:none;">
+        <div class="dp-title" id="dp-title">🎁 宝箱を手に入れた！</div>
+        <div class="dp-stage" id="dp-stage" onclick="openDropChest()">
+            <div class="drop-beam"></div>
+            <img id="dp-chest" class="dp-chest" src="images/chest_closed.webp" alt="宝箱" onerror="this.style.display='none'; document.getElementById('dp-chest-fb').style.display='block';">
+            <div id="dp-chest-fb" class="dp-chest-fb">🎁</div>
+            <div class="dp-item" id="dp-item"><div class="dp-item-frame"><div class="dp-item-icon" id="dp-item-icon"></div></div></div>
+        </div>
+        <div class="dp-hint" id="dp-hint">タップして開けよう！</div>
+        <div class="dp-info" id="dp-info">
+            <div class="drop-rarity" id="drop-rarity">SR</div>
+            <div class="drop-name" id="drop-name"></div>
+            <div class="drop-slot" id="drop-slot"></div>
+            <div class="drop-effect" id="drop-effect"></div>
+            <div class="drop-level" id="drop-level"></div>
+            <button class="btn" id="drop-equip-btn" onclick="equipFromReveal()">すぐ装備する</button>
+            <button class="btn back-btn" onclick="closeDropReveal()">閉じる</button>
+        </div>
+    </div>
+
+    <!-- 📖 ボス戦ガイド（ページをめくって読む） -->
+    <div id="raid-help" class="raid-help" style="display:none;" onclick="if(event.target===this) closeRaidHelp()">
+        <div class="rh-book">
+            <div class="rh-page" id="rh-page"></div>
+            <div class="rh-nav">
+                <button class="rh-arrow" id="rh-prev" onclick="flipRaidHelp(-1)">◀</button>
+                <div class="rh-dots" id="rh-dots"></div>
+                <button class="rh-arrow" id="rh-next" onclick="flipRaidHelp(1)">▶</button>
+            </div>
+            <button class="btn back-btn" style="margin:6px 0 0;" onclick="closeRaidHelp()">閉じる</button>
+        </div>
+    </div>
+
+    <!-- 🛡️ 装備の変更 -->
+    <div id="equip-modal" class="equip-modal" style="display:none;" onclick="if(event.target===this) closeEquipModal()">
+        <div class="equip-panel">
+            <div class="equip-title">🛡️ 装備 <small>（レイドバトルで効果を発揮）</small></div>
+            <div class="equip-slots" id="equip-slots"></div>
+            <div class="equip-total" id="equip-total"></div>
+            <div class="equip-tabs" id="equip-tabs"></div>
+            <div class="equip-list" id="equip-list"></div>
+            <div class="equip-pity" id="equip-pity"></div>
+            <button class="btn back-btn" onclick="closeEquipModal()">閉じる</button>
+        </div>
+    </div>
 </body>
 </html>
