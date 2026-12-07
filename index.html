@@ -2395,10 +2395,11 @@ body {
             
             if (session.currentMode === "battle") {
                 let myRate = parseInt(localStorage.getItem(`quiz_rate_${session.selectedSubject}_${studentKey}`) || '1500');
-                myRate = Math.max(0, myRate - 20); 
+                const penalty = Math.min(20, myRate);
+                myRate = myRate - penalty; 
                 localStorage.setItem(`quiz_rate_${session.selectedSubject}_${studentKey}`, myRate);
                 saveRateHistory(session.selectedSubject, myRate);
-                sendRateToSpreadsheet(session.selectedSubject, myRate);
+                sendRateToSpreadsheet(session.selectedSubject, myRate, -penalty, "対戦の途中終了");
                 
                 let count = parseInt(localStorage.getItem(`quiz_battle_count_${studentKey}`) || '3');
                 localStorage.setItem(`quiz_battle_count_${studentKey}`, String(Math.max(0, count - 1)));
@@ -2688,6 +2689,7 @@ body {
                 try { const r = await fetch(`${GAS_WEB_APP_URL}?action=login_bundle&studentId=${encodeURIComponent(studentId)}`); bundle = r.ok ? await r.json() : null; } catch (e) {}
             }
             if (bundle) {
+                applyLiveRates(bundle.rates);
                 applyServerPerfStats(bundle.perfStats);
                 mergePlayerData(bundle.playerData);
                 applySeasonAwards(bundle.seasonAwards);
@@ -2751,6 +2753,12 @@ body {
                 const line = studentLines[i].trim(); if (!line) continue; const cols = line.split("\t"); if (cols.length < 2) continue;
                 allStudentsList.push({ id: cols[0].trim(), name: cols[1].trim(), grade: "生徒", campus: cols[2]?cols[2].trim():"---", scienceRate: cols[3]?parseInt(cols[3].trim()):1500, socialRate: cols[4]?parseInt(cols[4].trim()):1500, englishRate: cols[5]?parseInt(cols[5].trim()):1500, sciencePeak: parseInt(cols[6])||1500, socialPeak: parseInt(cols[7])||1500, englishPeak: parseInt(cols[8])||1500 });
             }
+            // 自分の行は、名簿（数分遅れることがある）ではなく端末の最新レートを使う
+            const meRow = allStudentsList.find(st => st.id === studentId);
+            if (meRow && studentKey) ["science", "social", "english"].forEach(sub => {
+                const v = parseInt(localStorage.getItem(`quiz_rate_${sub}_${studentKey}`));
+                if (!isNaN(v)) meRow[`${sub}Rate`] = v;
+            });
             keys.forEach((key, index) => {
                 const text = quizTexts[index]; if (!text) return; const lines = text.split("\n"); allQuizData[key] = [];
                 for (let i = 1; i < lines.length; i++) {
@@ -3737,7 +3745,8 @@ if (validTickets.length > 0) {
         showNextTitleFromQueue();
         checkMissionMilestones();
         if (typeof sendDataToTeacher === "function") { sendDataToTeacher(clearedCount, totalCount); }
-        sendRateToSpreadsheet(selectedSubject, myRate); 
+        sendRateToSpreadsheet(selectedSubject, myRate, totalRateChange,
+            currentMode === "battle" ? (totalRateChange >= 0 ? "対戦・勝ち" : "対戦・負け") : (currentMode || "テスト")); 
         sendFieldSummaryToSpreadsheet(); 
         sendDataToGoogleForm();
         sendPerfStatsToSpreadsheet();
@@ -4369,10 +4378,37 @@ if (validTickets.length > 0) {
         .catch(e => { console.error(e); alert("送信完了しました（バックグラウンド処理）"); backToMainMenu(); });
     }
 
-    function sendRateToSpreadsheet(subject, rate) {
+    // レートの送信：変動量（delta）も送り、サーバーは「シートの今の値＋変動量」で更新する。
+    // 返ってきた正しい値で端末側も合わせる（端末に古いレートが残っていたときの食い違いを直す）
+    const rateSendSeq = {};
+    function sendRateToSpreadsheet(subject, rate, delta, reason) {
         if (!studentId) return;
-        const url = `${GAS_WEB_APP_URL}?action=update_rate&studentId=${studentId}&subject=${subject}&rate=${rate}`;
-        fetch(url).catch(e => console.error("GAS rate update log error:", e));
+        const seq = rateSendSeq[subject] = (rateSendSeq[subject] || 0) + 1;
+        let url = `${GAS_WEB_APP_URL}?action=update_rate&studentId=${studentId}&subject=${subject}&rate=${rate}`;
+        if (typeof delta === "number" && isFinite(delta)) url += `&delta=${Math.round(delta)}&reason=${encodeURIComponent(reason || "")}`;
+        fetch(url).then(r => r.json()).then(res => {
+            if (!res || !res.ok || typeof res.rate !== "number") return;
+            if (seq !== rateSendSeq[subject]) return;   // あとから別の更新を送っていたら、そちらを待つ
+            const local = parseInt(localStorage.getItem(`quiz_rate_${subject}_${studentKey}`) || '1500');
+            if (local !== res.rate) {
+                localStorage.setItem(`quiz_rate_${subject}_${studentKey}`, res.rate);
+                updateMySeasonPeak(subject, res.rate);
+                const me = allStudentsList.find(st => st.id === studentId); if (me) me[`${subject}Rate`] = res.rate;
+                if (typeof updateAllStudentBadges === "function") updateAllStudentBadges();
+            }
+        }).catch(e => console.error("GAS rate update log error:", e));
+    }
+
+    // ログイン時：サーバーのシートから読んだ最新のレートで端末の値を上書きする
+    function applyLiveRates(rates) {
+        if (!rates) return;
+        ["science", "social", "english"].forEach(sub => {
+            if (typeof rates[sub] !== "number") return;
+            localStorage.setItem(`quiz_rate_${sub}_${studentKey}`, rates[sub]);
+            if (typeof rates[sub + "Peak"] === "number") localStorage.setItem(`quiz_season_peak_${sub}_${studentKey}`, Math.max(rates[sub + "Peak"], rates[sub]));
+            const me = allStudentsList.find(st => st.id === studentId);
+            if (me) { me[`${sub}Rate`] = rates[sub]; }
+        });
     }
 
     function sendFieldSummaryToSpreadsheet() {
@@ -5208,7 +5244,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 localStorage.setItem(`quiz_rate_${sub}_${studentKey}`, rate);
                 updateMySeasonPeak(sub, rate);
                 saveRateHistory(sub, rate);
-                sendRateToSpreadsheet(sub, rate);
+                sendRateToSpreadsheet(sub, rate, reward, r.subject === "mix" ? "レアボス報酬" : "レイド報酬");
                 const me = allStudentsList.find(st => st.id === studentId); if (me) me[`${sub}Rate`] = rate;
                 if (getMyRankInfo(sub).order > before.order) titleQueue.push(`__rank__:${sub}:tier`);
             });
