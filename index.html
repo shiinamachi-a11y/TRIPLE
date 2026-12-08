@@ -1213,6 +1213,37 @@ body {
 .dp-scene.g-dark .dp-scene-fg { filter:brightness(0.35); transition:filter 0.4s; }
 @keyframes gShake { 0%,100% { transform:translate(-50%,-50%); } 25% { transform:translate(calc(-50% - 4px),calc(-50% + 2px)); } 75% { transform:translate(calc(-50% + 4px),calc(-50% - 2px)); } }
 @keyframes gZoom { 0% { transform:translate(-50%,-50%) scale(1.08); } 100% { transform:translate(-50%,-50%) scale(1); } }
+.cfr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.05; margin:0 2px; font-size:0.82em; }
+.cfr span:first-child { border-bottom:2px solid currentColor; padding:0 3px; }
+.cfr span:last-child { padding:0 3px; }
+.calc-tabs { display:flex; gap:8px; margin-bottom:10px; }
+.calc-tabs button { flex:1; padding:10px; border-radius:10px; border:2px solid #334155; background:#111827; color:#94a3b8; font-weight:900; font-size:1rem; cursor:pointer; font-family:inherit; }
+.calc-tabs button.on { border-color:#10b981; color:#fff; background:linear-gradient(135deg,#064e3b,#059669); }
+.calc-mix { background:linear-gradient(135deg,#059669,#10b981) !important; color:#fff !important; font-weight:900; margin:8px 0 !important; }
+.calc-units { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.calc-unit { display:flex; flex-direction:column; gap:4px; text-align:left; padding:10px; border-radius:12px; border:1px solid #334155; background:#1e293b; color:#fff; cursor:pointer; font-family:inherit; min-height:62px; }
+.cu-name { font-weight:900; font-size:0.85rem; line-height:1.3; }
+.cu-best { font-size:0.68rem; color:#94a3b8; }
+.calc-head { display:flex; justify-content:space-between; color:#94a3b8; font-size:0.85rem; font-weight:bold; }
+.calc-bar { height:6px; background:#1e293b; border-radius:6px; overflow:hidden; margin:6px 0 14px; }
+.calc-bar span { display:block; height:100%; background:#10b981; transition:width 0.3s; }
+.calc-q { font-size:1.7rem; font-weight:900; margin:10px 0 18px; line-height:1.5; word-break:keep-all; }
+.calc-choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.calc-ch { padding:14px 6px; min-height:64px; border-radius:12px; border:2px solid #334155; background:#111827; color:#fff; font-size:1.35rem; font-weight:900; cursor:pointer; font-family:inherit; }
+.calc-ch.ok { border-color:#10b981; background:#064e3b; }
+.calc-ch.ng { border-color:#ef4444; background:#450a0a; }
+.calc-sol { text-align:left; margin:12px 0; line-height:1.8; font-size:0.95rem; }
+.calc-sol:empty { display:none; }
+.calc-sol, .calc-review { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px 12px; }
+.cs-title { font-weight:900; color:#fde047; margin-bottom:4px; }
+.calc-next { background:#2563eb !important; color:#fff !important; margin-top:8px !important; }
+.calc-result { margin:8px 0; }
+.cr-score { font-size:3rem; font-weight:900; color:#10b981; }
+.cr-score small { font-size:1.2rem; color:#94a3b8; }
+.cr-time { color:#cbd5e1; font-weight:bold; }
+.cr-best { color:#fde047; font-weight:900; margin-top:4px; }
+.calc-review { text-align:left; margin:8px 0; line-height:1.7; font-size:0.9rem; }
+.crv-q { font-weight:900; margin-bottom:2px; }
 .tut { position:fixed; inset:0; z-index:9400; }
 .tut-block { position:absolute; inset:0; background:rgba(2,6,23,0.78); }
 .tut.spot .tut-block { background:transparent; }
@@ -1493,6 +1524,10 @@ body {
         </div>
     </div>       
     <!-- 教科選択画面 -->
+    <div id="calc-screen" class="screen" style="display: none;">
+        <h2>🧮 算数（計算）</h2>
+        <div id="calc-body"></div>
+    </div>
     <div id="subject-screen" class="screen" style="display: none;">
         <div id="student-badge-container-1" class="student-badge"></div>
         <div class="flex-center">
@@ -1502,6 +1537,7 @@ body {
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e293b 0%, #475569 100%); border: 1px solid #64748b;" onclick="selectSubject('science')">理科</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 1px solid #3b82f6;" onclick="selectSubject('social')">社会</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%); border: 1px solid #d97706;" onclick="selectSubject('english')"><span class="subj-name-english">英語</span> 🔤</button>
+                <button id="subj-btn-calc" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #064e3b 0%, #059669 100%); border: 1px solid #10b981;" onclick="openCalcScreen()">算数（計算） 🧮</button>
                 <button class="btn back-btn" onclick="backToMainMenu()">戻る</button>
             </div>
         </div>
@@ -2621,7 +2657,7 @@ body {
     const PLAYER_SCALAR_KEYS = [   // 新しいほうを採用
         "quiz_selected_title_", "quiz_current_combo_", "quiz_max_combo_",
         "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
-        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_",
+        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_",
         "quiz_battle_date_", "quiz_battle_count_",
         "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
         "quiz_raid_down_until_", "quiz_raid_hp_",
@@ -3010,6 +3046,7 @@ body {
     function startLearningMode() {
         hideAllScreens();
         document.getElementById('subject-screen').style.display = 'block';
+        try { document.getElementById('subj-btn-calc').style.display = (isElem() && currentMode === 'test') ? '' : 'none'; } catch (e) {}
         updateAllStudentBadges();
     }
 
@@ -6791,6 +6828,332 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             if (["SSR", "UR"].includes(rarCss(m.rarity))) { const f = document.createElement('div'); f.className = 'rb-flash'; fxTemp(f, null, 500); }
             setTimeout(() => { showDropInfo(drop); el.classList.add('revealed'); dropStage = "revealed"; }, 1000);
         }, 800);
+    }
+
+    // ==================== 🧮 算数（計算トレーニング）小4・小5 ====================
+    // 暗算で解けるレベル（四谷大塚の偏差値60をめざす計算力）。問題はその場で作るので、何回でも新しい問題になる。
+    const CA = {
+        ri: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+        pick: arr => arr[Math.floor(Math.random() * arr.length)],
+        gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; },
+    };
+    CA.lcm = (a, b) => a / CA.gcd(a, b) * b;
+    // 分数（約分ずみ）
+    function Fr(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = CA.gcd(n, d); return { n: n / g, d: d / g }; }
+    const frAdd = (a, b) => Fr(a.n * b.d + b.n * a.d, a.d * b.d), frSub = (a, b) => Fr(a.n * b.d - b.n * a.d, a.d * b.d);
+    const frMul = (a, b) => Fr(a.n * b.n, a.d * b.d), frDiv = (a, b) => Fr(a.n * b.d, a.d * b.n);
+    const frEq = (a, b) => a.n * b.d === b.n * a.d;
+    // 分数の表示（帯分数）。raw = 約分しない形で見せたいとき
+    function frHtml(f, opt = {}) {
+        let n = f.n, d = f.d;
+        if (d === 1) return String(n);
+        const neg = n < 0; n = Math.abs(n);
+        const w = opt.improper ? 0 : Math.floor(n / d), r = opt.improper ? n : n % d;
+        const fr = `<span class="cfr"><span>${r}</span><span>${d}</span></span>`;
+        return (neg ? "−" : "") + (w ? `${w}${r ? fr : ""}` : fr);
+    }
+    const frKey = f => `${f.n}/${f.d}`;
+    // 小数（整数で持つ：v / 10^p）
+    function decStr(v, p) {
+        const neg = v < 0; v = Math.abs(v);
+        const s = String(v).padStart(p + 1, "0");
+        let out = p ? s.slice(0, s.length - p) + "." + s.slice(s.length - p) : s;
+        if (p) out = out.replace(/0+$/, "").replace(/\.$/, "");
+        return (neg ? "−" : "") + out;
+    }
+    const num = x => String(x);
+    // 数の答えのまちがい選択肢（近い数・よくあるミス）
+    function numWrongs(ans, cands) {
+        const out = [];
+        (cands || []).concat([ans + 10, ans - 10, ans + 1, ans - 1, ans + 100, ans - 100, ans + 2, ans * 10]).forEach(x => {
+            if (Number.isFinite(x) && x >= 0 && x !== ans && !out.includes(x)) out.push(x);
+        });
+        return out;
+    }
+
+    const CALC_UNITS = {
+        4: [
+            { id: "c4_add", name: "たし算・ひき算", gen() {
+                if (Math.random() < 0.5) {
+                    const a = CA.ri(126, 789), b = CA.ri(118, 689), r = Math.round(b / 100) * 100, k = r - b;
+                    return { q: `${a} + ${b}`, a: a + b, w: numWrongs(a + b, [a + b - 10, a + b + 100, a + r]),
+                        sol: [`${b} を ${r} と考える（${k >= 0 ? "あとで " + k + " ひく" : "あとで " + (-k) + " たす"}）`, `${a} + ${r} = ${a + r}`, `${a + r} ${k >= 0 ? "−" : "+"} ${Math.abs(k)} = ${a + b}`] };
+                }
+                const big = CA.pick([1000, 1000, 2000, 500]), b = CA.ri(Math.floor(big / 10) + 11, big - 11);
+                return { q: `${big} − ${b}`, a: big - b, w: numWrongs(big - b, [big - b + 100, big - b - 1, big - b + 10]),
+                    sol: [`${big} を ${big - 1} + 1 と考える（くり下がりなし）`, `${big - 1} − ${b} = ${big - 1 - b}`, `${big - 1 - b} + 1 = ${big - b}`] };
+            } },
+            { id: "c4_mul", name: "かけ算", gen() {
+                const t = CA.ri(0, 2);
+                if (t === 0) { const a = CA.ri(23, 98), b = CA.ri(3, 9), x = Math.floor(a / 10) * 10, y = a % 10;
+                    return { q: `${a} × ${b}`, a: a * b, w: numWrongs(a * b, [x * b + y, a * b - b, a * b + b]), sol: [`${a} を ${x} と ${y} に分ける`, `${x}×${b} = ${x * b}、${y}×${b} = ${y * b}`, `${x * b} + ${y * b} = ${a * b}`] }; }
+                if (t === 1) { const a = CA.ri(11, 19), b = CA.ri(11, 19);
+                    return { q: `${a} × ${b}`, a: a * b, w: numWrongs(a * b, [a * b + 10, a * b - 10, (a + b) * 10]), sol: [`${a}×${b} = ${a}×10 + ${a}×${b - 10}`, `${a * 10} + ${a * (b - 10)} = ${a * b}`] }; }
+                const k = CA.ri(3, 24), b = 4 * k;
+                return { q: `25 × ${b}`, a: 25 * b, w: numWrongs(25 * b, [25 * b + 100, 25 * b - 25, 25 * b + 25]), sol: [`${b} = 4 × ${k}`, `25 × 4 = 100 なので`, `100 × ${k} = ${25 * b}`] };
+            } },
+            { id: "c4_div", name: "わり算", gen() {
+                const d = CA.ri(3, 9), k = CA.ri(14, 98), a = d * k;
+                if (Math.random() < 0.35) { const r = CA.ri(1, d - 1), A = a + r;
+                    return { q: `${A} ÷ ${d}（あまりも）`, a: `${k} あまり ${r}`, w: [`${k + 1} あまり ${r}`, `${k} あまり ${r + d > 9 ? r + 1 : r + d}`, `${k - 1} あまり ${r}`],
+                        sol: [`${d} × ${k} = ${a}`, `${A} − ${a} = ${r}`, `答え ${k} あまり ${r}（あまりは ${d} より小さい）`] }; }
+                const h = Math.floor(k / 10) * 10 * d;
+                return { q: `${a} ÷ ${d}`, a: k, w: numWrongs(k, [k + 10, k + 1, k - 1]), sol: [`${a} を ${h} と ${a - h} に分ける`, `${h}÷${d} = ${h / d}、${a - h}÷${d} = ${(a - h) / d}`, `${h / d} + ${(a - h) / d} = ${k}`] };
+            } },
+            { id: "c4_order", name: "計算の順じょ", gen() {
+                for (let i = 0; i < 50; i++) {
+                    const e = CA.pick([2, 3, 4, 6]), m = CA.ri(1, 5) * e, d = CA.ri(2, 9), c = d + m, b = CA.ri(3, 9), part = b * m / e, a = CA.ri(part + 3, part + 60);
+                    if (Math.random() < 0.5) {
+                        const lr = ((a - b) * m) / e;
+                        return { q: `${a} − ${b} × (${c} − ${d}) ÷ ${e}`, a: a - part, w: numWrongs(a - part, [Number.isInteger(lr) ? lr : null, a + part, a - b * m].filter(x => x !== null)),
+                            sol: [`かっこの中：${c} − ${d} = ${m}`, `かけ算・わり算を先に：${b} × ${m} ÷ ${e} = ${part}`, `${a} − ${part} = ${a - part}`] };
+                    }
+                    const f = CA.ri(2, 9), g = CA.ri(2, 6) * f, x = CA.ri(12, 40), ans = x + b * d - g / f;
+                    return { q: `${x} + ${b} × ${d} − ${g} ÷ ${f}`, a: ans, w: numWrongs(ans, [(x + b) * d - g / f, x + b * d - g, ans + 2]),
+                        sol: [`かけ算：${b} × ${d} = ${b * d}`, `わり算：${g} ÷ ${f} = ${g / f}`, `${x} + ${b * d} − ${g / f} = ${ans}`] };
+                }
+            } },
+            { id: "c4_kufu", name: "計算のくふう", gen() {
+                const t = CA.ri(0, 5);
+                if (t === 0) { const a = CA.ri(13, 89); return { q: `25 × ${a} × 4`, a: 100 * a, w: numWrongs(100 * a, [10 * a, 100 * a + 100]), sol: [`順番を入れかえて 25 × 4 = 100`, `100 × ${a} = ${100 * a}`] }; }
+                if (t === 1) { const a = CA.ri(3, 19); return { q: `125 × ${a} × 8`, a: 1000 * a, w: numWrongs(1000 * a, [100 * a, 1000 * a + 1000]), sol: [`125 × 8 = 1000`, `1000 × ${a} = ${1000 * a}`] }; }
+                if (t === 2) { const a = CA.ri(12, 48); return { q: `99 × ${a}`, a: 99 * a, w: numWrongs(99 * a, [100 * a, 99 * a + 99, 100 * a - 1]), sol: [`99 = 100 − 1`, `100 × ${a} − 1 × ${a}`, `${100 * a} − ${a} = ${99 * a}`] }; }
+                if (t === 3) { const a = CA.ri(12, 49), b = CA.ri(11, 89), c = 100 - b; return { q: `${a} × ${b} + ${a} × ${c}`, a: a * 100, w: numWrongs(a * 100, [a * 10, a * 100 + a]), sol: [`${a} でまとめる：${a} × (${b} + ${c})`, `${a} × 100 = ${a * 100}`] }; }
+                if (t === 4) { const c = CA.ri(12, 38), b = CA.ri(14, 59), a = b + CA.pick([10, 20, 10]); return { q: `${a} × ${c} − ${b} × ${c}`, a: (a - b) * c, w: numWrongs((a - b) * c, [(a - b) * c + c, a * c]), sol: [`${c} でまとめる：(${a} − ${b}) × ${c}`, `${a - b} × ${c} = ${(a - b) * c}`] }; }
+                const a = CA.ri(13, 68); return { q: `101 × ${a}`, a: 101 * a, w: numWrongs(101 * a, [100 * a, 101 * a + 100]), sol: [`101 = 100 + 1`, `${100 * a} + ${a} = ${101 * a}`] };
+            } },
+            { id: "c4_dec", name: "小数のたし算・ひき算", gen() {
+                const a = CA.ri(105, 899), b = CA.ri(11, 89) * (Math.random() < 0.5 ? 10 : 1);   // 100分の1の位まで
+                if (Math.random() < 0.5) { const s = a + b;
+                    return { q: `${decStr(a, 2)} + ${decStr(b, 2)}`, a: decStr(s, 2), w: [decStr(a + Math.round(b / 10), 2), decStr(s + 10, 2), decStr(s - 1, 2), decStr(s + 100, 2)], sol: [`小数点の位置をそろえる`, `${decStr(a, 2)} + ${decStr(b, 2)} = ${decStr(s, 2)}`] }; }
+                const big = a + 100 * CA.ri(1, 4), d = big - b;
+                return { q: `${decStr(big, 2)} − ${decStr(b, 2)}`, a: decStr(d, 2), w: [decStr(d + 10, 2), decStr(d - 10, 2), decStr(big - Math.round(b / 10), 2), decStr(d + 100, 2)], sol: [`小数点の位置をそろえる`, `${decStr(big, 2)} − ${decStr(b, 2)} = ${decStr(d, 2)}`] };
+            } },
+            { id: "c4_decmul", name: "小数×整数・小数÷整数", gen() {
+                if (Math.random() < 0.5) { const a = CA.ri(12, 95), p = CA.pick([1, 2]), b = CA.ri(3, 9), s = a * b;
+                    return { q: `${decStr(a, p)} × ${b}`, a: decStr(s, p), w: [decStr(s, p + 1), decStr(s, p - 1 < 0 ? 0 : p - 1), decStr(s + b, p), decStr(s - 10, p)], sol: [`小数点をとって ${a} × ${b} = ${s}`, `小数点をもとの位置（下から${p}けた）にもどす → ${decStr(s, p)}`] }; }
+                const b = CA.ri(3, 9), k = CA.ri(3, 49), a = b * k;
+                return { q: `${decStr(a, 1)} ÷ ${b}`, a: decStr(k, 1), w: [decStr(k, 0), decStr(k, 2), decStr(k + 1, 1), decStr(k - 1, 1)], sol: [`${a} ÷ ${b} = ${k} と計算して`, `小数点を上にそのまま上げる → ${decStr(k, 1)}`] };
+            } },
+            { id: "c4_frac", name: "分数のたし算・ひき算（同じ分母）", gen() {
+                const d = CA.pick([5, 7, 8, 9, 11, 12]);
+                const num = () => { let r; do { r = CA.ri(1, d - 1); } while (CA.gcd(r, d) !== 1); return r; };
+                if (Math.random() < 0.5) {
+                    const A = { n: CA.ri(1, 3) * d + num(), d }, B = { n: CA.ri(1, 2) * d + num(), d }, s = frAdd(A, B);
+                    return { q: `${frHtml(A)} + ${frHtml(B)}`, a: s, w: [Fr(A.n + B.n + d, d), Fr(A.n + B.n - d, d), Fr(A.n + B.n, 2 * d), frAdd(s, Fr(1, d))],
+                        sol: [`整数どうし、分数どうしをたす`, `分子が分母をこえたら1くり上げ、約分できれば約分 → ${frHtml(s)}`] };
+                }
+                let ra, rb; do { ra = num(); rb = num(); } while (ra >= rb);
+                const A = { n: CA.ri(2, 4) * d + ra, d }, B = { n: d + rb, d }, s = frSub(A, B);
+                return { q: `${frHtml(A)} − ${frHtml(B)}`, a: s, w: [Fr(A.n - B.n + d, d), Fr((Math.floor(A.n / d) - 1) * d + (rb - ra), d), frSub(s, Fr(1, d)), frAdd(s, Fr(2, d))],
+                    sol: [`分子の ${ra} から ${rb} はひけないので、整数から1くり下げる`, `${frHtml(A)} = ${Math.floor(A.n / d) - 1}<span class="cfr"><span>${ra + d}</span><span>${d}</span></span>`, `答え ${frHtml(s)}`] };
+            } },
+            { id: "c4_gyaku", name: "□を求める（逆算）", gen() {
+                const x = CA.ri(4, 39), t = CA.ri(0, 2);
+                if (t === 0) { const a = CA.ri(3, 25), b = CA.ri(2, 9), c = (x + a) * b;
+                    return { q: `(□ + ${a}) × ${b} = ${c}`, a: x, w: numWrongs(x, [c / b + a, c - a * b, x + 1]), sol: [`□ + ${a} = ${c} ÷ ${b} = ${c / b}`, `□ = ${c / b} − ${a} = ${x}`] }; }
+                if (t === 1) { const a = CA.ri(3, 9), b = CA.ri(5, 40), c = x * a - b;
+                    if (c > 0) return { q: `□ × ${a} − ${b} = ${c}`, a: x, w: numWrongs(x, [(c - b) / a, c + b, x + 2].filter(Number.isInteger)), sol: [`□ × ${a} = ${c} + ${b} = ${c + b}`, `□ = ${c + b} ÷ ${a} = ${x}`] }; }
+                const a = CA.ri(2, 9), b = CA.ri(3, 12), c = x + a * b;
+                return { q: `(${c} − □) ÷ ${a} = ${b}`, a: x, w: numWrongs(x, [c + a * b, c - b * a + a, x + a]), sol: [`${c} − □ = ${b} × ${a} = ${a * b}`, `□ = ${c} − ${a * b} = ${x}`] };
+            } },
+        ],
+        5: [
+            { id: "c5_decmul", name: "小数のかけ算・わり算", gen() {
+                const t = CA.ri(0, 2);
+                if (t === 0) { const a = CA.ri(11, 49), b = CA.ri(2, 9), s = a * b;
+                    return { q: `${decStr(a, 1)} × ${decStr(b, 1)}`, a: decStr(s, 2), w: [decStr(s, 1), decStr(s, 3), decStr(s + b, 2), decStr(s - 10, 2)], sol: [`小数点をとって ${a} × ${b} = ${s}`, `小数点以下のけた数は 1 + 1 = 2 けた → ${decStr(s, 2)}`] }; }
+                if (t === 1) { const b = CA.ri(2, 9), k = CA.ri(2, 19), a = b * k;
+                    return { q: `${decStr(a, 2)} ÷ ${decStr(b, 2)}`, a: String(k), w: [decStr(k, 1), String(k * 10), String(k + 1), decStr(k, 2)], sol: [`わる数とわられる数を100倍しても答えは同じ`, `${a} ÷ ${b} = ${k}`] }; }
+                const pairs = [[25, 4], [125, 8], [5, 2], [25, 8], [75, 4]], [p, q] = CA.pick(pairs), m = CA.ri(1, 9);
+                const A = p * m;   // p*m / 100 × q
+                return { q: `${decStr(A, 2)} × ${q}`, a: decStr(A * q, 2), w: [decStr(A * q, 1), decStr(A * q, 3), decStr(A * q + q, 2), decStr(A * q - 100, 2)].filter(x => x !== decStr(A * q, 2)), sol: [`${A} × ${q} = ${A * q}`, `小数点を下から2けたにもどす → ${decStr(A * q, 2)}`] };
+            } },
+            { id: "c5_gcd", name: "約数と倍数", gen() {
+                const g = CA.ri(2, 9), a = g * CA.ri(2, 7), b = g * CA.ri(2, 7);
+                if (a === b) return this.gen();
+                const G = CA.gcd(a, b), L = CA.lcm(a, b);
+                if (Math.random() < 0.5) return { q: `${a} と ${b} の最大公約数`, a: G, w: numWrongs(G, [L, G * 2, G / 2, Math.min(a, b)].filter(x => Number.isInteger(x) && x > 0)), sol: [`${a} = ${G} × ${a / G}、${b} = ${G} × ${b / G}`, `共通でいちばん大きい約数は ${G}`] };
+                return { q: `${a} と ${b} の最小公倍数`, a: L, w: numWrongs(L, [a * b, G, L * 2]), sol: [`${a} = ${G} × ${a / G}、${b} = ${G} × ${b / G}`, `${G} × ${a / G} × ${b / G} = ${L}`] };
+            } },
+            { id: "c5_yakubun", name: "約分と分数の大小", gen() {
+                if (Math.random() < 0.6) {
+                    const f = Fr(CA.ri(1, 8), CA.ri(2, 9)); if (f.d === 1 || f.n >= f.d) return this.gen();
+                    const k = CA.pick([4, 6, 8, 9, 12]), raw = { n: f.n * k, d: f.d * k }, half = CA.pick([2, 3].filter(x => k % x === 0));
+                    return { q: `${frHtml(raw, { improper: true })} を約分すると？`, a: f, w: [{ n: raw.n / half, d: raw.d / half }, { n: f.d, d: f.n }, Fr(f.n + 1, f.d)].filter(x => !frEq(x, f) || x.d !== f.d), raw: true,
+                        sol: [`分母と分子の最大公約数 ${k} でわる`, `${raw.n}÷${k} = ${f.n}、${raw.d}÷${k} = ${f.d}`] };
+                }
+                const ds = [[3, 4], [4, 5], [5, 6], [6, 8], [8, 12], [7, 9]], [p, q] = CA.pick(ds);
+                const list = [Fr(p - 1, p), Fr(q - 1, q), Fr(CA.ri(1, p - 1), p + q - 1), Fr(1, 2)];
+                const uniq = list.filter((x, i) => list.findIndex(y => frEq(x, y)) === i);
+                if (uniq.length < 4) return this.gen();
+                const best = uniq.reduce((m, x) => (x.n * m.d > m.n * x.d ? x : m));
+                return { q: `いちばん大きい分数は？`, a: best, w: uniq.filter(x => !frEq(x, best)), sol: [`通分するか、1 にあとどれだけ足りないか（${frHtml(Fr(1, p))} と ${frHtml(Fr(1, q))}）で比べる`, `いちばん大きいのは ${frHtml(best)}`] };
+            } },
+            { id: "c5_fracadd", name: "分数のたし算・ひき算（分母がちがう）", gen() {
+                const ds = [[2, 3], [3, 4], [4, 6], [2, 5], [3, 5], [4, 5], [6, 8], [5, 6], [3, 8], [6, 9], [4, 10]];
+                const [p, q] = CA.pick(ds), a = Fr(CA.ri(1, p - 1), p), b = Fr(CA.ri(1, q - 1), q);
+                if (Math.random() < 0.5) { const s = frAdd(a, b);
+                    return { q: `${frHtml(a)} + ${frHtml(b)}`, a: s, w: [Fr(a.n + b.n, a.d + b.d), Fr(a.n * b.d + b.n * a.d + 1, a.d * b.d), frAdd(s, Fr(1, CA.lcm(a.d, b.d))), frSub(s, Fr(1, CA.lcm(a.d, b.d)))],
+                        sol: [`通分する（分母 ${CA.lcm(a.d, b.d)}）`, `${frHtml(a)} + ${frHtml(b)} = ${frHtml(s, { improper: true })} = ${frHtml(s)}`] }; }
+                const A = frAdd(Fr(CA.ri(2, 3)), a), B = frAdd(Fr(1), b), s = frSub(A, B);
+                if (s.n <= 0) return this.gen();
+                return { q: `${frHtml(A)} − ${frHtml(B)}`, a: s, w: [frAdd(s, Fr(1)), Fr(Math.abs(a.n * b.d - b.n * a.d), a.d * b.d), frSub(s, Fr(1, CA.lcm(a.d, b.d)))].filter(x => x.n > 0 && !frEq(x, s)),
+                    sol: (() => { const L = CA.lcm(a.d, b.d), wa = Math.floor(A.n / A.d), na = (A.n % A.d) * L / A.d, wb = Math.floor(B.n / B.d), nb = (B.n % B.d) * L / B.d;
+                        const f = (w, n) => `${w || ""}<span class="cfr"><span>${n}</span><span>${L}</span></span>`;
+                        return [`通分する（分母 ${L}）：${f(wa, na)} − ${f(wb, nb)}`, na < nb ? `${na} から ${nb} はひけないので1くり下げる：${f(wa - 1, na + L)} − ${f(wb, nb)}` : `そのままひける`, `答え ${frHtml(s)}`]; })() };
+            } },
+            { id: "c5_fracmul", name: "分数のかけ算・わり算", gen() {
+                const r = () => Fr(CA.ri(1, 9), CA.ri(2, 10));
+                let a = r(), b = r(); if (a.d === 1 || b.d === 1) return this.gen();
+                if (Math.random() < 0.5) { const s = frMul(a, b);
+                    return { q: `${frHtml(a, { improper: true })} × ${frHtml(b, { improper: true })}`, a: s, w: [frDiv(a, b), Fr(a.n * b.n, a.d + b.d), Fr(a.n + b.n, a.d * b.d)].filter(x => !frEq(x, s)),
+                        sol: [`分子どうし・分母どうしをかける（先に約分すると楽）`, `${a.n}×${b.n} / ${a.d}×${b.d} = ${frHtml(s)}`] }; }
+                const s = frDiv(a, b);
+                return { q: `${frHtml(a, { improper: true })} ÷ ${frHtml(b, { improper: true })}`, a: s, w: [frMul(a, b), Fr(b.n * a.d, b.d * a.n), Fr(a.n * b.n, a.d * b.d)].filter(x => !frEq(x, s)),
+                    sol: [`わる数の分母と分子を入れかえてかける`, `${frHtml(a, { improper: true })} × ${frHtml({ n: b.d, d: b.n }, { improper: true })} = ${frHtml(s)}`] };
+            } },
+            { id: "c5_mix", name: "小数と分数のまじった計算", gen() {
+                const decs = [[25, 100, 1, 4], [5, 10, 1, 2], [75, 100, 3, 4], [2, 10, 1, 5], [4, 10, 2, 5], [6, 10, 3, 5], [8, 10, 4, 5], [125, 1000, 1, 8], [375, 1000, 3, 8], [125, 100, 5, 4]];
+                const [v, base, n, d] = CA.pick(decs), dStr = decStr(v, String(base).length - 1), df = Fr(n, d);
+                const f = Fr(CA.ri(1, 7), CA.pick([3, 6, 9, 4, 8, 5, 10])); if (f.d === 1) return this.gen();
+                const ops = [["×", frMul], ["+", frAdd], ["÷", frDiv]], [op, fn] = CA.pick(ops), s = fn(df, f);
+                return { q: `${dStr} ${op} ${frHtml(f)}`, a: s, w: [fn(df, Fr(f.d, f.n)), frAdd(s, Fr(1, f.d)), frMul(s, Fr(2))].filter((x, i, arr) => x.n > 0 && !frEq(x, s)),
+                    sol: [`小数を分数になおす：${dStr} = ${frHtml(df)}`, `${frHtml(df)} ${op} ${frHtml(f)} = ${frHtml(s)}`] };
+            } },
+            { id: "c5_kufu", name: "計算のくふう（小数）", gen() {
+                const t = CA.ri(0, 3);
+                if (t === 0) { const a = CA.ri(11, 39), b = 20 - a % 20 || 20; const s = 314 * (a + b);
+                    return { q: `3.14 × ${a} + 3.14 × ${b}`, a: decStr(s, 2), w: [decStr(s + 314, 2), decStr(s, 1), decStr(314 * a, 2)], sol: [`3.14 でまとめる：3.14 × (${a} + ${b})`, `3.14 × ${a + b} = ${decStr(s, 2)}`] }; }
+                if (t === 1) { const m = CA.ri(12, 48); return { q: `2.5 × ${decStr(m, 1)} × 4`, a: decStr(100 * m, 1), w: [decStr(10 * m, 1), decStr(100 * m, 2), decStr(100 * m + 10, 1)], sol: [`2.5 × 4 = 10`, `10 × ${decStr(m, 1)} = ${decStr(100 * m, 1)}`] }; }
+                if (t === 2) { const c = CA.ri(12, 79), a = CA.ri(11, 89), b = 100 - a;
+                    return { q: `${decStr(a, 1)} × ${decStr(c, 1)} + ${decStr(b, 1)} × ${decStr(c, 1)}`, a: String(c), w: [decStr(c, 1), String(c * 10), String(c + 1), decStr(c * 10 + 1, 1)], sol: [`${decStr(c, 1)} でまとめる：(${decStr(a, 1)} + ${decStr(b, 1)}) × ${decStr(c, 1)}`, `10 × ${decStr(c, 1)} = ${c}`] }; }
+                const k = CA.ri(2, 9); return { q: `0.125 × ${8 * k}`, a: String(k), w: [String(k * 10), decStr(k, 1), String(k + 1)], sol: [`0.125 = <span class="cfr"><span>1</span><span>8</span></span>`, `${8 * k} ÷ 8 = ${k}`] };
+            } },
+            { id: "c5_gyaku", name: "□を求める（分数・小数）", gen() {
+                if (Math.random() < 0.5) { const x = Fr(CA.ri(1, 9), CA.pick([2, 3, 4, 5, 6])), a = Fr(CA.ri(1, 4), CA.pick([3, 4, 5, 6])), b = Fr(1, CA.pick([2, 3, 4, 6])), c = frSub(frMul(x, a), b);
+                    if (c.n <= 0 || x.d === 1 || a.d === 1) return this.gen();
+                    return { q: `□ × ${frHtml(a, { improper: true })} − ${frHtml(b)} = ${frHtml(c)}`, a: x, w: [frMul(frAdd(c, b), a), frDiv(frSub(c, b), a), frAdd(x, Fr(1, x.d))].filter(y => y.n > 0 && !frEq(y, x)),
+                        sol: [`□ × ${frHtml(a, { improper: true })} = ${frHtml(c)} + ${frHtml(b)} = ${frHtml(frAdd(c, b))}`, `□ = ${frHtml(frAdd(c, b))} ÷ ${frHtml(a, { improper: true })} = ${frHtml(x)}`] }; }
+                const x = CA.ri(11, 59), a = CA.ri(2, 9), b = CA.ri(1, 9), c = (x - b) * a;   // (□ − 0.b) × a = c/10
+                if (c <= 0) return this.gen();
+                return { q: `(□ − ${decStr(b, 1)}) × ${a} = ${decStr(c, 1)}`, a: decStr(x, 1), w: [decStr(x - 2 * b, 1), decStr(c / a + b * 10, 1), decStr(x + 1, 1)].filter(y => y !== decStr(x, 1)),
+                    sol: [`□ − ${decStr(b, 1)} = ${decStr(c, 1)} ÷ ${a} = ${decStr(c / a, 1)}`, `□ = ${decStr(c / a, 1)} + ${decStr(b, 1)} = ${decStr(x, 1)}`] };
+            } },
+            { id: "c5_tani", name: "単位の換算", gen() {
+                const T = [
+                    () => { const v = CA.ri(11, 95); return [`${decStr(v, 1)} km = □ m`, String(v * 100), [String(v * 10), String(v * 1000), String(v)], `1 km = 1000 m なので ${decStr(v, 1)} × 1000`]; },
+                    () => { const v = CA.ri(15, 95); return [`${v * 100} g = □ kg`, decStr(v, 1), [String(v), decStr(v, 2), String(v * 10)], `1 kg = 1000 g なので ÷1000`]; },
+                    () => { const v = CA.ri(2, 9); return [`${decStr(v, 1)} L = □ dL`, String(v), [decStr(v, 1), String(v * 10), String(v * 100)], `1 L = 10 dL`]; },
+                    () => { const v = CA.ri(11, 49); return [`${decStr(v, 1)} m² = □ cm²`, String(v * 1000), [String(v * 100), String(v * 10), String(v * 10000)], `1 m² = 10000 cm²（100 × 100）`]; },
+                    () => { const h = CA.pick([1.5, 2.5, 3.5, 1.2, 2.4, 0.8, 0.75, 1.25]); return [`${h} 時間 = □ 分`, String(Math.round(h * 60)), [String(Math.round(h * 100)), String(Math.round(h * 60) + 10), String(Math.round(h * 50))], `1 時間 = 60 分なので ${h} × 60`]; },
+                    () => { const m = CA.pick([12, 18, 24, 36, 42, 48, 54, 72, 90]); return [`${m} 分 = □ 時間`, decStr(m / 6, 1), [decStr(m, 2), decStr(m / 6 + 10, 1), String(m / 6)], `${m} ÷ 60 = ${decStr(m / 6, 1)}`]; },
+                    () => { const v = CA.ri(12, 45); return [`${decStr(v, 1)} ha = □ m²`, String(v * 1000), [String(v * 100), String(v * 10000), String(v * 10)], `1 ha = 10000 m²`]; },
+                ];
+                const [q, a, w, s] = CA.pick(T)();
+                return { q, a, w: w.filter(x => x !== a), sol: [s, `答え ${a}`] };
+            } },
+            { id: "c5_wariai", name: "割合の計算", gen() {
+                const t = CA.ri(0, 2), base = CA.pick([80, 120, 160, 200, 240, 300, 360, 400, 480, 600]), p = CA.pick([5, 10, 15, 20, 25, 30, 35, 40, 60, 75]);
+                const part = base * p / 100;
+                if (!Number.isInteger(part)) return this.gen();
+                if (t === 0) return { q: `${base} の ${p}% は？`, a: part, w: numWrongs(part, [base * p / 10, base - part, part + base / 20].filter(Number.isInteger)), sol: [`${p}% = ${decStr(p, 2)}`, `${base} × ${decStr(p, 2)} = ${part}`] };
+                if (t === 1) return { q: `□ の ${p}% が ${part}`, a: base, w: numWrongs(base, [part * p / 100, part * 100 / (100 - p), base * 2].filter(x => Number.isInteger(x))), sol: [`もとにする量 = くらべる量 ÷ 割合`, `${part} ÷ ${decStr(p, 2)} = ${base}`] };
+                const w = p % 10 === 0 ? `${p / 10}割` : `${Math.floor(p / 10)}割${p % 10}分`;
+                return { q: `${base} の ${w} は？`, a: part, w: numWrongs(part, [base * p / 1000, base - part, part * 10].filter(Number.isInteger)), sol: [`${w} = ${decStr(p, 2)}`, `${base} × ${decStr(p, 2)} = ${part}`] };
+            } },
+        ],
+    };
+
+    // ── 問題を作る（10問） ──
+    function calcValKey(v) { return typeof v === "object" ? (v.raw ? "r" + frKey(v) : "f" + frKey(Fr(v.n, v.d))) : "s" + String(v); }
+    function calcValHtml(v) { return typeof v === "object" ? frHtml(v) : (typeof v === "number" ? num(v) : String(v)); }
+    function makeCalcQuestion(unit) {
+        for (let tries = 0; tries < 40; tries++) {
+            let g; try { g = unit.gen(); } catch (e) { continue; }
+            if (!g) continue;
+            const ans = g.a, aKey = calcValKey(ans), aVal = typeof ans === "object" ? Fr(ans.n, ans.d) : null;
+            const seen = new Set([aKey]), seenHtml = new Set([calcValHtml(ans)]), wrongs = [];
+            (g.w || []).forEach(w => {
+                if (w === null || w === undefined || wrongs.length >= 6) return;
+                if (typeof w === "number" && (!Number.isFinite(w) || w < 0)) return;
+                if (typeof w === "object") { if (!(w.d > 0) || w.n <= 0) return; if (!g.raw && aVal && frEq(w, aVal)) return; if (g.raw && w.n === ans.n && w.d === ans.d) return; }
+                const k = calcValKey(w), h = calcValHtml(w);
+                if (seen.has(k) || seenHtml.has(h)) return;
+                seen.add(k); seenHtml.add(h); wrongs.push(w);
+            });
+            if (wrongs.length < 3) continue;
+            for (let i = wrongs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wrongs[i], wrongs[j]] = [wrongs[j], wrongs[i]]; }
+            const choices = [ans, ...wrongs.slice(0, 3)];
+            for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+            return { q: g.q, choices: choices.map(calcValHtml), correct: choices.indexOf(ans), sol: g.sol || [], unit: unit.name };
+        }
+        return null;
+    }
+
+    // ── 画面 ──
+    let calcGrade = 4, calcRun = null;
+    const CALC_TIME_LIMIT = 0;   // 0 = 時間制限なし（タイムは記録する）
+    function calcBest() { try { return JSON.parse(localStorage.getItem(`quiz_calc_best_${studentKey}`) || "{}"); } catch (e) { return {}; } }
+    function openCalcScreen() {
+        hideAllScreens();
+        const g = (myGradeInfo() || {}).n; calcGrade = g >= 5 ? 5 : 4;
+        renderCalcUnits();
+        document.getElementById('calc-screen').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+    function renderCalcUnits() {
+        const best = calcBest();
+        const units = CALC_UNITS[calcGrade];
+        const box = document.getElementById('calc-body');
+        box.innerHTML = `<div class="calc-tabs">${[4, 5].map(g => `<button class="${g === calcGrade ? 'on' : ''}" onclick="calcGrade=${g}; renderCalcUnits()">${g}年生</button>`).join("")}</div>
+            <div class="section-screen-desc">暗算で、正確に、速く。10問ずつ出ます。答えたあとに解き方が見られます。</div>
+            <button class="btn calc-mix" onclick="startCalc('mix')">🌟 ${calcGrade}年生のミックス10問</button>
+            <div class="calc-units" data-x="1">${units.map(u => { const b = best[u.id]; return `<button class="calc-unit" onclick="startCalc('${u.id}')"><span class="cu-name">${u.name}</span><span class="cu-best">${b ? `ベスト ${b.score}/10・${b.time.toFixed(1)}秒` : "まだ記録なし"}</span></button>`; }).join("")}</div>
+            <button class="btn back-btn" onclick="hideAllScreens(); document.getElementById('subject-screen').style.display='block'; updateAllStudentBadges();">教科えらびへ</button>`;
+    }
+    function startCalc(id) {
+        const units = CALC_UNITS[calcGrade];
+        const list = [];
+        for (let i = 0; i < 10; i++) {
+            const u = id === 'mix' ? units[Math.floor(Math.random() * units.length)] : units.find(x => x.id === id);
+            const q = makeCalcQuestion(u); if (q) list.push(q);
+        }
+        calcRun = { id: id === 'mix' ? `mix${calcGrade}` : id, name: id === 'mix' ? `${calcGrade}年生ミックス` : units.find(x => x.id === id).name, list, i: 0, ok: 0, t0: Date.now(), answers: [] };
+        showCalcQ();
+    }
+    function showCalcQ() {
+        const r = calcRun, q = r.list[r.i];
+        document.getElementById('calc-body').innerHTML = `<div class="calc-head"><span>${r.name}</span><span>${r.i + 1} / ${r.list.length}</span></div>
+            <div class="calc-bar"><span style="width:${r.i / r.list.length * 100}%"></span></div>
+            <div class="calc-q">${q.q}</div>
+            <div class="calc-choices">${q.choices.map((c, k) => `<button class="calc-ch" id="cc${k}" onclick="answerCalc(${k})">${c}</button>`).join("")}</div>
+            <div id="calc-sol" class="calc-sol"></div>
+            <button class="btn back-btn" onclick="if(confirm('やめてもどりますか？')) renderCalcUnits()">やめる</button>`;
+    }
+    function answerCalc(k) {
+        const r = calcRun, q = r.list[r.i];
+        if (r.answers[r.i] !== undefined) return;
+        r.answers[r.i] = k;
+        const ok = k === q.correct; if (ok) r.ok++;
+        document.querySelectorAll('.calc-ch').forEach((b, j) => { b.disabled = true; if (j === q.correct) b.classList.add('ok'); else if (j === k) b.classList.add('ng'); });
+        if (navigator.vibrate) navigator.vibrate(ok ? 15 : [40, 40, 40]);
+        const next = () => { r.i++; if (r.i >= r.list.length) finishCalc(); else showCalcQ(); };
+        if (ok) { setTimeout(next, 450); return; }
+        document.getElementById('calc-sol').innerHTML = `<div class="cs-title">💡 解き方</div>${q.sol.map(x => `<div>・${x}</div>`).join("")}<button class="btn calc-next" onclick="(${next.toString()})()">次へ</button>`;
+        document.getElementById('calc-sol').querySelector('.calc-next').onclick = next;
+    }
+    function finishCalc() {
+        const r = calcRun, sec = (Date.now() - r.t0) / 1000, best = calcBest(), b = best[r.id];
+        const newBest = !b || r.ok > b.score || (r.ok === b.score && sec < b.time);
+        if (newBest) { best[r.id] = { score: r.ok, time: Math.round(sec * 10) / 10 }; localStorage.setItem(`quiz_calc_best_${studentKey}`, JSON.stringify(best)); try { schedulePlayerSync(); } catch (e) {} }
+        const wrong = r.list.map((q, i) => ({ q, i })).filter(x => r.answers[x.i] !== x.q.correct);
+        document.getElementById('calc-body').innerHTML = `<div class="calc-result"><div class="cr-score">${r.ok} <small>/ ${r.list.length}</small></div>
+            <div class="cr-time">⏱ ${sec.toFixed(1)} 秒</div>${newBest ? '<div class="cr-best">🎉 自己ベスト更新！</div>' : `<div class="cr-time">ベスト ${b.score}/10・${b.time.toFixed(1)}秒</div>`}
+            ${r.ok === r.list.length ? '<div class="cr-best">💯 全問正解！</div>' : ''}</div>
+            ${wrong.length ? `<div class="cs-title" style="margin-top:12px;">まちがえた問題の解き方</div>${wrong.map(x => `<div class="calc-review"><div class="crv-q">${x.q.q} = <b>${x.q.choices[x.q.correct]}</b></div>${x.q.sol.map(s => `<div>・${s}</div>`).join("")}</div>`).join("")}` : ""}
+            <button class="btn calc-mix" onclick="startCalc('${r.id.startsWith('mix') ? 'mix' : r.id}')">もう一度</button>
+            <button class="btn back-btn" onclick="renderCalcUnits()">単元をえらぶ</button>`;
     }
 
     // ==================== 🔰 はじめてのチュートリアル ====================
