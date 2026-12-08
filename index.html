@@ -960,9 +960,11 @@ body {
 .boss-stage::before { content:""; position:absolute; inset:-6%; border-radius:50%; pointer-events:none; z-index:0; opacity:0.55; }
 .boss-stage.boss-wizard::before  { background:radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 65%); animation: auraPulse 2.2s ease-in-out infinite; }
 .boss-stage.boss-warrior::before { background:radial-gradient(circle, rgba(168,85,247,0.5) 0%, transparent 65%); animation: auraFlicker 1.6s steps(2) infinite; }
-.boss-stage.boss-xmas img { filter:drop-shadow(0 0 16px rgba(250,204,21,0.9)); }
-.boss-stage.boss-xmas::before { background:radial-gradient(circle, rgba(250,204,21,0.45) 0%, rgba(239,68,68,0.25) 40%, transparent 65%); animation: auraPulse 2s ease-in-out infinite; }
-#raid-battle-screen .boss-stage.boss-xmas { max-width:230px; }
+.boss-stage.boss-rare img, .boss-stage.boss-xmas img { filter:drop-shadow(0 0 16px rgba(250,204,21,0.9)); }
+.boss-stage.boss-rare::before, .boss-stage.boss-xmas::before { background:radial-gradient(circle, rgba(250,204,21,0.45) 0%, rgba(239,68,68,0.25) 40%, transparent 65%); animation: auraPulse 2s ease-in-out infinite; }
+#raid-battle-screen .boss-stage.boss-xmas, #raid-battle-screen .boss-stage.boss-rare { max-width:230px; }
+.ei-season { font-size:0.65rem; color:#fbbf24; }
+.rb-preview-tag { color:#38bdf8; font-weight:bold; }
 .boss-stage.boss-king::before    { background:radial-gradient(circle, rgba(217,70,239,0.5) 0%, transparent 65%); animation: auraPulse 1.8s ease-in-out infinite; }
 .boss-stage img { position:relative; z-index:1; }
 @keyframes auraPulse { 0%,100% { transform:scale(0.95); opacity:0.4; } 50% { transform:scale(1.08); opacity:0.75; } }
@@ -1072,7 +1074,7 @@ body {
 .equip-open-btn { background:linear-gradient(135deg,#334155,#475569); color:#fff; font-weight:bold; margin:4px 0; }
 .equip-open-power { font-size:0.8rem; color:#fde047; }
 .rb-equip-line { font-size:0.72rem; color:#cbd5e1; text-align:center; margin:2px 0 4px; min-height:1em; }
-.rar-N { --rc:#94a3b8; } .rar-R { --rc:#38bdf8; } .rar-SR { --rc:#a855f7; } .rar-SSR { --rc:#f59e0b; } .rar-UR { --rc:#ec4899; }
+.rar-N { --rc:#94a3b8; } .rar-R { --rc:#38bdf8; } .rar-SR { --rc:#a855f7; } .rar-SSR { --rc:#f59e0b; } .rar-UR { --rc:#ec4899; } .rar-LIM { --rc:#22c55e; } .rar-EX { --rc:#facc15; }
 .drop-chest-box, #drop-chest-box { text-align:center; margin:14px 0 6px; }
 .drop-chest { display:inline-block; width:120px; height:110px; cursor:pointer; position:relative; animation: chestBounce 1.2s ease-in-out infinite; }
 .drop-chest img { width:100%; height:100%; object-fit:contain; }
@@ -2941,6 +2943,7 @@ body {
     }   
         function showMainScreen() {
         loadAllQuizData();
+        setTimeout(() => { try { reportEquip(null); } catch (e) {} }, 8000);   // 先生用の「装備状況」を更新
     }
         async function loadAllQuizData() {
         document.getElementById('loading-text').innerText = "サーバーから最新の問題データを同期しています...";
@@ -4842,16 +4845,19 @@ if (validTickets.length > 0) {
         partialRatio: 0.5             // 「苦痛を受ける」に「苦痛」→ 長さが半分以上なら○
     };
 
-    // 🎄 クリスマス限定の称号（年ごとに増える。2026年から今年までを表示）
-    (function addXmasTitles() {
-        const now = new Date();
-        const lastYear = now.getFullYear();
-        for (let y = 2026; y <= lastYear; y++) {
-            TITLES_MASTER[`xmas_guard_${y}`] = { name: `【聖夜を守りし者${y}】`, glow: "silver", desc: `${y}年のクリスマス限定ボス「幻獣ペンタクロース」の討伐に参加した！`, category: "クリスマス限定" };
-            TITLES_MASTER[`xmas_mvp_${y}`]   = { name: `【サンタの右腕${y}】`, glow: "rainbow", desc: `${y}年のクリスマス限定ボスで、最も多くのダメージを与えた！`, category: "クリスマス限定" };
-            TITLES_MASTER[`xmas_merry_${y}`] = { name: `【メリークリスマス${y}】`, glow: "gold", desc: `${y}年のクリスマス限定ボスにとどめを刺した！`, category: "クリスマス限定" };
-        }
-    })();
+    // 🌈 季節限定レアボスの称号（年ごとに増える。2026年から今年までを表示）
+    function addRareTitles() {
+        const lastYear = new Date().getFullYear();
+        Object.keys(RARE_BOSS_INFO).forEach(k => {
+            const info = RARE_BOSS_INFO[k], [guard, last, mvp] = info.titles;
+            for (let y = 2026; y <= lastYear; y++) {
+                const cat = `${info.season}限定`;
+                TITLES_MASTER[`rare_guard_${k}_${y}`] = { name: `【${guard}${y}】`, glow: "silver",  desc: `${y}年の${info.season}限定ボス「${info.name}」の討伐に参加した！`, category: cat };
+                TITLES_MASTER[`rare_mvp_${k}_${y}`]   = { name: `【${mvp}${y}】`,   glow: "rainbow", desc: `${y}年の${info.season}限定ボスで、最も多くのダメージを与えた！`, category: cat };
+                TITLES_MASTER[`rare_last_${k}_${y}`]  = { name: `【${last}${y}】`,  glow: "gold",    desc: `${y}年の${info.season}限定ボスにとどめを刺した！`, category: cat };
+            }
+        });
+    }
     const TERM_FAST_THRESHOLD = 6000; // 記述モードは入力に時間がかかるので「速い正解」は6秒以内
     const FUZZY_SPLIT_RE = /[\/／,，、;；・]|\s+or\s+/;
 
@@ -5283,6 +5289,30 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         king:    { img: "images/boss_king.webp",    subjectLabel: "社会" },
         xmas:    { img: "images/boss_xmas.webp",    subjectLabel: "3教科ミックス", rare: true }   // rare: true でレアボスの演出になる
     };
+    // 🌈 季節限定レアボス（GASの RARE_BOSSES と同じキー）。限定アイテムは倒すと確定でもらえる
+    const RARE_BOSS_INFO = {
+        newyear:   { name: "幻獣ペンガンタン",   season: "お正月",       when: "1/1〜1/7",   lim: "王冠の金貨",           titles: ["初日の出の守り人", "あけましておめでとう", "福の神"] },
+        valentine: { name: "幻獣ペンタイン",     season: "バレンタイン", when: "2/13〜2/14", lim: "ハートのチョコ箱",     titles: ["愛の守護者", "ハッピーバレンタイン", "チョコレートの王"] },
+        hina:      { name: "幻獣ペンヒナ",       season: "桃の節句",     when: "3/2〜3/3",   lim: "桜の扇",               titles: ["ひなの守り手", "ひなまつり", "お内裏様"] },
+        april:     { name: "幻獣ペンフール",     season: "エイプリルフール", when: "4/1",    lim: "道化師の帽子",         titles: ["だまされなかった者", "エイプリルフール", "真実を見抜く者"] },
+        kodomo:    { name: "幻獣ペンムシャ",     season: "こどもの日",   when: "5/3〜5/5",   lim: "金の兜",               titles: ["こいのぼりの守り人", "こどもの日", "若武者"] },
+        tsuyu:     { name: "幻獣ペンツユ",       season: "梅雨",         when: "6/15〜6/16", lim: "紫陽花の花束",         titles: ["雨上がりの守り人", "あじさい日和", "雨雲を払う者"] },
+        suika:     { name: "幻獣ペンスイカ",     season: "スイカ",       when: "7/15〜7/16", lim: "大玉スイカ",           titles: ["スイカ畑の守り人", "スイカ割り名人", "真夏の王者"] },
+        umi:       { name: "幻獣ペンマリン",     season: "海",           when: "8/15〜8/16", lim: "貝とヒトデ",           titles: ["渚の守り人", "夏の海の覇者", "海の王者"] },
+        typhoon:   { name: "幻獣ペンタイフーン", season: "台風",         when: "9/15〜9/16", lim: "疾風の渦",             titles: ["嵐に立ち向かう者", "台風一過", "風神"] },
+        halloween: { name: "幻獣ペンプキン",     season: "ハロウィン",   when: "10/30〜10/31", lim: "ジャック・オ・ランタン", titles: ["かぼちゃの守り人", "トリック・オア・トリート", "ナイトメアキング"] },
+        momiji:    { name: "幻獣ペンモミジ",     season: "紅葉狩り",     when: "11/15〜11/16", lim: "錦秋の花束",         titles: ["紅葉の守り人", "紅葉狩り", "錦秋の覇者"] },
+        xmas:      { name: "幻獣ペンタクロース", season: "クリスマス",   when: "12/24〜12/25", lim: "聖夜のブーツ",       titles: ["聖夜を守りし者", "メリークリスマス", "サンタの右腕"] }
+    };
+    Object.keys(RARE_BOSS_INFO).forEach(k => {
+        if (!RAID_BOSS_VIEW[k]) RAID_BOSS_VIEW[k] = { img: `images/boss_${k}.webp`, subjectLabel: "3教科ミックス", rare: true };
+    });
+    // 通常ボスの超レアドロップ
+    const BOSS_EX_DROP = { wizard: "sr_potion", warrior: "sr_crystal", king: "sr_map" };
+    const BOSS_DROP_FULL_DMG = 20000;    // このダメージで確率が上限になる
+    const BOSS_EX_RATE = 0.01;           // 超レア：最大1%
+    const BOSS_UR_GEAR_RATE = 0.003;     // UR武器・UR鎧：それぞれ最大0.3%
+    addRareTitles();
     function isRareBoss() { return !!(raidState && (RAID_BOSS_VIEW[raidState.bossKey] || {}).rare); }
     let raidState = null;
     let raidServerOffset = 0;      // サーバー時刻との差
@@ -5391,7 +5421,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function setBossStage(stageId, imgId) {
         const view = RAID_BOSS_VIEW[raidState.bossKey] || {};
         const stage = document.getElementById(stageId);
-        stage.className = `boss-stage boss-${raidState.bossKey}`;
+        stage.className = `boss-stage boss-${raidState.bossKey}` + ((RAID_BOSS_VIEW[raidState.bossKey] || {}).rare ? ' boss-rare' : '');
         document.getElementById(imgId).src = view.img || "";
         if (raidState.hp / raidState.maxHp <= 0.2) stage.classList.add('lowhp');
     }
@@ -5480,13 +5510,17 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             String(r.titles || "").split(",").filter(Boolean).forEach(t => unlockTitle(t));
             const label = r.subject === "mix" ? "" : subjName(r.subject);
             const titleNames = String(r.titles || "").split(",").filter(Boolean).map(t => TITLES_MASTER[t] ? TITLES_MASTER[t].name : "").filter(Boolean);
-            if (r.subject === "mix") {   // 🎄 クリスマス限定ボス
+            const drops = rollRaidDrops(r);
+            drops.forEach(d => dropQueue.push(d));
+            const dropText = drops.length ? `<br>👑 ${drops.map(d => `${rarLabel(d.rarity)}「${EQUIP_MASTER[d.id].name}」`).join("・")} を手に入れた！` : "";
+            if (r.subject === "mix") {   // 🌈 季節限定レアボス
+                const info = RARE_BOSS_INFO[r.bossKey] || { name: "レアボス", season: "" };
                 raidResultQueue.push({
                     win: r.status === "defeated", bossKey: r.bossKey,
-                    head: r.status === "defeated" ? "🎄 幻獣ペンタクロース討伐成功！" : "幻獣ペンタクロースには逃げられた…",
+                    head: r.status === "defeated" ? `🌈 ${info.name}討伐成功！` : `${info.name}には逃げられた…`,
                     body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>` +
-                          (r.status === "defeated" ? `${subjName("english")}・理科・社会のレート <span style="font-size:1.3rem;">各+${reward}</span>` : "討伐できなかったので、プレゼントはなし…<br>また来年！") +
-                          (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "")
+                          (r.status === "defeated" ? `${subjName("english")}・理科・社会のレート <span style="font-size:1.3rem;">各+${reward}</span>` : "討伐できなかったので、報酬はなし…<br>また来年！") +
+                          (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "") + dropText
                 });
                 markRaidAnnounced(r.raidId);
                 return;
@@ -5495,7 +5529,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 win: r.status === "defeated", bossKey: r.bossKey,
                 head: r.status === "defeated" ? "ボス討伐成功！" : "ボスには逃げられた…",
                 body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>${label}レート <span style="font-size:1.3rem;">+${reward}</span>${r.status === "defeated" ? "" : "（半分）"}` +
-                      (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "")
+                      (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "") + dropText
             });
             markRaidAnnounced(r.raidId);
         });
@@ -5574,8 +5608,40 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (subject === "social")  keys = ["social_geography", "social_history", "social_civics"];
         if (subject === "mix") return ["english", "science", "social"].flatMap(sub => getRaidQuestionPool(sub));
         let pool = [];
-        keys.forEach(k => (allQuizData[k] || []).forEach(q => { q._raidSubject = subject; pool.push(q); }));
-        return pool;
+        keys.forEach(k => (allQuizData[k] || []).forEach(q => { q._raidSubject = subject; q._raidKey = k; pool.push(q); }));
+        return pool.filter(raidInMyGrade);
+    }
+    // 🎓 学年で出題範囲を区切る（C列が「小4」「中2」などのとき。わからないときは区切らない）
+    function myGradeInfo() {
+        const m = String(studentCampus || "").normalize("NFKC").trim().match(/^(小|中)\s*(\d)/);
+        if (!m) return null;
+        return { level: m[1] === "小" ? "elem" : "jhs", n: parseInt(m[2]) };
+    }
+    const JHS1_HISTORY = ["旧石器～奈良", "旧石器〜奈良", "平安時代", "鎌倉時代", "室町時代"];
+    const JHS_ENGLISH_MAX_STAGE = { 1: 2, 2: 3, 3: 5 };
+    function raidInMyGrade(q) {
+        const g = myGradeInfo(); if (!g) return true;
+        const sec = String(q.section || "").normalize("NFKC");
+        if (g.level === "elem") {
+            const n = Math.max(4, g.n);   // 小3は小4の範囲
+            const m = sec.match(/小\s*(\d)/);
+            return !m || parseInt(m[1]) <= n;
+        }
+        const k = q._raidKey || "";
+        if (/^science_(\d)/.test(k)) return parseInt(k.split("_")[1]) <= g.n;
+        if (k === "social_civics") return g.n >= 3;
+        if (k === "social_history") return g.n >= 2 || JHS1_HISTORY.includes(String(q.section || "").trim());
+        if (k.startsWith("english_")) {
+            const st = sec.match(/stage\s*(\d+)/i);
+            return !st || parseInt(st[1]) <= (JHS_ENGLISH_MAX_STAGE[g.n] || 5);
+        }
+        return true;
+    }
+    // 📘 予習問題の割合：その教科のレートが高いほど多い（1400以下2割 → 1800以上5割）
+    function raidPreviewRatio() {
+        const subs = raidState && raidState.subject === "mix" ? ["english", "science", "social"] : [raidState ? raidState.subject : "english"];
+        const rate = subs.reduce((a, s) => a + (parseInt(localStorage.getItem(`quiz_rate_${s}_${studentKey}`) || '1500') || 1500), 0) / subs.length;
+        return Math.max(0.2, Math.min(0.5, 0.2 + (rate - 1400) / 400 * 0.3));
     }
 
     // 範囲のまとまり：英単語は「英単語⇒日本語」「日本語⇒英単語」を同じステージとして扱う
@@ -5609,6 +5675,17 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function nextRaidQuestion() {
         const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
         const schoolWeakSet = new Set((raidState && raidState.schoolWeak) || []);
+        // 📘 予習問題（まだ解いていない範囲）をレートに合わせた割合で混ぜる
+        const prevAvail = (rb.previewPool || []).filter(q => !rb.used.has(qKey(q)));
+        const studiedLeft = Object.keys(rb.buckets).some(k => rb.buckets[k].length > 0);
+        if (prevAvail.length && (!studiedLeft || Math.random() < rb.previewRatio)) {
+            const q = JSON.parse(JSON.stringify(prevAvail[Math.floor(Math.random() * prevAvail.length)]));
+            rb.used.add(qKey(q));
+            q._preview = true; q._wasWrong = false; q._schoolWeak = false;
+            buildRaidChoices(q, rb.pool);
+            return q;
+        }
+        if (!studiedLeft) { rb.used.clear(); return nextRaidQuestion(); }
         const avail = k => rb.buckets[k].filter(q => !rb.used.has(qKey(q)));
         let names = Object.keys(RAID_BUCKET_WEIGHTS).filter(k => avail(k).length > 0);
         if (names.length === 0) { rb.used.clear(); names = Object.keys(RAID_BUCKET_WEIGHTS).filter(k => avail(k).length > 0); }
@@ -5654,15 +5731,17 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (startHp <= 0) { alert("😵 HPが回復するまで休もう。"); return; }
         const fullPool = getRaidQuestionPool(raidState.subject);
         const studiedPool = getStudiedRaidPool(fullPool);
-        if (studiedPool.length < 4) {
-            const label = (RAID_BOSS_VIEW[raidState.bossKey] || {}).subjectLabel || "";
-            alert(`📚 レイドでは、テストで解いたことがある範囲から出題されます。\nまずは${label}のテストを解いてから挑もう！`);
+        if (fullPool.length < 4) {
+            alert("📚 この学年で出せる問題がまだありません。");
             return;
         }
-        rb = { mode, pool: fullPool, buckets: buildRaidBuckets(studiedPool), used: new Set(), current: null, count: 0,
+        const studiedRanges = new Set(studiedPool.map(raidRangeOf));
+        const previewPool = fullPool.filter(q => !studiedRanges.has(raidRangeOf(q)));
+        rb = { mode, pool: fullPool, buckets: buildRaidBuckets(studiedPool), previewPool, previewRatio: studiedPool.length < 4 ? 1 : raidPreviewRatio(),
+               used: new Set(), current: null, count: 0,
                myHp: startHp, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false,
                nextBossAttackAt: Date.now() + RAID_BOSS_ATTACK_INTERVAL, bossAttacks: 0,
-               equip: getEquipBonus(), chain: 0, phoenixUsed: false, lastRegen: Date.now() };
+               equip: getEquipBonus(), chain: 0, phoenixUsed: false, lastRegen: Date.now(), potionLeft: 3, seiiUsed: false };
         rb.nextBossAttackAt = Date.now() + raidBossInterval();
         hideAllScreens();
         document.getElementById('raid-battle-screen').style.display = 'block';
@@ -5730,7 +5809,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const q = nextRaidQuestion();
         rb.current = q; rb.count++;
         try { updateRaidRankLine(); } catch (e) {}
-        document.getElementById('rb-question').innerText = (q._schoolWeak ? "🏫【全校の苦手問題】\n" : "") + q.question;
+        document.getElementById('rb-question').innerText = (q._preview ? "📘【予習】まちがえてもOK！正解でダメージ×" + (rb.equip && rb.equip.ur === "sr_map" ? 3 : 1.5) + "\n" : "") + (q._schoolWeak ? "🏫【全校の苦手問題】\n" : "") + q.question;
         if (rb.mode === "choice") {
             document.querySelectorAll('#rb-answers .ans-btn').forEach((b, i) => {
                 b.innerText = `${i + 1}. ${q.choices[i]}`; b.disabled = false; b.classList.remove('correct-choice', 'wrong-choice');
@@ -5759,7 +5838,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             const stage = document.getElementById('rb-boss-stage');
             stage.classList.remove('attack'); void stage.offsetWidth; stage.classList.add('attack');
             playBossAttackFx();
-            if (eqSp("armor", "aegis") && rb.bossAttacks % 3 === 0) {
+            if (rb.equip && rb.equip.ur === "sr_potion" && rb.potionLeft > 0) {   // 🧪 魔導の秘薬
+                rb.potionLeft--;
+                raidLog(`🧪 魔導の秘薬がボスの攻撃を消した！（あと${rb.potionLeft}回）`, "info");
+            } else if (eqSp("armor", "aegis") && rb.bossAttacks % 3 === 0) {
                 raidLog("🛡️ 聖鎧アイギスがボスの攻撃を防いだ！", "info");
             } else {
                 const before = rb.myHp;
@@ -5768,6 +5850,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                     const back = Math.max(1, before - Math.max(0, rb.myHp)) * 20;
                     showDamagePop(back, ""); raidLog(`🪞 反射の鏡鎧！ ${back.toLocaleString()}ダメージを返した！`, "atk");
                     rb.total += back; sendRaidHit(back, "");
+                }
+                if (eqSp("armor", "seii") && !rb.ended && rb.myHp > 0 && rb.myHp < RAID_MY_MAX_HP) {   // 👑 覇王の聖衣
+                    rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + 8); raidLog("👑 覇王の聖衣の力でHP+8", "info");
                 }
             }
             if (rb.ended) return;
@@ -5892,11 +5977,16 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             stats[k].status = fast ? 'fast_correct' : 'slow_correct';
             if (answerMs < stats[k].best_time) stats[k].best_time = answerMs;
         } else {
-            rb.combo = 0; rb.chain = 0;
-            raidLog(`❌ 不正解…（正解：${raidCorrectText(q)}）`, "info");
             stats[k].wrong_count++; stats[k].status = 'wrong';
-            if (eqSp("armor", "meikyo")) raidLog("🪞 明鏡の鎧がミスのダメージを防いだ！", "info");
-            else raidHurt(Math.max(1, RAID_WRONG_DAMAGE - Math.round(ringVal("miss"))), "");
+            if (q._preview) {   // 📘 予習問題：まちがえてもHP・コンボは減らない。正解と解説を見せる
+                raidLog(`📘 予習問題！ 正解は「${raidCorrectText(q)}」${q.explanation ? "\n💡 " + q.explanation : ""}`, "info");
+            } else {
+                if (eqSp("armor", "seii") && !rb.seiiUsed && rb.combo > 0) { rb.seiiUsed = true; raidLog("👑 覇王の聖衣がコンボを守った！", "info"); }
+                else { rb.combo = 0; rb.chain = 0; }
+                raidLog(`❌ 不正解…（正解：${raidCorrectText(q)}）`, "info");
+                if (eqSp("armor", "meikyo")) raidLog("🪞 明鏡の鎧がミスのダメージを防いだ！", "info");
+                else raidHurt(Math.max(1, RAID_WRONG_DAMAGE - Math.round(ringVal("miss"))), "");
+            }
         }
         localStorage.setItem('quiz_perf_stats_' + studentKey, JSON.stringify(stats));
         updateRaidMyUI();
@@ -5904,7 +5994,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         setTimeout(() => {
             if (!rb || rb.ended || rb.finishing) return;
             showRaidQuestion();      // 撤退するか戦闘不能になるまで、何問でも続く
-        }, isCorrect ? 750 : 1300);
+        }, isCorrect ? 750 : (q._preview ? 2600 : 1300));
     }
 
 
@@ -5921,7 +6011,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
              <div class="rh-p">💤 夜23時〜朝6時はボスが眠っていて戦えません。</div>`,
             `<div class="rh-h">🗡️ 戦い方</div>
              <div class="rh-p">問題に正解するとボスにダメージ！<b>4択</b>と<b>入力</b>から選べて、入力はダメージ<b>2.5倍</b>。</div>
-             <div class="rh-p">出るのは、<b>テストで解いたことがある範囲</b>だけ。まずはテストで範囲を広げよう。</div>
+             <div class="rh-p">出るのは<b>自分の学年まで</b>の問題。テストで解いたことがある範囲が中心で、まだの範囲は<b>📘予習問題</b>として出ます。</div>
              <table class="rh-table"><tr><th>あなたのHPが減るとき</th><th></th></tr>
                <tr><td>迷っている間（4択は5秒・入力は10秒ごと）</td><td>−3</td></tr>
                <tr><td>間違えたとき</td><td>−20</td></tr>
@@ -5947,6 +6037,20 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                <tr><td>対戦で勝つ</td><td>90%</td></tr></table>
              <div class="rh-p">⚔️ <b>剣</b>＝火力UP　🛡️ <b>鎧</b>＝ボスの攻撃を軽く<br>剣と鎧は<b>教科専用</b>。ボスの教科に合わせて付け替えよう！<br>💍 <b>指輪</b>はどの教科でも効く便利な効果。</div>
              <div class="rh-p">レア度は N・R・SR・SSR・<b>UR</b>。SSRとURには特別な効果！ 同じ装備が出ると<b>強化+1</b>（最大+5）。15回SR以上が出なかったら、次は<b>SR以上確定</b>。</div>`,
+            `<div class="rh-h">👑 ボスだけが持つお宝</div>
+             <div class="rh-imgs"><img src="images/ur_sword.webp" alt=""><img src="images/ur_armor.webp" alt=""></div>
+             <div class="rh-p">ボスにダメージを与えると、戦いのあとに<b>超レア</b>が手に入ることがあります。<b>たくさんダメージを与えた人ほどチャンスUP</b>（20,000ダメージで最大）。</div>
+             <table class="rh-table"><tr><th>お宝</th><th>最大の確率</th></tr>
+               <tr><td>🗡️ 覇王剣ペンギニオン（UR・全教科）</td><td>0.3%</td></tr>
+               <tr><td>🛡️ 覇王の聖衣（UR・全教科）</td><td>0.3%</td></tr>
+               <tr><td>🧪 魔導の秘薬（ペンギウスから）</td><td>1%</td></tr>
+               <tr><td>💎 虹の結晶（ペンギラスから）</td><td>1%</td></tr>
+               <tr><td>🗺️ 征服王の地図（ペンキングから）</td><td>1%</td></tr></table>`,
+            `<div class="rh-h">📘 予習問題</div>
+             <div class="rh-p">ボス戦では、<b>自分の学年の範囲</b>から問題が出ます。まだ解いたことのない範囲の問題は<b>「予習」</b>マークつき。</div>
+             <table class="rh-table"><tr><td>予習問題に正解</td><td>ダメージ×1.5</td></tr>
+               <tr><td>予習問題をまちがえた</td><td>HPもコンボも減らない</td></tr></table>
+             <div class="rh-p">レートが高い人ほど、予習問題が多く出ます。知らなくても損はしない。知っていれば大ダメージ！</div>`,
             `<div class="rh-h">🏆 報酬と称号</div>
              <div class="rh-p">ボスを倒すと、ダメージを与えた全員のレートが<b>+5〜+30</b>（たくさん攻撃した人ほど多い）。逃げられても半分もらえます。</div>
              <table class="rh-table"><tr><th>称号</th><th></th></tr>
@@ -5954,10 +6058,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                <tr><td>とどめを刺した</td><td>【最後の一撃】</td></tr>
                <tr><td>ダメージ1位</td><td>【レイドMVP】</td></tr></table>
              <div class="rh-p">ボス戦で<b>レートが下がることはありません</b>。気軽に挑戦しよう！</div>`,
-            `<div class="rh-h">❓ ？？？</div>
-             <img class="rh-silhouette" src="images/boss_xmas.webp" alt="">
-             <div class="rh-catch" style="color:#f0abfc;">特別な日に、特別なボスが現れるという……</div>
-             <div class="rh-p" style="text-align:center;">その姿を見た者は少ない。<br>倒した者には、その日だけの<b>限定の称号</b>が贈られるらしい。</div>`
+            `<div class="rh-h">🌈 季節限定のレアボス</div>
+             <div class="rh-imgs">${["newyear", "hina", "halloween", "xmas"].map(k => `<img class="rh-silhouette" style="width:22%;display:inline-block;margin:4px;" src="images/boss_${k}.webp" alt="">`).join("")}</div>
+             <div class="rh-catch" style="color:#f0abfc;">特別な日に、特別なボスが現れる……</div>
+             <div class="rh-p" style="text-align:center;">お正月・バレンタイン・ハロウィン・クリスマスなど、<b>1年に12回</b>。<br>倒すと、3教科すべてのレートが<b>+100</b>、<b>限定の称号</b>、<br>そしてその季節だけの<b>限定アイテム</b>が全員に！</div>`
         ];
     }
     function openRaidHelp(page) {
@@ -6004,6 +6108,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     const EQUIP_WEAPON_PCT = { N: 3, R: 6, SR: 12, SSR: 20 };     // 火力 +%
     const EQUIP_ARMOR_PCT  = { N: 5, R: 8, SR: 14, SSR: 20 };     // ボスの攻撃 −%
     const EQUIP_UR_POWER_PCT = 10;                                 // URの火力 +%
+    const EQUIP_UR_GEAR_PCT = 25;                                  // ボス限定のUR武器（火力）・UR鎧（軽減）：全教科
+    const EQUIP_LIM_POWER_PCT = 6;                                 // 限定アイテム：全教科で火力+6%（同じ季節のレアボスには2倍）
+    const EQUIP_SORT_ORDER = ["N", "R", "SR", "SSR", "LIM", "UR", "EX"];   // 一覧の並び（下ほど上に出す）
+    function rarLabel(r) { return { LIM: "限定", EX: "秘宝" }[r] || r; }
+    function rarCss(r) { return { LIM: "SSR", EX: "UR" }[r] || r; }      // 演出の色はSSR・URと同じ
     const EQUIP_MAX_LEVEL = 5;                                     // 強化+5まで（1段階ごとに元の効果の20%アップ）
     const EQUIP_PITY_LIMIT = 15;                                   // 15回連続でSR未満なら、次は必ずSR以上
     const EQUIP_DROP_TABLE = {                                     // 合計が宝箱の出る確率（%）
@@ -6092,6 +6201,19 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         u_fang:      { slot: "acc", rarity: "UR", name: "会心の牙",           emoji: "🦷", desc: "クリティカル率 +10%" },
         u_bell:      { slot: "acc", rarity: "UR", name: "早起きペンギンの鈴", emoji: "🔔", desc: "朝6〜8時の攻撃 ×1.5" }
     });
+    // 👑 ボスからだけ出るもの（宝箱には入らない）
+    Object.assign(EQUIP_MASTER, {
+        ur_sword:   { slot: "weapon", rarity: "UR", bossOnly: true, name: "覇王剣ペンギニオン", emoji: "🗡️", sp: "haou", desc: "連続正解ごとにダメージ+5%（最大+50%）。ミスでリセット" },
+        ur_armor:   { slot: "armor",  rarity: "UR", bossOnly: true, name: "覇王の聖衣",         emoji: "🛡️", sp: "seii", desc: "ボスの攻撃を受けるたびにHP+8。1回の戦闘で1度だけ、ミスしてもコンボが切れない" },
+        sr_potion:  { slot: "acc", rarity: "EX", bossOnly: true, name: "魔導の秘薬",   emoji: "🧪", desc: "1回の戦闘で、ボスの攻撃を3回まで無効にする" },
+        sr_crystal: { slot: "acc", rarity: "EX", bossOnly: true, name: "虹の結晶",     emoji: "💎", desc: "クリティカル率 +15%" },
+        sr_map:     { slot: "acc", rarity: "EX", bossOnly: true, name: "征服王の地図", emoji: "🗺️", desc: "予習問題のダメージ ×1.5 → ×3" }
+    });
+    Object.keys(RARE_BOSS_INFO).forEach(k => {
+        const info = RARE_BOSS_INFO[k];
+        EQUIP_MASTER[`lim_${k}`] = { slot: "acc", rarity: "LIM", bossOnly: true, season: k, name: info.lim, emoji: "🎁",
+                                    desc: `${info.season}限定ボス（${info.name}）では効果2倍` };
+    });
 
     function equipIconHtml(id) {
         const m = EQUIP_MASTER[id]; if (!m) return "";
@@ -6100,13 +6222,16 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function getEquipInv() { try { return JSON.parse(localStorage.getItem(`quiz_equip_inv_${studentKey}`) || "{}"); } catch (e) { return {}; } }
     function saveEquipInv(inv) { localStorage.setItem(`quiz_equip_inv_${studentKey}`, JSON.stringify(inv)); }
     function getEquipSlots() { try { return Object.assign({ weapon: "", armor: "", acc: "" }, JSON.parse(localStorage.getItem(`quiz_equip_slots_${studentKey}`) || "{}")); } catch (e) { return { weapon: "", armor: "", acc: "" }; } }
-    function saveEquipSlots(sl) { localStorage.setItem(`quiz_equip_slots_${studentKey}`, JSON.stringify(sl)); schedulePlayerSync(); }
+    function saveEquipSlots(sl) { localStorage.setItem(`quiz_equip_slots_${studentKey}`, JSON.stringify(sl)); schedulePlayerSync(); try { reportEquip(null); } catch (e) {} }
     function getEquipNew() { try { return JSON.parse(localStorage.getItem(`quiz_equip_new_${studentKey}`) || "[]"); } catch (e) { return []; } }
     function equipLevelMult(lv) { return 1 + 0.2 * Math.min(EQUIP_MAX_LEVEL, lv || 0); }
     function equipEffectText(id, lv) {
         const m = EQUIP_MASTER[id]; if (!m) return "";
         const k = equipLevelMult(lv);
         const subj = m.subject ? `【${SUBJECT_LABEL[m.subject]}専用】` : "";
+        if (m.bossOnly && m.slot === "weapon") return `【全教科】火力 +${Math.round(EQUIP_UR_GEAR_PCT * k)}% ／ ${m.desc}`;
+        if (m.bossOnly && m.slot === "armor") return `【全教科】ボスの攻撃 −${Math.round(EQUIP_UR_GEAR_PCT * k)}% ／ ${m.desc}`;
+        if (m.rarity === "LIM") return `火力 +${Math.round(EQUIP_LIM_POWER_PCT * k)}% ／ ${m.desc}`;
         if (m.slot === "weapon") return `${subj}火力 +${Math.round(EQUIP_WEAPON_PCT[m.rarity] * k)}%` + (m.desc ? ` ／ ${m.desc}` : "");
         if (m.slot === "armor") return `${subj}ボスの攻撃 −${Math.round((m.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[m.rarity]) * k)}%` + (m.desc && m.sp !== "teppeki" ? ` ／ ${m.desc}` : "");
         if (m.ring) { const t = RING_TYPES[m.ring]; return `${subj}${t.text(Math.round(t.vals[m.rarity] * k * 10) / 10)}`; }
@@ -6117,18 +6242,20 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const inv = getEquipInv(), sl = getEquipSlots();
         const b = { powerPct: 0, guardPct: 0, ur: "", weapon: null, armor: null, ring: null };
         const w = EQUIP_MASTER[sl.weapon], a = EQUIP_MASTER[sl.armor], c = EQUIP_MASTER[sl.acc];
-        if (w && inv[sl.weapon] !== undefined) b.weapon = { pct: EQUIP_WEAPON_PCT[w.rarity] * equipLevelMult(inv[sl.weapon]), subject: w.subject, sp: w.sp };
-        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[a.rarity]) * equipLevelMult(inv[sl.armor]), subject: a.subject, sp: a.sp };
+        if (w && inv[sl.weapon] !== undefined) b.weapon = { pct: (w.bossOnly ? EQUIP_UR_GEAR_PCT : EQUIP_WEAPON_PCT[w.rarity]) * equipLevelMult(inv[sl.weapon]), subject: w.subject, all: !w.subject, sp: w.sp };
+        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.bossOnly ? EQUIP_UR_GEAR_PCT : (a.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[a.rarity])) * equipLevelMult(inv[sl.armor]), subject: a.subject, all: !a.subject, sp: a.sp };
         if (c && inv[sl.acc] !== undefined) {
-            if (c.rarity === "UR") b.ur = sl.acc;
+            if (c.rarity === "UR" || c.rarity === "EX") b.ur = sl.acc;
+            else if (c.rarity === "LIM") b.lim = { season: c.season, pct: EQUIP_LIM_POWER_PCT * equipLevelMult(inv[sl.acc]) };
             else b.ring = { type: c.ring, val: RING_TYPES[c.ring].vals[c.rarity] * equipLevelMult(inv[sl.acc]) };
         }
         b.urPct = b.ur ? EQUIP_UR_POWER_PCT * equipLevelMult(inv[b.ur]) : 0;
+        b.limPct = b.lim ? b.lim.pct * (raidState && raidState.bossKey === b.lim.season ? 2 : 1) : 0;
         // 表示用（教科ボーナスなし）
         // 表示用：今のボスの教科に合わない剣・鎧は数えない（3教科ミックスは合わせて表示）
         const bossSubj = (raidState && raidState.subject && raidState.subject !== "mix") ? raidState.subject : "";
-        const on = part => part && (!bossSubj || part.subject === bossSubj);
-        b.powerPct = Math.round((on(b.weapon) ? b.weapon.pct : 0) + b.urPct);
+        const on = part => part && (part.all || !bossSubj || part.subject === bossSubj);
+        b.powerPct = Math.round((on(b.weapon) ? b.weapon.pct : 0) + b.urPct + b.limPct);
         b.guardPct = Math.min(60, Math.round(on(b.armor) ? b.armor.pct : 0));
         return b;
     }
@@ -6137,8 +6264,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!raidState) return "";
         return raidState.subject === "mix" ? ((rb && rb.current && rb.current._raidSubject) || "") : raidState.subject;
     }
-    function eqMatch(part, subj) { return part && part.subject && part.subject === (subj || curRaidSubject()) ? 1 : 0; }
-    function eqPowerPct(subj) { const e = rb && rb.equip; if (!e) return 0; return (e.weapon ? e.weapon.pct * eqMatch(e.weapon, subj) : 0) + (e.urPct || 0); }
+    function eqMatch(part, subj) { return part && (part.all || (part.subject && part.subject === (subj || curRaidSubject()))) ? 1 : 0; }
+    function eqPowerPct(subj) { const e = rb && rb.equip; if (!e) return 0; return (e.weapon ? e.weapon.pct * eqMatch(e.weapon, subj) : 0) + (e.urPct || 0) + (e.limPct || 0); }
     function eqGuardPct(subj) { const e = rb && rb.equip; if (!e || !e.armor) return 0; return Math.min(60, e.armor.pct * eqMatch(e.armor, subj)); }
     function ringVal(type) { const e = rb && rb.equip; if (!e || !e.ring || e.ring.type !== type) return 0; return e.ring.val; }
     function eqSp(part, sp, subj) { const e = rb && rb.equip; return !!(e && e[part] && e[part].sp === sp && eqMatch(e[part], subj)); }
@@ -6164,7 +6291,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         }
         pity = EQUIP_RARITY_ORDER.indexOf(rarity) >= 2 ? 0 : pity + 1;
         localStorage.setItem(`quiz_equip_pity_${studentKey}`, String(pity));
-        const candidates = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === rarity);
+        const candidates = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === rarity && !EQUIP_MASTER[id].bossOnly);
         const id = candidates[Math.floor(Math.random() * candidates.length)];
         // その場で持ち物に入れる（宝箱を開けずに進んでも失われない）
         const inv = getEquipInv();
@@ -6178,7 +6305,76 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const sl = getEquipSlots();
         if (!sl[EQUIP_MASTER[id].slot]) { sl[EQUIP_MASTER[id].slot] = id; saveEquipSlots(sl); }
         schedulePlayerSync();
+        reportEquip({ id, result }, kind === "battle" ? "対戦の勝利" : "テスト");
         return { id, rarity, result, level: inv[id] };
+    }
+    // 👑 ボス戦の報酬で手に入れる（宝箱の天井には数えない）
+    function giveBossItem(id, source) {
+        const m = EQUIP_MASTER[id]; if (!m || !studentKey) return null;
+        const inv = getEquipInv();
+        let result = "new";
+        if (inv[id] === undefined) inv[id] = 0;
+        else if (inv[id] < EQUIP_MAX_LEVEL) { inv[id]++; result = "levelup"; }
+        else result = "max";
+        saveEquipInv(inv);
+        if (result === "new") { const nw = getEquipNew(); nw.push(id); localStorage.setItem(`quiz_equip_new_${studentKey}`, JSON.stringify(nw)); }
+        const sl = getEquipSlots();
+        if (!sl[m.slot]) { sl[m.slot] = id; saveEquipSlots(sl); }
+        schedulePlayerSync();
+        reportEquip({ id, result }, source);
+        return { id, rarity: m.rarity, result, level: inv[id], boss: true };
+    }
+    // レイドの結果1件ぶんのドロップ（受け取りは1回だけ）
+    function rollRaidDrops(r) {
+        const dmg = Number(r.dmg) || 0;
+        if (dmg <= 0) return [];
+        const out = [], info = RARE_BOSS_INFO[r.bossKey];
+        const bossName = info ? info.name : ((RAID_BOSS_VIEW[r.bossKey] && r.bossName) || "レイドボス");
+        const k = Math.min(1, dmg / BOSS_DROP_FULL_DMG);
+        if (info && r.status === "defeated") out.push(giveBossItem(`lim_${r.bossKey}`, `${info.season}限定ボス（確定）`));
+        if (!info && BOSS_EX_DROP[r.bossKey] && Math.random() < BOSS_EX_RATE * k) out.push(giveBossItem(BOSS_EX_DROP[r.bossKey], "レイドの超レア"));
+        if (Math.random() < BOSS_UR_GEAR_RATE * k) out.push(giveBossItem("ur_sword", "レイドの超レア"));
+        if (Math.random() < BOSS_UR_GEAR_RATE * k) out.push(giveBossItem("ur_armor", "レイドの超レア"));
+        return out.filter(Boolean);
+    }
+    // 📮 先生用の記録（ドロップログ・装備状況）
+    function equipSummary() {
+        const inv = getEquipInv(), sl = getEquipSlots();
+        const sm = { total: 0, N: 0, R: 0, SR: 0, SSR: 0, UR: 0, LIM: 0, EX: 0 };
+        const rare = [];
+        Object.keys(inv).forEach(id => {
+            const m = EQUIP_MASTER[id]; if (!m) return;
+            sm.total++; sm[m.rarity] = (sm[m.rarity] || 0) + 1;
+            if (["UR", "LIM", "EX"].includes(m.rarity)) rare.push(`${m.name}${inv[id] ? "+" + inv[id] : ""}（${rarLabel(m.rarity)}）`);
+        });
+        const nm = id => EQUIP_MASTER[id] ? EQUIP_MASTER[id].name + (inv[id] ? "+" + inv[id] : "") : "";
+        sm.weapon = nm(sl.weapon); sm.armor = nm(sl.armor); sm.acc = nm(sl.acc);
+        sm.rare = rare.join("、");
+        sm.pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
+        return sm;
+    }
+    let equipReportTimer = null;
+    function reportEquip(drop, source) {
+        if (!studentKey || !studentId || typeof GAS_WEB_APP_URL === "undefined") return;
+        const send = (withDrop) => {
+            try {
+                const params = new URLSearchParams();
+                params.append('action', 'equip_report');
+                params.append('studentId', studentId); params.append('studentName', studentName || "");
+                params.append('grade', studentCampus || "");
+                if (withDrop) {
+                    const m = EQUIP_MASTER[withDrop.id] || {};
+                    params.append('itemId', withDrop.id); params.append('itemName', m.name || "");
+                    params.append('rarity', rarLabel(m.rarity || "")); params.append('source', source || "");
+                    params.append('result', withDrop.result === "levelup" ? "強化" : (withDrop.result === "max" ? "最大のため変化なし" : "新しく入手"));
+                }
+                params.append('summary', JSON.stringify(equipSummary()));
+                fetch(GAS_WEB_APP_URL, { method: 'POST', body: params }).catch(() => {});
+            } catch (e) {}
+        };
+        if (drop) { send(drop); return; }
+        clearTimeout(equipReportTimer);                // 装備の付け替えは、まとめて5秒後に1回だけ
+        equipReportTimer = setTimeout(() => send(null), 5000);
     }
 
     // 🎁 宝箱はポップアップの順番待ちに入れる（称号のあとに出る）
@@ -6196,11 +6392,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         currentDrop = drop; dropStage = "closed";
         const m = EQUIP_MASTER[drop.id];
         const el = document.getElementById('drop-chest-popup');
-        el.className = 'drop-popup rar-' + m.rarity + (["SR", "SSR", "UR"].includes(m.rarity) ? ' glow-' + m.rarity : '');
+        el.className = 'drop-popup rar-' + rarCss(m.rarity) + (["SR", "SSR", "UR"].includes(rarCss(m.rarity)) ? ' glow-' + rarCss(m.rarity) : '');
         const img = document.getElementById('dp-chest');
         img.style.display = ''; document.getElementById('dp-chest-fb').style.display = 'none';
         img.src = "images/chest_closed.webp";
-        document.getElementById('dp-title').innerText = "🎁 宝箱を手に入れた！";
+        document.getElementById('dp-title').innerText = drop.boss ? "👑 ボスの宝箱を手に入れた！" : "🎁 宝箱を手に入れた！";
         el.style.display = 'flex';
     }
     function openDropChest() {
@@ -6209,24 +6405,24 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const drop = currentDrop, m = EQUIP_MASTER[drop.id];
         const el = document.getElementById('drop-chest-popup');
         el.classList.add('shaking');
-        if (navigator.vibrate) navigator.vibrate(m.rarity === "UR" ? [60, 40, 60, 40, 200] : [40, 30, 80]);
+        if (navigator.vibrate) navigator.vibrate(rarCss(m.rarity) === "UR" ? [60, 40, 60, 40, 200] : [40, 30, 80]);
         setTimeout(() => {   // 開いた宝箱に切り替え → アイテムが飛び出す
             el.classList.remove('shaking');
             const img = document.getElementById('dp-chest');
             if (img.style.display !== 'none') img.src = "images/chest_open.webp";
             document.getElementById('dp-item-icon').innerHTML = equipIconHtml(drop.id);
             el.classList.add('opened');
-            document.getElementById('dp-title').innerText = m.rarity === "UR" ? "🌈 超レア！！" : (m.rarity === "SSR" ? "✨ 大当たり！" : "🎁 GET！");
-            if (["SSR", "UR"].includes(m.rarity)) { const f = document.createElement('div'); f.className = 'rb-flash'; fxTemp(f, null, 500); }
+            document.getElementById('dp-title').innerText = m.rarity === "LIM" ? "🎁 限定アイテム！" : (rarCss(m.rarity) === "UR" ? "🌈 超レア！！" : (m.rarity === "SSR" ? "✨ 大当たり！" : "🎁 GET！"));
+            if (["SSR", "UR"].includes(rarCss(m.rarity))) { const f = document.createElement('div'); f.className = 'rb-flash'; fxTemp(f, null, 500); }
             setTimeout(() => { showDropInfo(drop); el.classList.add('revealed'); dropStage = "revealed"; }, 1000);
         }, 800);
     }
     let revealItemId = null;
     function showDropInfo(drop) {
         const m = EQUIP_MASTER[drop.id]; revealItemId = drop.id;
-        document.getElementById('drop-rarity').innerText = m.rarity === "UR" ? "★ UR ★" : m.rarity;
+        document.getElementById('drop-rarity').innerText = ["UR", "EX"].includes(m.rarity) ? `★ ${rarLabel(m.rarity)} ★` : rarLabel(m.rarity);
         document.getElementById('drop-name').innerText = m.name;
-        document.getElementById('drop-slot').innerText = EQUIP_SLOTS[m.slot] + (m.subject ? `（${SUBJECT_LABEL[m.subject]}専用）` : "");
+        document.getElementById('drop-slot').innerText = EQUIP_SLOTS[m.slot] + (m.subject ? `（${SUBJECT_LABEL[m.subject]}専用）` : (m.bossOnly && m.slot !== 'acc' ? '（全教科）' : ''));
         document.getElementById('drop-effect').innerText = equipEffectText(drop.id, drop.level);
         document.getElementById('drop-level').innerText = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" : "🆕 NEW!");
         document.getElementById('drop-equip-btn').style.display = getEquipSlots()[m.slot] === drop.id ? 'none' : 'block';
@@ -6277,6 +6473,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (b.armor && b.armor.sp && b.armor.sp !== "teppeki") sp.push("🛡️ " + EQUIP_MASTER[sl.armor].desc);
         if (b.ring) sp.push("💍 " + RING_TYPES[b.ring.type].text(Math.round(b.ring.val * 10) / 10));
         if (b.ur) sp.push("💍 " + EQUIP_MASTER[b.ur].desc);
+        if (b.lim) sp.push("🎁 " + EQUIP_MASTER[sl.acc].desc);
         const subjs = ["weapon", "armor", "acc"].map(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject).filter(Boolean);
         document.getElementById('equip-total').innerHTML = `火力 <b>+${b.powerPct}%</b>　ボスの攻撃 <b>−${b.guardPct}%</b>` +
             (sp.length ? `<br>${sp.join("<br>")}` : "") +
@@ -6286,13 +6483,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                            return off.length ? `<br><span style="color:#f87171;font-weight:bold;">⚠️ 今のボスは${SUBJECT_LABEL[raidState.subject]}。${off.join("・")}は効果なし</span>` : ""; })()
                 : "");
         const ids = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].slot === equipTab)
-            .sort((a, b2) => EQUIP_RARITY_ORDER.indexOf(EQUIP_MASTER[b2].rarity) - EQUIP_RARITY_ORDER.indexOf(EQUIP_MASTER[a].rarity));
+            .sort((a, b2) => EQUIP_SORT_ORDER.indexOf(EQUIP_MASTER[b2].rarity) - EQUIP_SORT_ORDER.indexOf(EQUIP_MASTER[a].rarity));
         document.getElementById('equip-list').innerHTML = ids.map(id => {
             const m = EQUIP_MASTER[id], have = inv[id] !== undefined;
-            if (!have) return `<div class="equip-item locked rar-${m.rarity}"><div class="ei-icon">❔</div><div class="ei-rar">${m.rarity}</div><div>？？？</div></div>`;
+            if (!have) return `<div class="equip-item locked rar-${m.rarity}"><div class="ei-icon">❔</div><div class="ei-rar">${rarLabel(m.rarity)}</div><div>？？？</div>${m.season ? `<div class="ei-season">${RARE_BOSS_INFO[m.season].season}限定ボス</div>` : (m.bossOnly ? '<div class="ei-season">ボスから超レア</div>' : '')}</div>`;
             return `<div class="equip-item rar-${m.rarity} ${sl[m.slot] === id ? 'equipped' : ''}" onclick="equipItem('${id}'); renderEquipModal();">
                 ${nw.includes(id) ? '<span class="ei-new">NEW</span>' : ''}
-                <div class="ei-icon">${equipIconHtml(id)}</div><div class="ei-rar">${m.rarity}${m.subject ? ` <span class="ei-subj subj-${m.subject}">${SUBJECT_LABEL[m.subject]}</span>` : ""}</div>
+                <div class="ei-icon">${equipIconHtml(id)}</div><div class="ei-rar">${rarLabel(m.rarity)}${m.subject ? ` <span class="ei-subj subj-${m.subject}">${SUBJECT_LABEL[m.subject]}</span>` : ""}</div>
                 <div>${m.name}${inv[id] ? ` <span class="ei-lv">+${inv[id]}</span>` : ""}</div>
                 <div class="ei-desc">${equipEffectText(id, inv[id])}</div>
                 ${sl[m.slot] === id ? '<div style="color:#22c55e;font-weight:bold;">装備中</div>' : ''}</div>`;
@@ -6354,12 +6551,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (eqSp("weapon", "haisui") && rb.myHp <= 30) { dmg *= 1.8; tags.push("背水×1.8"); }
         if (eqSp("weapon", "sougeki") && Math.random() < 0.2) { dmg *= 2; tags.push("双撃！"); }
         if (eq.ur === "u_tome" && raidState.subject === "mix") { dmg *= 1.5; tags.push("全知の書×1.5"); }
+        if (eqSp("weapon", "haou") && rb.chain > 0) { const c = Math.min(50, rb.chain * 5); dmg *= 1 + c / 100; tags.push(`覇王+${c}%`); }
+        if (q._preview) { const pm = eq.ur === "sr_map" ? 3 : 1.5; dmg *= pm; tags.push(`予習×${pm}`); }
         if (eq.ur === "u_ring" && rb.chain > 0) { const c = Math.min(50, rb.chain * 5); dmg *= 1 + c / 100; tags.push(`連鎖+${c}%`); }
         if (eq.ur === "u_greatsword" && raidState.hp <= raidState.maxHp * 0.1) { dmg *= 2; tags.push("断罪×2"); }
         if (eq.ur === "u_bell") { const h = new Date().getHours(); if (h >= 6 && h < 8) { dmg *= 1.5; tags.push("早起き×1.5"); } }
         let crit = "";
         const r = Math.random();
-        const critRate = 0.10 + (eq.ur === "u_fang" ? 0.10 : 0) + ringVal("crit", qs) / 100;
+        const critRate = 0.10 + (eq.ur === "u_fang" ? 0.10 : 0) + (eq.ur === "sr_crystal" ? 0.15 : 0) + ringVal("crit", qs) / 100;
         if (r < 0.01) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
         else if (r < 0.01 + critRate) { dmg *= 3; crit = "crit"; tags.push("クリティカル×3"); }
         return { dmg: Math.round(dmg), crit, tags };
@@ -6403,7 +6602,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 }, 40);
             }
             // 効いた倍率のバッジ（大きいものだけ）
-            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知/.test(t)).slice(0, 4);
+            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習/.test(t)).slice(0, 4);
             if ((big || crit) && badges.length) {
                 const bx = document.createElement('div'); bx.className = 'dmg-badges';
                 bx.innerHTML = badges.map((t, i) => `<span style="animation-delay:${0.12 * i}s">${t}</span>`).join("");
