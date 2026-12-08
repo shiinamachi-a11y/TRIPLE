@@ -1198,6 +1198,30 @@ body {
 .dp-scene.g-dark .dp-scene-fg { filter:brightness(0.35); transition:filter 0.4s; }
 @keyframes gShake { 0%,100% { transform:translate(-50%,-50%); } 25% { transform:translate(calc(-50% - 4px),calc(-50% + 2px)); } 75% { transform:translate(calc(-50% + 4px),calc(-50% - 2px)); } }
 @keyframes gZoom { 0% { transform:translate(-50%,-50%) scale(1.08); } 100% { transform:translate(-50%,-50%) scale(1); } }
+.tut { position:fixed; inset:0; z-index:9400; }
+.tut-block { position:absolute; inset:0; background:rgba(2,6,23,0.78); }
+.tut.spot .tut-block { background:transparent; }
+.tut-ring { display:none; position:absolute; border-radius:16px; border:3px solid #fde047; box-shadow:0 0 0 9999px rgba(2,6,23,0.72), 0 0 22px #fde047; pointer-events:none; animation: tutRing 1.1s ease-in-out infinite; }
+.tut.spot .tut-ring { display:block; }
+@keyframes tutRing { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+.tut-hand { display:none; position:absolute; font-size:44px; pointer-events:none; animation: tutHand 0.9s ease-in-out infinite; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6)); z-index:3; }
+@keyframes tutHand { 0%,100% { transform:translate(0,0); } 50% { transform:translate(-6px,-10px); } }
+.tut-panel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(92vw,380px); background:linear-gradient(160deg,#1e1b4b,#0f172a); border:2px solid #fde047; border-radius:18px; padding:18px 16px; color:#fff; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.6); z-index:2; }
+.tut.spot .tut-panel { transform:translate(-50%,0); }
+.tut-panel h3 { margin:0 0 8px; color:#fde047; font-size:1.2rem; }
+.tut-panel p { margin:6px 0; line-height:1.6; font-size:0.95rem; }
+.tut-panel .btn { margin-top:10px; }
+.tut-go { background:linear-gradient(135deg,#f59e0b,#ef4444) !important; color:#fff !important; font-weight:900; animation: tutPulse 1s ease-in-out infinite; }
+@keyframes tutPulse { 0%,100% { box-shadow:0 0 0 0 rgba(250,204,21,0.7); } 50% { box-shadow:0 0 0 10px rgba(250,204,21,0); } }
+.tut-q { font-size:1.6rem; font-weight:900; margin:10px 0 12px; }
+.tut-ans { width:100%; margin:6px 0 !important; opacity:0.45; }
+.tut-ans.glow { opacity:1; border:2px solid #fde047 !important; box-shadow:0 0 14px #fde047, 0 0 30px rgba(250,204,21,0.5) !important; animation: tutPulse 1s ease-in-out infinite; position:relative; }
+.tut-ans.ok { background:linear-gradient(135deg,#059669,#10b981) !important; color:#fff !important; opacity:1; }
+.tut-ans.shake { animation: gShakeX 0.3s linear; }
+@keyframes gShakeX { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+.tut-rate { font-size:1.5rem; font-weight:900; margin:10px 0; }
+.tut-rate b { color:#4ade80; }
+.tut-step { font-size:0.75rem; color:#94a3b8; }
 .item-zoom { position:fixed; inset:0; z-index:9100; background:rgba(2,6,23,0.93); display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:16px 0; }
 .iz-card { width:min(88vw,340px); text-align:center; color:#fff; }
 .iz-rarity { font-weight:900; font-size:1.3rem; color:var(--rc,#fff); text-shadow:0 0 10px var(--rc,#fff); }
@@ -2506,8 +2530,8 @@ body {
     }
 
     // ==================== 🏅 メダル（ガチャ用） ====================
-    // その月の最高レートが 1600・1700・1800… を初めて越えるたびに、教科ごとに1枚。新しいランクに届いたらさらに+1枚
-    const MEDAL_STEP = 100;
+    // その月の最高レートが 1550・1600・1650… を初めて越えるたびに、教科ごとに1枚。新しいランクに届いたらさらに+1枚
+    const MEDAL_STEP = 50;
     const GACHA_COST = 1;
     function getMedalCount() {
         return Math.max(0, parseInt(localStorage.getItem(`quiz_medal_earned_${studentKey}`) || '0') - parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0'));
@@ -3154,7 +3178,8 @@ body {
             stopLoadingTips();
             getMissionProgress(); 
             if (!resumed && titleQueue.length > 0) showNextTitleFromQueue(); // ログイン時に獲得した称号（月間王者など）を表示
-            if (!resumed) checkRaidOnLaunch(); // ⚔️ レイドボスが出ていれば警告演出
+            if (!resumed && needTutorial()) startTutorial();   // 🔰 はじめてのログイン：チュートリアル
+            else if (!resumed) checkRaidOnLaunch(); // ⚔️ レイドボスが出ていれば警告演出
         } catch (error) { alert("問題データの同期に失敗しました。"); console.error(error); hideAllScreens(); document.getElementById('login-screen').style.display = 'block'; stopLoadingTips(); }
     }
 
@@ -6180,7 +6205,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
              <table class="rh-table"><tr><th>宝箱が出るとき</th><th>確率</th></tr>
                <tr><td>テストを10問＋復習タイムまでやり切る</td><td>60%</td></tr>
                <tr><td>対戦で勝つ</td><td>90%</td></tr>
-               <tr><td>🎰 メダルガチャ（今月の最高レートが100上がるごと・ランクアップでメダル1枚）</td><td>100%</td></tr></table>
+               <tr><td>🎰 メダルガチャ（今月の最高レートが50上がるごと・ランクアップでメダル1枚）</td><td>100%</td></tr></table>
              <div class="rh-p">⚔️ <b>剣</b>＝火力UP　🛡️ <b>鎧</b>＝ボスの攻撃を軽く<br>剣と鎧は<b>教科専用</b>。ボスの教科に合わせて付け替えよう！<br>💍 <b>指輪</b>はどの教科でも効く便利な効果。</div>
              <div class="rh-p">レア度は N・R・SR・SSR・<b>UR</b>。SSRとURには特別な効果！ 同じ装備が出ると<b>強化+1</b>（最大+5）。15回SR以上が出なかったら、次は<b>SR以上確定</b>。</div>`,
             `<div class="rh-h">👑 ボスだけが持つお宝</div>
@@ -6422,11 +6447,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     // 🎲 ドロップ抽選（テスト：10問＋復習タイムまで終えたとき／対戦：勝ったときだけ）
-    function rollEquipDrop(kind, forceHigh) {
+    function rollEquipDrop(kind, forceHigh, forceRarity) {
         const table = EQUIP_DROP_TABLE[kind]; if (!table || !studentKey) return null;
         const total = Object.values(table).reduce((a, b) => a + b, 0);
         const r = Math.random() * 100;
-        if (r >= total) return null;                       // 宝箱なし
+        if (r >= total && !forceRarity) return null;       // 宝箱なし
         let pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
         let rarity = "N", acc = 0;
         const rr = Math.random() * total;
@@ -6436,6 +6461,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             let x = Math.random() * hiTotal; rarity = "SR";
             for (const k of hi) { x -= table[k]; if (x < 0) { rarity = k; break; } }
         }
+        if (forceRarity) rarity = forceRarity;
         pity = EQUIP_RARITY_ORDER.indexOf(rarity) >= 2 ? 0 : pity + 1;
         localStorage.setItem(`quiz_equip_pity_${studentKey}`, String(pity));
         const candidates = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === rarity && !EQUIP_MASTER[id].bossOnly);
@@ -6577,21 +6603,21 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function gachaSceneStart(d) {
         const target = Math.max(0, GACHA_CHEST_TIERS.indexOf(d.rarity));
         d.target = target;
-        d.bg = target >= 2 && Math.random() < GACHA_GOLD_BG_RATE ? "gold" : "blue";
+        d.bg = !d.tut && target >= 2 && Math.random() < GACHA_GOLD_BG_RATE ? "gold" : "blue";
         // 最初の宝箱の色：中身のレア度以下からランダム（例：中身がRなら銅か銀）
         const w = GACHA_START_WEIGHT.slice(0, target + 1), sum = w.reduce((a, b) => a + b, 0);
         let r = Math.random() * sum, t = 0;
         while (t < target && (r -= w[t]) > 0) t++;
-        d.tier = t;
-        d.feint = target >= 3 && Math.random() < 0.35;   // SSR・URはときどきフェイント
+        d.tier = d.tut ? 0 : t;   // チュートリアルは銅の宝箱から
+        d.feint = !d.tut && target >= 3 && Math.random() < 0.35;   // SSR・URはときどきフェイント
         // 使うコマを先に読みこんでおく
-        for (let k = t; k <= target; k++) for (let n = 1; n <= 9; n++) {
+        for (let k = d.tier; k <= target; k++) for (let n = 1; n <= 9; n++) {
             if (n >= 7 && !gfHasOpen(d, k)) continue;
-            if (n <= 2 && k !== t) continue;
+            if (n <= 2 && k !== d.tier) continue;
             const im = new Image(); im.src = gfSrc(d, k, n);
         }
         const sc = document.getElementById('dp-scene'); sc.className = 'dp-scene';
-        gachaFrame(gfSrc(d, t, 1));
+        gachaFrame(gfSrc(d, d.tier, 1));
         if (d.bg === "gold") { gachaFlash("#fde047", 700); if (navigator.vibrate) navigator.vibrate([40, 40, 80]); }
         d.gstage = "empty";
         dropStage = "closed";
@@ -6613,7 +6639,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             return;
         }
         if (d.tier < d.target) {   // 色が上がる（ときどき2段とび）
-            const up = Math.min(d.target, d.tier + (d.target - d.tier >= 2 && Math.random() < 0.25 ? 2 : 1));
+            const up = Math.min(d.target, d.tier + (!d.tut && d.target - d.tier >= 2 && Math.random() < 0.25 ? 2 : 1));
             const feint = d.feint && up === d.target && gfHasOpen(d, d.tier);
             if (feint) d.feint = false;
             const steps = [
@@ -6671,6 +6697,145 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             if (["SSR", "UR"].includes(rarCss(m.rarity))) { const f = document.createElement('div'); f.className = 'rb-flash'; fxTemp(f, null, 500); }
             setTimeout(() => { showDropInfo(drop); el.classList.add('revealed'); dropStage = "revealed"; }, 1000);
         }, 800);
+    }
+
+    // ==================== 🔰 はじめてのチュートリアル ====================
+    // テスト1問（正解を光らせて誘導）→ レート+1 → トップ → ガチャ（無料・SR確定・銅から昇格）
+    const TUT_KEY = () => `quiz_tutorial_done_${studentKey}`;
+    function needTutorial() {
+        if (!studentKey || localStorage.getItem(TUT_KEY())) return false;
+        let st = {}; try { st = JSON.parse(localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}'); } catch (e) {}
+        if (Object.keys(st).length > 0) { localStorage.setItem(TUT_KEY(), "1"); return false; }   // もう遊んだことがある生徒は出さない
+        return true;
+    }
+    let tutQ = null, tutStage = "";
+    function tutEl() { return document.getElementById('tut'); }
+    function tutPanel(html) { const p = document.getElementById('tut-panel'); p.innerHTML = html; p.style.display = 'block'; }
+    function tutPickQuestion() {
+        const pool = (allQuizData.english_word_1 || []).filter(q => q.type === "en_to_ja");
+        const easy = pool.filter(q => /Stage 1|ステージ ?1|\(1|小4-4|小4/.test(q.section || ""));
+        const src = easy.length >= 4 ? easy : pool;
+        if (src.length < 4) return isElem() ? { question: "山", choices: ["やま", "かわ", "うみ", "そら"], correct: 0 } : { question: "apple", choices: ["りんご", "みかん", "ぶどう", "もも"], correct: 0 };
+        const q = src[Math.floor(Math.random() * src.length)];
+        const others = Array.from(new Set(src.map(x => x.correctText).filter(t => t !== q.correctText)));
+        for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+        const choices = [q.correctText, ...others.slice(0, 3)];
+        for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+        return { question: q.question, choices, correct: choices.indexOf(q.correctText) };
+    }
+    function startTutorial() {
+        const t = tutEl(); t.className = 'tut'; t.style.display = 'block';
+        document.getElementById('tut-hand').style.display = 'none';
+        document.getElementById('tut-block').onclick = null;
+        tutStage = "welcome";
+        tutPanel(`<div class="tut-step">チュートリアル 1/3</div><h3>🐧 TRIPLE へようこそ！</h3>
+            <p>まずは使い方を体験してみよう。<br>テストで正解すると<b>レート</b>が上がるよ。</p>
+            <button class="btn tut-go" onclick="tutStartTest()">📝 テストをしてみる</button>`);
+    }
+    function tutStartTest() {
+        tutQ = tutPickQuestion(); tutStage = "quiz";
+        const sub = subjName("english");
+        const rate = parseInt(localStorage.getItem(`quiz_rate_english_${studentKey}`) || '1500');
+        tutPanel(`<div class="tut-step">チュートリアル 1/3　${sub}テスト 1 / 1 問目</div>
+            <div style="font-size:0.85rem;color:#94a3b8;">📈 現在の${sub}レート: ${rate}</div>
+            <div class="tut-q">${tutQ.question}</div>
+            <p style="font-size:0.85rem;color:#fde047;">${isElem() ? "読みを選んでね。" : "意味を選んでね。"}光っている答えをタップ！</p>
+            ${tutQ.choices.map((c, i) => `<button class="btn ans-btn tut-ans${i === tutQ.correct ? ' glow' : ''}" id="tut-a${i}" onclick="tutAnswer(${i})">${i + 1}. ${c}</button>`).join("")}`);
+        const hand = document.getElementById('tut-hand');
+        setTimeout(() => {
+            const b = document.getElementById('tut-a' + tutQ.correct); if (!b || tutStage !== "quiz") return;
+            const r = b.getBoundingClientRect();
+            hand.style.left = (r.right - 52) + 'px'; hand.style.top = (r.top + r.height / 2 - 6) + 'px'; hand.style.display = 'block';
+        }, 60);
+    }
+    function tutAnswer(i) {
+        if (tutStage !== "quiz") return;
+        const b = document.getElementById('tut-a' + i);
+        if (i !== tutQ.correct) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }   // 光っている答えだけ進める
+        tutStage = "rate";
+        document.getElementById('tut-hand').style.display = 'none';
+        b.classList.remove('glow'); b.classList.add('ok');
+        const overlay = document.getElementById('correct-overlay'); if (overlay) { overlay.style.display = 'flex'; setTimeout(() => { overlay.style.display = 'none'; }, 500); }
+        if (navigator.vibrate) navigator.vibrate(15);
+        // レートを1上げる（英語／小学生は国語＝漢字）
+        const before = parseInt(localStorage.getItem(`quiz_rate_english_${studentKey}`) || '1500'), after = before + 1;
+        localStorage.setItem(`quiz_rate_english_${studentKey}`, String(after));
+        try { updateMySeasonPeak("english", after); } catch (e) {}
+        try { sendRateToSpreadsheet("english", after, 1, "チュートリアル"); } catch (e) {}
+        try { const me = allStudentsList.find(st => st.id === studentId); if (me) me.englishRate = after; updateAllStudentBadges(); } catch (e) {}
+        setTimeout(() => {
+            tutPanel(`<div class="tut-step">チュートリアル 1/3</div><h3>⭕ 正解！</h3>
+                <div class="tut-rate">${subjName("english")}レート ${before} → <b>${after}</b></div>
+                <p>本番は<b>10問</b>。正解が多いほど、速いほどレートが上がるよ。<br>今月の最高レートが<b>${MEDAL_STEP}上がるごと</b>に、ガチャのメダルがもらえるよ。</p>
+                <button class="btn tut-go" onclick="tutToTop()">🏠 トップページに戻る</button>`);
+        }, 700);
+    }
+    // 画面の一部だけを光らせて、そこだけタップできるようにする
+    function tutSpot(el, html, onTap, panelPos) {
+        const t = tutEl(); t.className = 'tut spot';
+        const r = el.getBoundingClientRect(), pad = 8;
+        const ring = document.getElementById('tut-ring');
+        ring.style.left = (r.left - pad) + 'px'; ring.style.top = (r.top - pad) + 'px';
+        ring.style.width = (r.width + pad * 2) + 'px'; ring.style.height = (r.height + pad * 2) + 'px';
+        ring.style.borderRadius = getComputedStyle(el).borderRadius === "50%" ? "50%" : "16px";
+        const hand = document.getElementById('tut-hand');
+        hand.style.left = (r.left + r.width / 2 - 14) + 'px'; hand.style.top = (r.bottom - 6) + 'px';
+        if (r.bottom + 50 > window.innerHeight) hand.style.top = (r.top - 50) + 'px';
+        hand.style.display = 'block';
+        tutPanel(html);
+        const p = document.getElementById('tut-panel');
+        p.style.top = panelPos === "top" ? "18%" : "auto"; p.style.bottom = panelPos === "top" ? "auto" : "auto";
+        if (panelPos !== "top") { p.style.top = Math.max(16, r.top - 190) + 'px'; }
+        document.getElementById('tut-block').onclick = (e) => {
+            const rr = el.getBoundingClientRect();
+            if (e.clientX >= rr.left - pad && e.clientX <= rr.right + pad && e.clientY >= rr.top - pad && e.clientY <= rr.bottom + pad) onTap();
+        };
+    }
+    function tutToTop() {
+        tutStage = "fab";
+        hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block';
+        window.scrollTo(0, 0);
+        const fab = document.getElementById('gacha-fab');
+        setTimeout(() => {
+            tutSpot(fab, `<div class="tut-step">チュートリアル 2/3</div><h3>🎁 ガチャを引いてみよう</h3>
+                <p>右下の<b>宝箱</b>がガチャのボタンだよ。<br>タップしてみよう！</p>`, () => { tutStage = "spin"; openGacha(); setTimeout(tutToSpin, 450); }, "mid");
+        }, 150);
+    }
+    function tutToSpin() {
+        const btn = document.getElementById('gacha-spin1');
+        btn.scrollIntoView({ block: "center" });
+        setTimeout(() => {
+            tutSpot(btn, `<div class="tut-step">チュートリアル 2/3</div><h3>🎰 今回は無料！</h3>
+                <p>「<b>単発</b>」をタップしよう。<br>宝箱が出たら、<b>タップするたびに色が変わるか開く</b>よ。</p>`, tutSpin, "top");
+        }, 350);
+    }
+    function tutSpin() {
+        if (tutStage !== "spin") return;
+        tutStage = "gacha";
+        tutEl().style.display = 'none';
+        const d = rollEquipDrop("gacha", false, "SR");   // 🎁 チュートリアルはSR確定（メダルは使わない）
+        if (!d) { tutFinish(); return; }
+        d.tut = true;
+        schedulePlayerSync(); renderGacha();
+        showDropChest(d);
+    }
+    function tutFinish() {
+        tutStage = "done";
+        const t = tutEl(); t.className = 'tut'; t.style.display = 'block';
+        document.getElementById('tut-hand').style.display = 'none';
+        document.getElementById('tut-block').onclick = null;
+        const p = document.getElementById('tut-panel'); p.style.top = ''; p.style.bottom = '';
+        tutPanel(`<div class="tut-step">チュートリアル 3/3</div><h3>🎉 チュートリアル完了！</h3>
+            <p>手に入れた装備は、ボス戦で力になるよ。<br>テストでレートを上げて、メダルを集めよう！</p>
+            <p style="font-size:0.85rem;color:#94a3b8;">🏅 メダル：今月の最高レートが${MEDAL_STEP}上がるごとに1枚</p>
+            <button class="btn tut-go" onclick="tutClose()">はじめる！</button>`);
+    }
+    function tutClose() {
+        localStorage.setItem(TUT_KEY(), "1");
+        tutEl().style.display = 'none';
+        try { closeGacha(); } catch (e) {}
+        hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block';
+        try { checkRaidOnLaunch(); } catch (e) {}
     }
     // 📜 URと超レアのフレーバーテキスト
     const EQUIP_FLAVOR = {
@@ -6731,8 +6896,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         zoomItem = null;
         if (zoomFromDrop) {   // ガチャ単発：アップを閉じたら宝箱の画面も閉じる
             zoomFromDrop = false;
+            const wasTut = currentDrop && currentDrop.tut;
             document.getElementById('drop-chest-popup').style.display = 'none';
             currentDrop = null; dropStage = "";
+            if (wasTut) { tutFinish(); return; }
             showNextPopup();
         }
     }
@@ -6871,7 +7038,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             return `${subjName(sub)}：今月の最高 ${peak} → 次は <b>${1500 + ((mark[sub] || 0) + 1) * MEDAL_STEP}</b>`;
         }).join("<br>");
         document.getElementById('gacha-note').innerHTML =
-            `🏅 <b>メダルのもらい方</b>：今月の最高レートが<b>100上がるごと</b>に1枚（教科ごと）。シルバー・ゴールドなど<b>新しいランクに届くと+1枚</b>。<br>${next}<br>` +
+            `🏅 <b>メダルのもらい方</b>：今月の最高レートが<b>50上がるごと</b>に1枚（教科ごと）。シルバー・ゴールドなど<b>新しいランクに届くと+1枚</b>。<br>${next}<br>` +
             `🎁 10連は<b>SR以上が1つ確定</b>。🛟 宝箱と合わせて、あと${Math.max(1, EQUIP_PITY_LIMIT - pity)}回でSR以上確定<br>` +
             `※ 限定アイテム・ボスの超レアは、ボスからしか出ません。メダルは月が変わっても消えません。`;
     }
@@ -7229,6 +7396,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             <button class="btn" id="drop-equip-btn" onclick="equipFromReveal()">すぐ装備する</button>
             <button class="btn back-btn" onclick="closeDropReveal()">閉じる</button>
         </div>
+    </div>
+
+    <!-- 🔰 はじめてのチュートリアル -->
+    <div id="tut" class="tut" style="display:none;">
+        <div class="tut-block" id="tut-block"></div>
+        <div class="tut-ring" id="tut-ring"></div>
+        <div class="tut-hand" id="tut-hand">👆</div>
+        <div class="tut-panel" id="tut-panel"></div>
     </div>
 
     <!-- 🔍 装備のアップ表示（ガチャで出た装備をタップ） -->
