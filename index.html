@@ -1357,6 +1357,13 @@ body {
 .rh-arrow:disabled { opacity:0.3; }
 .rh-dots span { display:inline-block; width:8px; height:8px; border-radius:50%; background:#475569; margin:0 3px; }
 .rh-dots span.on { background:#fde047; box-shadow:0 0 6px #fde047; }
+.rh-cards { width:min(92vw, 420px, calc((100dvh - 150px) * 0.847)); }
+.rh-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; border-radius:14px; }
+.rh-track::-webkit-scrollbar { display:none; }
+.rh-track img { flex:0 0 100%; width:100%; aspect-ratio:470/555; object-fit:contain; scroll-snap-align:center; scroll-snap-stop:always; display:block; -webkit-user-drag:none; user-select:none; }
+.rh-cards .rh-nav { margin-top:10px; }
+.rh-cards .rh-more { display:block; margin:8px auto 0; background:none; border:none; color:#c4b5fd; font-size:0.85rem; text-decoration:underline; cursor:pointer; }
+.rh-cards .rh-close { width:100%; margin:8px 0 0; padding:12px; font-size:1rem; }
 .theme-cute .rh-book { background:linear-gradient(160deg,#fff7ed,#fdf2f8); color:#3f3f46; }
 .theme-cute .rh-h { color:#b45309; text-shadow:none; } .theme-cute .rh-p b { color:#c2410c; }
 
@@ -6366,11 +6373,33 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
              <div class="rh-p" style="text-align:center;">お正月・バレンタイン・ハロウィン・クリスマスなど、<b>1年に12回</b>。<br>倒すと、3教科すべてのレートが<b>+100</b>、<b>限定の称号</b>、<br>そしてその季節だけの<b>限定アイテム</b>が全員に！</div>`
         ];
     }
-    function openRaidHelp(page) {
-        raidHelpPage = page || 0;
-        renderRaidHelp("");
+    const RH_CARDS = 6;
+    function openRaidHelp(page) {   // 絵のガイドを開く（page＝何枚目から）
+        document.getElementById('rh-cards').style.display = '';
+        document.getElementById('rh-book').style.display = 'none';
         document.getElementById('raid-help').style.display = 'flex';
+        const tr = document.getElementById('rh-track');
+        tr.scrollLeft = tr.clientWidth * Math.min(page || 0, RH_CARDS - 1);
+        rhCardScroll();
         try { localStorage.setItem(`quiz_raid_help_seen_${studentKey}`, "1"); } catch (e) {}
+    }
+    function rhCardIndex() { const tr = document.getElementById('rh-track'); return Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); }
+    function rhCardGo(dir) {
+        const tr = document.getElementById('rh-track');
+        const i = Math.max(0, Math.min(RH_CARDS - 1, rhCardIndex() + dir));
+        tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' });
+    }
+    function rhCardScroll() {
+        const i = rhCardIndex();
+        document.getElementById('rhc-dots').innerHTML = Array.from({ length: RH_CARDS }, (_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join("");
+        document.getElementById('rhc-prev').disabled = i === 0;
+        document.getElementById('rhc-next').disabled = i === RH_CARDS - 1;
+    }
+    function openRaidHelpDetail() {   // くわしいルール（文字のページ）
+        document.getElementById('rh-cards').style.display = 'none';
+        document.getElementById('rh-book').style.display = '';
+        raidHelpPage = 0;
+        renderRaidHelp("");
     }
     function closeRaidHelp() { document.getElementById('raid-help').style.display = 'none'; }
     function flipRaidHelp(dir) {
@@ -6394,7 +6423,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // スワイプでめくる
     (function () {
         let sx = null;
-        document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#raid-help')) sx = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#rh-book')) sx = e.touches[0].clientX; }, { passive: true });
         document.addEventListener('touchend', e => {
             if (sx === null) return;
             const dx = e.changedTouches[0].clientX - sx; sx = null;
@@ -7912,7 +7941,21 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     <!-- 📖 ボス戦ガイド（ページをめくって読む） -->
     <div id="raid-help" class="raid-help" style="display:none;" onclick="if(event.target===this) closeRaidHelp()">
-        <div class="rh-book">
+        <!-- 絵のガイド（6枚・横にスワイプ） -->
+        <div class="rh-cards" id="rh-cards">
+            <div class="rh-track" id="rh-track" onscroll="rhCardScroll()">
+                <img src="images/raid_guide_1.webp" alt="週に一度、ボスが現れる！"><img src="images/raid_guide_2.webp" alt="負けても大丈夫！"><img src="images/raid_guide_3.webp" alt="勉強するほど強くなる！"><img src="images/raid_guide_4.webp" alt="装備を集めてパワーアップ！"><img src="images/raid_guide_5.webp" alt="ランクを上げて火力アップ！"><img src="images/raid_guide_6.webp" alt="特別な日にレアボスが出現！">
+            </div>
+            <div class="rh-nav">
+                <button class="rh-arrow" id="rhc-prev" onclick="rhCardGo(-1)">◀</button>
+                <div class="rh-dots" id="rhc-dots"></div>
+                <button class="rh-arrow" id="rhc-next" onclick="rhCardGo(1)">▶</button>
+            </div>
+            <button class="btn back-btn rh-close" onclick="closeRaidHelp()">閉じる</button>
+            <button class="rh-more" onclick="openRaidHelpDetail()">くわしいルールを見る</button>
+        </div>
+        <!-- くわしいルール（文字） -->
+        <div class="rh-book" id="rh-book" style="display:none;">
             <div class="rh-page" id="rh-page"></div>
             <div class="rh-nav">
                 <button class="rh-arrow" id="rh-prev" onclick="flipRaidHelp(-1)">◀</button>
