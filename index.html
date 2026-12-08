@@ -412,6 +412,21 @@ body {
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
             box-sizing: border-box; 
         }
+        #section-buttons.sec-free { max-height:none !important; overflow:visible !important; }
+        #section-buttons.sec-compact { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:none !important; overflow:visible !important; }
+        #section-buttons.sec-compact > :not(.section-card) { grid-column:1 / -1; }
+        #section-buttons.sec-compact .section-card { margin:0; padding:9px 10px; }
+        #section-buttons.sec-compact .section-card-title { font-size:0.84rem; flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:2px; line-height:1.3; }
+        #section-buttons.sec-compact .section-card-footer { font-size:0.68rem; }
+        #section-buttons.sec-compact .section-card-footer span:last-child { display:none; }
+        #section-buttons.sec-compact .section-status-badge { font-size:0.6rem; padding:1px 6px; }
+        .elem-grade-pick { display:flex; flex-direction:column; gap:12px; }
+        .elem-grade-btn { position:relative; display:flex; flex-direction:column; gap:4px; text-align:left; padding:16px 18px; border-radius:14px; border:2px solid #334155; background:linear-gradient(135deg,#1e293b,#111827); color:#fff; cursor:pointer; font-family:inherit; }
+        .elem-grade-btn.mine { border-color:#f59e0b; box-shadow:0 0 14px rgba(245,158,11,0.35); }
+        .egb-title { font-size:1.4rem; font-weight:900; }
+        .egb-sub { font-size:0.8rem; color:#94a3b8; }
+        .egb-mine { position:absolute; right:14px; top:14px; background:#f59e0b; color:#111; font-size:0.7rem; font-weight:900; padding:2px 8px; border-radius:999px; }
+        .elem-grade-btn .progress-bar-bg { display:block; }
         .section-card:hover { 
             border-color: #d97706; 
             transform: translateY(-2px); 
@@ -1244,12 +1259,19 @@ body {
 .gacha-head { display:flex; align-items:center; justify-content:space-between; font-weight:900; font-size:1.1rem; }
 .gacha-back { background:#334155; color:#fff; border:none; border-radius:999px; padding:8px 12px; font-weight:bold; min-height:40px; }
 .gacha-medals { color:#facc15; font-size:1.2rem; }
-.gacha-showcase .gs-item[onclick] { cursor:pointer; }
+.gacha-showcase .gs-item { cursor:pointer; }
+.gacha-showcase .gs-item.in-r { animation: gsInR 0.3s ease-out, gsFloat 2.4s ease-in-out 0.3s infinite; }
+.gacha-showcase .gs-item.in-l { animation: gsInL 0.3s ease-out, gsFloat 2.4s ease-in-out 0.3s infinite; }
+@keyframes gsInR { from { transform:translateX(60px) scale(0.75); opacity:0.4; } to { transform:translateX(0) scale(1); opacity:1; } }
+@keyframes gsInL { from { transform:translateX(-60px) scale(0.75); opacity:0.4; } to { transform:translateX(0) scale(1); opacity:1; } }
+.gs-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; border:2px solid #fde047; background:rgba(15,23,42,0.8); color:#fde047; font-size:22px; line-height:26px; font-weight:900; cursor:pointer; padding:0; }
+.gs-arrow.l { left:2px; } .gs-arrow.r { right:2px; }
+.gs-name { position:absolute; left:0; right:0; bottom:-6px; color:#fde047; font-weight:900; font-size:0.9rem; text-shadow:0 0 8px rgba(0,0,0,0.9); pointer-events:none; }
 .gs-zoom { position:absolute; right:-6px; bottom:-6px; width:30px; height:30px; border-radius:50%; background:#0f172a; border:2px solid #fde047; font-size:15px; line-height:26px; text-align:center; transform:rotate(calc(var(--rot) * -1)); box-shadow:0 0 8px rgba(250,204,21,0.7); }
-.gacha-showcase { position:relative; height:220px; margin:12px auto 0; max-width:380px; }
+.gacha-showcase { position:relative; height:236px; user-select:none; margin:12px auto 0; max-width:380px; }
 .gacha-showcase .gs-item { position:absolute; top:50%; left:50%; width:var(--sz); height:var(--sz); margin:calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2); transform:translateX(var(--dx)) rotate(var(--rot)); border-radius:18px;
   background:radial-gradient(circle, rgba(250,204,21,0.35), rgba(15,23,42,0.9) 70%); border:3px solid #ec4899; box-shadow:0 0 16px #ec4899, 0 0 34px rgba(168,85,247,0.55); display:flex; align-items:center; justify-content:center; animation: gsFloat 2.4s ease-in-out infinite; animation-delay:var(--dl); }
-.gacha-showcase .gs-item img { width:84%; height:84%; object-fit:contain; }
+.gacha-showcase .gs-item img { width:84%; height:84%; object-fit:contain; -webkit-user-drag:none; pointer-events:none; }
 @keyframes gsFloat { 0%,100% { transform:translateX(var(--dx)) translateY(0) rotate(var(--rot)); } 50% { transform:translateX(var(--dx)) translateY(-8px) rotate(var(--rot)); } }
 .gacha-show-label { color:#fbbf24; font-weight:900; letter-spacing:2px; margin:2px 0 12px; text-shadow:0 0 10px rgba(245,158,11,0.8); }
 .gacha-art { margin:14px auto 6px; width:240px; height:240px; display:flex; align-items:center; justify-content:center; font-size:120px; }
@@ -2029,7 +2051,7 @@ body {
 
     let studentId = ""; let studentGrade = ""; let studentName = ""; let studentCampus = ""; let studentKey = "";   
     let allStudentsList = []; let allQuizData = {}; let quizData = [];         
-    let selectedSubject = ""; let selectedGrade = ""; let selectedSectionName = ""; 
+    let selectedSubject = ""; let selectedGrade = ""; let selectedSectionName = ""; let elemSecGrade = 0; let elemFullQuizData = null; 
     let currentSectionAllQuestions = []; let filteredQuizData = []; 
     let currentQuestionIndex = 0; let score = 0; let wrongQuestionsList = []; 
     let currentCombo = 0; let maxCombo = 0;      
@@ -2534,7 +2556,25 @@ body {
     const MEDAL_STEP = 50;
     const GACHA_COST = 1;
     function getMedalCount() {
-        return Math.max(0, parseInt(localStorage.getItem(`quiz_medal_earned_${studentKey}`) || '0') - parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0'));
+        return Math.max(0, parseInt(localStorage.getItem(`quiz_medal_earned_${studentKey}`) || '0') + getMedalBonus() - parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0'));
+    }
+    // 🏅 成績管理（小テスト満点・過去問の得点）でもらったメダル。サーバーの「メダル配布」シートの合計をそのまま使う
+    function getMedalBonus() { return parseInt(localStorage.getItem(`quiz_medal_bonus_${studentKey}`) || '0') || 0; }
+    function applyMedalGrants(g) {
+        if (!g || typeof g.total !== "number" || !studentKey) return;
+        localStorage.setItem(`quiz_medal_bonus_${studentKey}`, String(g.total));
+        let seen = []; try { seen = JSON.parse(localStorage.getItem(`quiz_medal_bonus_seen_${studentKey}`) || "[]"); } catch (e) {}
+        const fresh = (g.list || []).filter(x => !seen.includes(x.id));
+        localStorage.setItem(`quiz_medal_bonus_seen_${studentKey}`, JSON.stringify(seen.concat(fresh.map(x => x.id)).slice(-300)));
+        updateMedalBadge();
+        if (!fresh.length) return;
+        const n = fresh.reduce((a, x) => a + x.n, 0);
+        setTimeout(() => {
+            const t = document.createElement('div'); t.className = 'medal-toast'; t.style.width = 'min(86vw, 330px)';
+            t.innerHTML = `🏅 がんばりボーナス！メダル+${n}枚<br><small style="color:#e2e8f0;">${fresh.slice(0, 3).map(x => x.reason).join("<br>")}${fresh.length > 3 ? `<br>ほか${fresh.length - 3}件` : ""}</small>`;
+            document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
+            t.style.animationDuration = "4.2s";
+        }, 2500);
     }
     function getMedalMark() {
         let m = {};
@@ -3068,6 +3108,7 @@ body {
                 applyServerPerfStats(bundle.perfStats);
                 mergePlayerData(bundle.playerData);
                 applySeasonAwards(bundle.seasonAwards);
+                try { applyMedalGrants(bundle.medalGrants); } catch (e) {}
                 pendingLaunchRaidData = bundle.raid || null;
             } else {
                 // まとめて取れなかったときは、今までどおり1つずつ取る
@@ -3206,7 +3247,7 @@ body {
     }
 
     function selectEnglishMode(mode) {
-        selectedGrade = ""; 
+        selectedGrade = ""; elemSecGrade = 0; elemFullQuizData = null;
         let masterPool = [...quizData]; quizData = [];
         masterPool.forEach(q => {
             if (mode === "日本語⇒英単語" && q.type === "ja_to_en") quizData.push(q);
@@ -3223,6 +3264,10 @@ body {
     function backToSubjectFromGrade() { hideAllScreens(); document.getElementById('subject-screen').style.display = 'block'; updateAllStudentBadges(); }
 
     function backToSubject() { 
+        if (isElem() && elemSecGrade && elemFullQuizData) {   // 🎒 分野一覧 → 学年えらびに戻る
+            elemSecGrade = 0; quizData = elemFullQuizData;
+            renderSectionScreen(); window.scrollTo(0, 0); return;
+        }
         hideAllScreens(); 
         if (isElem() && selectedSubject !== 'english') { document.getElementById('subject-screen').style.display = 'block'; updateAllStudentBadges(); return; }
         if (selectedSubject === 'science') {
@@ -3255,24 +3300,61 @@ body {
     function backToSubjectFromResult() { hideAllScreens(); document.getElementById('subject-screen').style.display = 'block'; updateAllStudentBadges(); }
 
     function selectGrade(grade) {
+        elemSecGrade = 0; elemFullQuizData = null;
         selectedGrade = grade; hideAllScreens(); const apiKey = `${selectedSubject}_${grade}`; const sourceData = allQuizData[apiKey] || []; quizData = [];
         sourceData.forEach(q => { quizData.push({ question: q.question, choices: [...q.choices], correct: q.correct, section: q.section, explanation: q.explanation }); });
         if (quizData.length === 0) { alert("有効な問題データがありませんでした。"); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return; }
         renderSectionScreen(); document.getElementById('section-screen').style.display = 'block';
     }
 
+    // 🎒 小学生：分野名の「小4・」「小5-」から学年を読む（小3は小4として扱う）
+    function secGradeOf(sec) { if (/^入試/.test(sec || "")) return 9; const m = /小(\d)/.exec(sec || ""); if (!m) return 0; const g = Number(m[1]); return g === 3 ? 4 : g; }
+    const elemGradeName = g => g === 9 ? "入試チャレンジ" : `${g}年生`;
+    function elemSecLabel(sec) { return String(sec).replace(/^入試・/, "").replace(/^小\d・/, "").replace(/小\d-/, ""); }
+    function selectElemSecGrade(g) { elemSecGrade = g; quizData = elemFullQuizData.filter(q => secGradeOf(q.section) === g); renderSectionScreen(); window.scrollTo(0, 0); }
+    function renderElemGradePicker(container) {
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const grades = Array.from(new Set(elemFullQuizData.map(q => secGradeOf(q.section)).filter(g => g))).sort();
+        const myG = (() => { const g = (myGradeInfo() || {}).n; return g === 3 ? 4 : g; })();
+        const box = document.createElement('div'); box.className = 'elem-grade-pick';
+        box.innerHTML = `<div class="section-screen-desc">学年をえらぶと、その学年の分野が一覧で出るよ。</div>` + grades.map(g => {
+            const qs = elemFullQuizData.filter(q => secGradeOf(q.section) === g);
+            const cleared = qs.filter(q => stats[qKey(q)] && stats[qKey(q)].status?.includes('correct')).length;
+            const pct = qs.length ? Math.round(cleared / qs.length * 100) : 0;
+            const secN = new Set(qs.map(q => q.section)).size;
+            return `<button class="elem-grade-btn${g === myG ? ' mine' : ''}" onclick="selectElemSecGrade(${g})">
+                <span class="egb-title">${g === 9 ? "🏫 入試チャレンジ" : g + "年生"}</span>${g === myG ? '<span class="egb-mine">あなたの学年</span>' : ''}
+                <span class="egb-sub">${g === 9 ? "中学入試の過去問から・" : ""}${secN}分野・${qs.length}問</span>
+                <span class="progress-bar-bg"><span class="progress-bar-fill" style="display:block;width:${pct}%;background-color:${getGaugeColor(pct)};"></span></span>
+                <span class="egb-sub">クリア率 ${pct}%</span></button>`;
+        }).join("");
+        container.appendChild(box);
+    }
+
     function renderSectionScreen() {
         const container = document.getElementById('section-buttons'); container.innerHTML = ""; const titleEl = document.querySelector('#section-screen h2');
+        container.classList.remove('sec-compact', 'sec-free');
+        if (isElem()) {   // 🎒 小学生：教科 → 学年 → 分野一覧
+            container.classList.add('sec-free');   // 中だけスクロールする枠をやめて、画面ごとスクロール
+            if (!elemFullQuizData) elemFullQuizData = quizData;
+            const gradesHere = new Set(elemFullQuizData.map(q => secGradeOf(q.section)).filter(g => g));
+            if (gradesHere.size >= 2 && !elemSecGrade) {
+                titleEl.innerText = currentMode === "battle" ? "対戦する学年をえらぶ ⚔️" : (currentMode === "report" ? "学年をえらぶ 📊" : "学年をえらぶ 📚");
+                renderElemGradePicker(container); return;
+            }
+            if (elemSecGrade) container.classList.add('sec-compact');
+        }
         if (currentMode === "report") { titleEl.innerText = "過去の間違いを確認 📊"; } 
         else {
             titleEl.innerText = currentMode === "battle" ? "対戦分野を選択 ⚔️" : "分野・弱点診断 📊"; 
+            if (isElem() && elemSecGrade) titleEl.innerText = (elemSecGrade === 9 ? "入試チャレンジ " : `${elemSecGrade}年生の分野 `) + (currentMode === "battle" ? "⚔️" : "📊");
             if (currentMode === "battle") {
                 const info = document.createElement('div'); info.className = "section-screen-desc";
                 info.innerHTML = `🔒 テストで達成率を<b>${BATTLE_UNLOCK_RATE}%以上</b>にした分野で対戦できるよ！`;
                 container.appendChild(info);
             }
             if(currentMode !== "battle") {
-                const allBtn = document.createElement('button'); allBtn.className = "btn nav-btn"; allBtn.style.backgroundColor = "#2563eb"; allBtn.style.marginBottom = "15px"; allBtn.innerText = "🌟 全範囲からランダム"; allBtn.onclick = () => prepareModeFlow("全範囲"); container.appendChild(allBtn);
+                const allBtn = document.createElement('button'); allBtn.className = "btn nav-btn"; allBtn.style.backgroundColor = "#2563eb"; allBtn.style.marginBottom = "15px"; allBtn.innerText = (isElem() && elemSecGrade) ? (elemSecGrade === 9 ? "🌟 全分野からランダム" : `🌟 ${elemSecGrade}年生の全範囲からランダム`) : "🌟 全範囲からランダム"; allBtn.onclick = () => prepareModeFlow("全範囲"); container.appendChild(allBtn);
             }
         }
         const sectionsSet = new Set(); quizData.forEach(q => { if(q.section) sectionsSet.add(q.section) });
@@ -3291,7 +3373,7 @@ body {
             else { card.onclick = () => prepareModeFlow(stat.name); }
             let badgeColor = getGaugeColor(stat.accuracy); let statusText = "🚨 弱点 (要対策)"; if (stat.accuracy > 90) statusText = "👑 完璧！"; else if (stat.accuracy > 70) statusText = "🍏 克服！"; else if (stat.accuracy > 30) statusText = "⚠️ あと少し";
             if (isLockedForBattle) { const need = Math.max(0, Math.ceil(stat.total * BATTLE_UNLOCK_RATE / 100) - stat.cleared); statusText = `🔒 あと${need}問で解放`; badgeColor = "#64748b"; }
-            card.innerHTML = `<div class="section-card-title"><span>${stat.name}</span><span class="section-status-badge" style="background-color: ${badgeColor};">${statusText}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${stat.accuracy}%; background-color: ${badgeColor};"></div></div><div class="section-card-footer"><span>クリア問数: <b>${stat.cleared}</b> / ${stat.total} 問</span><span>クリア率: <b>${stat.accuracy}%</b></span></div>`;
+            card.innerHTML = `<div class="section-card-title"><span>${isElem() ? elemSecLabel(stat.name) : stat.name}</span><span class="section-status-badge" style="background-color: ${badgeColor};">${statusText}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${stat.accuracy}%; background-color: ${badgeColor};"></div></div><div class="section-card-footer"><span>クリア問数: <b>${stat.cleared}</b> / ${stat.total} 問</span><span>クリア率: <b>${stat.accuracy}%</b></span></div>`;
             container.appendChild(card);
         });
     }
@@ -5779,6 +5861,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (subject === "mix") return ["english", "science", "social"].flatMap(sub => getRaidQuestionPool(sub));
         let pool = [];
         keys.forEach(k => (allQuizData[k] || []).forEach(q => { q._raidSubject = subject; q._raidKey = k; pool.push(q); }));
+        raidNyushiCleared = nyushiClearedSections(pool);
         return pool.filter(raidInMyGrade);
     }
     // 🎓 学年で出題範囲を区切る（C列が「小4」「中2」などのとき。わからないときは区切らない）
@@ -5789,9 +5872,20 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     const JHS1_HISTORY = ["旧石器～奈良", "旧石器〜奈良", "平安時代", "鎌倉時代", "室町時代"];
     const JHS_ENGLISH_MAX_STAGE = { 1: 2, 2: 3, 3: 5 };
+    // 🏫 入試チャレンジ：その分野（入試・地理 など）を100％クリアした生徒だけ、ボス戦にも出る（学年は問わない）
+    let raidNyushiCleared = {};
+    function nyushiClearedSections(pool) {
+        let stats = {}; try { stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}'); } catch (e) {}
+        const by = {};
+        pool.forEach(q => { const sec = String(q.section || "").normalize("NFKC"); if (/^入試/.test(sec)) (by[sec] = by[sec] || []).push(q); });
+        const out = {};
+        Object.keys(by).forEach(sec => { out[sec] = by[sec].every(q => stats[qKey(q)] && String(stats[qKey(q)].status || "").includes('correct')); });
+        return out;
+    }
     function raidInMyGrade(q) {
-        const g = myGradeInfo(); if (!g) return true;
         const sec = String(q.section || "").normalize("NFKC");
+        if (/^入試/.test(sec)) return !!raidNyushiCleared[sec];   // 🏫 入試は分野を100％にしてから
+        const g = myGradeInfo(); if (!g) return true;
         if (g.level === "elem") {
             const n = Math.max(4, g.n);   // 小3は小4の範囲
             const m = sec.match(/小\s*(\d)/);
@@ -6524,7 +6618,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         sm.weapon = nm(sl.weapon); sm.armor = nm(sl.armor); sm.acc = nm(sl.acc);
         sm.rare = rare.join("、");
         sm.pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
-        try { sm.medals = getMedalCount(); sm.medalsEarned = parseInt(localStorage.getItem(`quiz_medal_earned_${studentKey}`) || '0'); } catch (e) {}
+        try { sm.medals = getMedalCount(); sm.medalsEarned = parseInt(localStorage.getItem(`quiz_medal_earned_${studentKey}`) || '0') + getMedalBonus(); } catch (e) {}
         return sm;
     }
     let equipReportTimer = null;
@@ -6882,15 +6976,25 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const fl = EQUIP_FLAVOR[drop.id], fe = document.getElementById('iz-flavor');
         fe.innerText = fl || ""; fe.style.display = fl ? 'block' : 'none';
         document.getElementById('iz-level').innerText = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" : (drop.result === "new" ? "🆕 NEW!" : ""));
+        if (!drop.result) {   // 装備画面・ガチャのトップから開いたとき
+            const inv = getEquipInv(), lv = inv[drop.id];
+            document.getElementById('iz-level').innerText = lv === undefined ? "まだ持っていません" : ((getEquipSlots()[m.slot] === drop.id ? "🛡️ 装備中" : "持っている") + (lv > 0 ? `・強化 +${lv}` : ""));
+        }
         const owned = getEquipInv()[drop.id] !== undefined;
         document.getElementById('iz-equip').style.display = owned && getEquipSlots()[m.slot] !== drop.id ? 'block' : 'none';
         z.style.display = 'flex';
         if (["UR", "EX", "LIM"].includes(m.rarity) && navigator.vibrate) navigator.vibrate([30, 30, 60]);
     }
+    // 🛡️ 装備画面の装備をタップ → アップで効果を見る（そこから装備もできる）
+    function showEquipZoom(id) {
+        const lv = getEquipInv()[id];
+        showItemZoom({ id, level: lv === undefined ? 0 : lv, result: "" });
+    }
     function equipFromZoom() {
         if (!zoomItem) return;
         equipItem(zoomItem.id);
         document.getElementById('iz-equip').style.display = 'none';
+        if (document.getElementById('equip-modal').style.display !== 'none') renderEquipModal();
     }
     function closeItemZoom() {
         document.getElementById('item-zoom').style.display = 'none';
@@ -6974,7 +7078,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('equip-list').innerHTML = ids.map(id => {
             const m = EQUIP_MASTER[id], have = inv[id] !== undefined;
             if (!have) return `<div class="equip-item locked rar-${m.rarity}"><div class="ei-icon">❔</div><div class="ei-rar">${rarLabel(m.rarity)}</div><div>？？？</div>${m.season ? `<div class="ei-season">${RARE_BOSS_INFO[m.season].season}限定ボス</div>` : (m.bossOnly ? '<div class="ei-season">ボスから超レア</div>' : '')}</div>`;
-            return `<div class="equip-item rar-${m.rarity} ${sl[m.slot] === id ? 'equipped' : ''}" onclick="equipItem('${id}'); renderEquipModal();">
+            return `<div class="equip-item rar-${m.rarity} ${sl[m.slot] === id ? 'equipped' : ''}" onclick="showEquipZoom('${id}')">
                 ${nw.includes(id) ? '<span class="ei-new">NEW</span>' : ''}
                 <div class="ei-icon">${equipIconHtml(id)}</div><div class="ei-rar">${rarLabel(m.rarity)}${m.subject ? ` <span class="ei-subj subj-${m.subject}">${SUBJECT_LABEL[m.subject]}</span>` : ""}</div>
                 <div>${m.name}${inv[id] ? ` <span class="ei-lv">+${inv[id]}</span>` : ""}</div>
@@ -7010,17 +7114,47 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function closeGacha() { document.getElementById('gacha-modal').style.display = 'none'; updateMedalBadge(); }
     // ガチャ画面の飾り：URの装備を何個か並べる（開くたびに入れ替わる）
+    // 🎰 ガチャのトップのUR：横にスワイプ（または ‹ › ）で回して、真ん中をタップすると説明が見られる
+    let gsIds = [], gsIdx = 0, gsBound = false;
+    const GS_LAYOUT = { "-2": { dx: -128, sz: 74, rot: -10, z: 1 }, "-1": { dx: -68, sz: 96, rot: -5, z: 2 }, "0": { dx: 0, sz: 132, rot: 0, z: 3 }, "1": { dx: 68, sz: 96, rot: 5, z: 2 }, "2": { dx: 128, sz: 74, rot: 10, z: 1 } };
     function renderGachaShowcase() {
         const box = document.getElementById('gacha-art'); if (!box) return;
-        const pool = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === "UR" && !EQUIP_MASTER[id].bossOnly);   // ガチャで出るUR
-        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-        const ids = pool.slice(0, 5);
-        const layout = [{ dx: -128, sz: 74, rot: -10 }, { dx: -68, sz: 96, rot: -5 }, { dx: 0, sz: 132, rot: 0 }, { dx: 68, sz: 96, rot: 5 }, { dx: 128, sz: 74, rot: 10 }];
-        const order = [0, 4, 1, 3, 2];   // 真ん中を一番手前に
-        box.innerHTML = order.map(i => `<div class="gs-item" style="--dx:${layout[i].dx}px; --sz:${layout[i].sz}px; --rot:${layout[i].rot}deg; --dl:${(i * 0.3).toFixed(1)}s; z-index:${i === 2 ? 3 : (i === 1 || i === 3 ? 2 : 1)};"${i === 2 ? ` onclick="showGachaShowcaseItem('${ids[i]}')"` : ""}>${equipIconHtml(ids[i])}${i === 2 ? '<span class="gs-zoom">🔍</span>' : ""}</div>`).join("");
+        if (!gsIds.length) {
+            gsIds = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === "UR" && !EQUIP_MASTER[id].bossOnly);   // ガチャで出るUR
+            for (let i = gsIds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [gsIds[i], gsIds[j]] = [gsIds[j], gsIds[i]]; }
+        }
+        drawGachaShowcase();
+        if (!gsBound) {   // スワイプ
+            gsBound = true;
+            let sx = null, sy = 0;
+            box.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+            box.addEventListener('pointerup', e => {
+                if (sx === null) return;
+                const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+                if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { gachaShowcaseShift(dx < 0 ? 1 : -1); box.dataset.swiped = "1"; setTimeout(() => { box.dataset.swiped = ""; }, 50); }
+            });
+            box.style.touchAction = "pan-y";
+            box.addEventListener('dragstart', e => e.preventDefault());   // 画像のドラッグでスワイプが止まらないように
+        }
     }
+    function drawGachaShowcase(dir) {
+        const box = document.getElementById('gacha-art'); if (!box || !gsIds.length) return;
+        const n = gsIds.length, show = Math.min(5, n), half = Math.floor(show / 2);
+        const offs = []; for (let o = -half; o <= half; o++) offs.push(o);
+        offs.sort((a, b) => Math.abs(b) - Math.abs(a));   // 真ん中を一番手前に
+        const front = gsIds[((gsIdx % n) + n) % n];
+        box.innerHTML = offs.map(o => {
+            const id = gsIds[(((gsIdx + o) % n) + n) % n], L = GS_LAYOUT[o];
+            return `<div class="gs-item${o === 0 ? ' front' : ''}${o === 0 && dir ? (dir > 0 ? ' in-r' : ' in-l') : ''}" style="--dx:${L.dx}px; --sz:${L.sz}px; --rot:${L.rot}deg; --dl:${((o + 2) * 0.3).toFixed(1)}s; z-index:${L.z};"
+                onclick="${o === 0 ? `showGachaShowcaseItem('${id}')` : `gsTapSide(${o > 0 ? 1 : -1})`}">${equipIconHtml(id)}${o === 0 ? '<span class="gs-zoom">🔍</span>' : ""}</div>`;
+        }).join("") + `<button class="gs-arrow l" onclick="event.stopPropagation(); gachaShowcaseShift(-1)">‹</button><button class="gs-arrow r" onclick="event.stopPropagation(); gachaShowcaseShift(1)">›</button>
+            <div class="gs-name">${EQUIP_MASTER[front].name}</div>`;
+    }
+    function gachaShowcaseShift(d) { gsIdx += d; drawGachaShowcase(d); }
+    function gsTapSide(d) { if (document.getElementById('gacha-art').dataset.swiped) return; gachaShowcaseShift(d); }
     // 先頭（真ん中）のURをタップ → 効果と説明文をアップで見る
     function showGachaShowcaseItem(id) {
+        if (document.getElementById('gacha-art').dataset.swiped) return;   // スワイプしたときは開かない
         const lv = getEquipInv()[id];
         showItemZoom({ id, level: lv === undefined ? 0 : lv, result: "" });
     }
