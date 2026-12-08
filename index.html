@@ -2581,7 +2581,7 @@ body {
     const PLAYER_SCALAR_KEYS = [   // 新しいほうを採用
         "quiz_selected_title_", "quiz_current_combo_", "quiz_max_combo_",
         "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
-        "quiz_current_win_streak_", "quiz_last_clear_date_",
+        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_",
         "quiz_battle_date_", "quiz_battle_count_",
         "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
         "quiz_raid_down_until_", "quiz_raid_hp_",
@@ -6832,6 +6832,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function tutClose() {
         localStorage.setItem(TUT_KEY(), "1");
+        try { schedulePlayerSync(); } catch (e) {}   // ほかの端末でも出ないように保存
         tutEl().style.display = 'none';
         try { closeGacha(); } catch (e) {}
         hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block';
