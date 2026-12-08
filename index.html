@@ -1471,7 +1471,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/08 ガチャ対応</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/08 ガチャGIF</div>
         </div>
     </div>
 
@@ -6713,8 +6713,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     const GACHA_GOLD_BG_RATE = 0.4;
     const GACHA_START_WEIGHT = [5, 3, 2, 1.2, 0.8];        // 最初に出る宝箱の色の出やすさ（銅が出やすい）
     const GACHA_FLASH = { N: "#fdba74", R: "#e2e8f0", SR: "#fde047", SSR: "#7dd3fc", UR: "#f0abfc" };
-    const gfSrc = (d, tier, n) => `images/gf_${d.bg}_${GACHA_CHEST_TIERS[tier]}_${n}.webp`;
-    const gfHasOpen = (d, tier) => d.bg === "blue" || tier >= 2;   // 金の洞窟のN・Rは開かない（SR以上確定のため）
+    // アニメのコマ：images/gx_{背景}_{色}_{appear|up|open}_{番号}.webp（元はGIF。1コマずつ表示時間を決めて流す）
+    const GX_ANIM = {
+        appear: [220, 260, 180, 450],                        // 宝箱が出る（約1.1秒）
+        up:     [350, 120, 120, 100, 80, 100, 140, 180, 700], // 1つ上の色に変わる
+        open:   [150, 150, 180, 130, 130, 650],              // 開く（約1.4秒）
+    };
+    const gxSrc = (d, tier, kind, n) => `images/gx_${d.bg}_${GACHA_CHEST_TIERS[tier]}_${kind}_${n}.webp`;
     function gachaFrame(src) {
         document.getElementById('dp-scene-fg').src = src;
         document.getElementById('dp-scene-bg').src = src;
@@ -6731,6 +6736,16 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         };
         next();
     }
+    function gachaAnim(d, tier, kind, extra, done) {   // アニメを1回流す（最後のコマで止まる）
+        const steps = GX_ANIM[kind].map((ms, i) => [ms, () => { gachaFrame(gxSrc(d, tier, kind, i + 1)); extra && extra(i); }]);
+        gachaSteps(steps, done);
+    }
+    function gachaPreload(d) {
+        const load = (t, k) => GX_ANIM[k].forEach((_, i) => { const im = new Image(); im.src = gxSrc(d, t, k, i + 1); });
+        load(d.tier, "appear");
+        for (let k = d.tier; k < d.target; k++) load(k, "up");
+        load(d.target, "open");
+    }
     function gachaSceneStart(d) {
         const target = Math.max(0, GACHA_CHEST_TIERS.indexOf(d.rarity));
         d.target = target;
@@ -6740,64 +6755,40 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         let r = Math.random() * sum, t = 0;
         while (t < target && (r -= w[t]) > 0) t++;
         d.tier = d.tut ? 0 : t;   // チュートリアルは銅の宝箱から
-        d.feint = !d.tut && target >= 3 && Math.random() < 0.35;   // SSR・URはときどきフェイント
-        // 使うコマを先に読みこんでおく
-        for (let k = d.tier; k <= target; k++) for (let n = 1; n <= 9; n++) {
-            if (n >= 7 && !gfHasOpen(d, k)) continue;
-            if (n <= 2 && k !== d.tier) continue;
-            const im = new Image(); im.src = gfSrc(d, k, n);
-        }
-        const sc = document.getElementById('dp-scene'); sc.className = 'dp-scene';
-        gachaFrame(gfSrc(d, d.tier, 1));
+        gachaPreload(d);
+        const sc = document.getElementById('dp-scene'), el = document.getElementById('drop-chest-popup');
+        sc.className = 'dp-scene';
+        gachaFrame(gxSrc(d, d.tier, "appear", 1));
         if (d.bg === "gold") { gachaFlash("#fde047", 700); if (navigator.vibrate) navigator.vibrate([40, 40, 80]); }
+        // ガチャ開始 → 空の洞窟でタップ待ち（タップすると宝箱が出る）
         d.gstage = "empty";
         dropStage = "closed";
     }
     function gachaTap() {
         const d = currentDrop, el = document.getElementById('drop-chest-popup'), sc = document.getElementById('dp-scene');
         if (!d || dropStage !== "closed") return;
+        if (d.gstage === "opened") { dropStage = "revealed"; showItemZoom(d, true); return; }   // 出た装備をタップ → アップ
         dropStage = "busy"; el.classList.add('gbusy');
         const idle = () => { sc.className = 'dp-scene'; el.classList.remove('gbusy'); dropStage = "closed"; };
-        const zoom = () => { sc.className = 'dp-scene'; void sc.offsetWidth; sc.classList.add('g-zoom'); };
         const C = GACHA_CHEST_TIERS;
-        if (d.gstage === "opened") { el.classList.remove('gbusy'); dropStage = "revealed"; showItemZoom(d, true); return; }   // 出た装備をタップ → アップ
-        if (d.gstage === "empty") {   // 光の柱 → 宝箱が出る
-            gachaSteps([
-                [650, () => { gachaFrame(gfSrc(d, d.tier, 2)); if (navigator.vibrate) navigator.vibrate(30); }],
-                [550, () => { gachaFlash(GACHA_FLASH[C[d.tier]], 450); gachaFrame(gfSrc(d, d.tier, 3)); zoom(); }],
-                [0, () => { gachaFrame(gfSrc(d, d.tier, 4)); d.gstage = "chest"; }],
-            ], idle);
+        if (d.gstage === "empty") {   // タップ → 宝箱が出る（約1.1秒）→ タップ待ち
+            gachaAnim(d, d.tier, "appear", i => { if (i === 2) { gachaFlash(GACHA_FLASH[C[d.tier]], 450); if (navigator.vibrate) navigator.vibrate(30); } },
+                () => { d.gstage = "chest"; idle(); });
             return;
         }
-        if (d.tier < d.target) {   // 色が上がる（ときどき2段とび）
-            const up = Math.min(d.target, d.tier + (!d.tut && d.target - d.tier >= 2 && Math.random() < 0.25 ? 2 : 1));
-            const feint = d.feint && up === d.target && gfHasOpen(d, d.tier);
-            if (feint) d.feint = false;
-            const steps = [
-                [380, () => { gachaFrame(gfSrc(d, d.tier, 5)); sc.classList.add('g-shake'); if (navigator.vibrate) navigator.vibrate(40); }],
-                [450, () => { gachaFrame(gfSrc(d, d.tier, 6)); }],
-            ];
-            if (feint) steps.push(   // 🎭 開くと見せかけて…暗くなって…色が変わる
-                [650, () => { sc.className = 'dp-scene'; gachaFrame(gfSrc(d, d.tier, 7)); }],
-                [900, () => { sc.classList.add('g-dark'); if (navigator.vibrate) navigator.vibrate([60, 60, 60]); }],
-            );
-            steps.push(
-                [500, () => { d.tier = up; gachaFlash(GACHA_FLASH[C[up]], 600); gachaFrame(gfSrc(d, up, 3)); zoom(); if (navigator.vibrate) navigator.vibrate(30 + 30 * up); }],
-                [0, () => { gachaFrame(gfSrc(d, up, 4)); }],
-            );
-            gachaSteps(steps, idle);
+        if (d.tier < d.target) {   // 昇格：1つ上の色の宝箱に変わる → またタップ待ち
+            const from = d.tier;
+            if (navigator.vibrate) navigator.vibrate(40);
+            gachaAnim(d, from, "up", i => {
+                if (i === 0) sc.classList.add('g-shake');
+                if (i === 4) { sc.classList.remove('g-shake'); gachaFlash(GACHA_FLASH[C[from + 1]], 600); if (navigator.vibrate) navigator.vibrate(30 + 30 * (from + 1)); }
+            }, () => { d.tier = from + 1; idle(); });
             return;
         }
-        // 開く（少しゆっくり）
+        // 昇格なし → 開く（約1.4秒）→ アイテム獲得
         const m = EQUIP_MASTER[d.id], t = d.tier;
         if (navigator.vibrate) navigator.vibrate(t >= 4 ? [60, 40, 60, 40, 200] : [40, 30, 80]);
-        gachaSteps([
-            [550, () => { gachaFrame(gfSrc(d, t, 5)); sc.classList.add('g-shake'); }],
-            [700, () => { gachaFrame(gfSrc(d, t, 6)); }],
-            [800, () => { sc.className = 'dp-scene'; gachaFrame(gfSrc(d, t, 7)); }],
-            [800, () => { gachaFrame(gfSrc(d, t, 8)); }],
-            [0, () => { gachaFrame(gfSrc(d, t, 9)); zoom(); gachaFlash(GACHA_FLASH[C[t]], 700); }],
-        ], () => {
+        gachaAnim(d, t, "open", i => { if (i === 3) gachaFlash(GACHA_FLASH[C[t]], 700); }, () => {
             const rc = rarCss(d.rarity);
             el.classList.add('rar-' + rc); if (["SR", "SSR", "UR"].includes(rc)) el.classList.add('glow-' + rc);
             if (d.ten) {
