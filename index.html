@@ -1300,6 +1300,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/08 小学生対応</div>
         </div>
     </div>
 
@@ -1353,7 +1354,7 @@ body {
                 <h2>教科を選んでね</h2>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e293b 0%, #475569 100%); border: 1px solid #64748b;" onclick="selectSubject('science')">理科</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 1px solid #3b82f6;" onclick="selectSubject('social')">社会</button>
-                <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%); border: 1px solid #d97706;" onclick="selectSubject('english')">英語 🔤</button>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%); border: 1px solid #d97706;" onclick="selectSubject('english')"><span class="subj-name-english">英語</span> 🔤</button>
                 <button class="btn back-btn" onclick="backToMainMenu()">戻る</button>
             </div>
         </div>
@@ -1388,9 +1389,9 @@ body {
             <div>
                 <h2>形式を選んでね 🔤</h2>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 15px;" onclick="showTermTestSectionScreen()">📝 定期テスト対策（複数分野）</button>
-                <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%);" onclick="selectEnglishMode('日本語⇒英単語')">日本語 ⇒ 英単語</button>
-                <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%);" onclick="selectEnglishMode('英単語⇒日本語')">英単語 ⇒ 日本語</button>
-                <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);" onclick="selectEnglishMode('空欄補充')">空欄補充</button>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%);" onclick="selectEnglishMode('日本語⇒英単語')"><span class="lbl-j2e">日本語 ⇒ 英単語</span></button>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%);" onclick="selectEnglishMode('英単語⇒日本語')"><span class="lbl-e2j">英単語 ⇒ 日本語</span></button>
+                <button class="btn nav-btn" id="eng-blank-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);" onclick="selectEnglishMode('空欄補充')"><span class="lbl-blank">空欄補充</span></button>
                 <button class="btn back-btn" onclick="backToSubjectFromEnglish()">戻る</button>
             </div>
         </div>
@@ -1601,7 +1602,7 @@ body {
                 <div style="display: flex; justify-content: space-around; font-size: 0.95rem; font-weight: bold; margin-top: 8px;">
                     <div>🌿 理科: <span id="result-stage2-rate-sci">±0</span></div>
                     <div>🗺️ 社会: <span id="result-stage2-rate-soc">±0</span></div>
-                    <div>🔤 英語: <span id="result-stage2-rate-eng">±0</span></div>
+                    <div>🔤 <span class="subj-name-english">英語</span>: <span id="result-stage2-rate-eng">±0</span></div>
                 </div>
             </div>
 
@@ -1630,7 +1631,7 @@ body {
             <div style="display: flex; justify-content: space-around; font-size: 1rem; font-weight: bold;">
                 <div>🌿 理科: <span id="daily-total-rate-sci">±0</span></div>
                 <div>🗺️ 社会: <span id="daily-total-rate-soc">±0</span></div>
-                <div>🔤 英語: <span id="daily-total-rate-eng">±0</span></div>
+                <div>🔤 <span class="subj-name-english">英語</span>: <span id="daily-total-rate-eng">±0</span></div>
             </div>
         </div>
         <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 15px;">今日正解した問題が、分野の総問題数に対してどれくらいあるかの割合（ゲージ）です。</p>
@@ -1687,7 +1688,7 @@ body {
             <p style="font-size: 0.95rem; color: #94a3b8; margin-bottom: 15px; font-weight: bold;">見たい教科を選んでね</p>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('science')">🌿 理科のレートを見る</button>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('social')">🗺️ 社会のレートを見る</button>
-            <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('english')">🔤 英語のレートを見る</button>
+            <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('english')">🔤 <span class="subj-name-english">英語</span>のレートを見る</button>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%); margin-bottom: 12px; padding: 14px;" onclick="showRateHelp()">❓ レーティングシステムとは？</button>
             <button class="btn back-btn" onclick="backToMainMenu()">トップに戻る</button>
         </div>
@@ -1839,14 +1840,46 @@ body {
         "english_grammar_1": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=228416641&single=true&output=tsv",
         "english_word_2": "", "english_grammar_2": "", "english_word_3": "", "english_grammar_3": ""
     };
+    // 🎒 小学生用の問題シート（公開TSVのURLを入れる）。キーは中学生用と同じにして、アプリの仕組みをそのまま使う
+    //   理科 → science_1（学年・分野は I列の分野名で分ける）
+    //   社会 → social_geography
+    //   国語（漢字）→ english_word_1（1列目:漢字 / 2列目:読み / 3列目:ステージ）※英語の代わり
+    //   国語（4択）→ english_grammar_1（任意）
+    const ELEM_SPREADSHEET_URLS = {
+        "science_1": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=776653452&single=true&output=tsv", "science_2": "", "science_3": "",
+        "social_geography": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=1766160735&single=true&output=tsv", "social_history": "", "social_civics": "",
+        "english_word_1": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=899408085&single=true&output=tsv", "english_grammar_1": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=914708917&single=true&output=tsv",
+        "english_word_2": "", "english_grammar_2": "", "english_word_3": "", "english_grammar_3": ""
+    };
+    // 生徒一覧のC列（小1〜小6 / 中1〜中3）で、小学生か中学生かを決める
+    function levelOfCampus(c) { return /^小/.test(String(c || "").trim()) ? "elem" : "jhs"; }
+    function studentLevel() { return levelOfCampus(studentCampus || localStorage.getItem('quiz_saved_campus') || ""); }
+    function isElem() { return studentLevel() === "elem"; }
+    function sheetUrlsFor(level) { return level === "elem" ? ELEM_SPREADSHEET_URLS : SPREADSHEET_URLS; }
+    // 教科の表示名（小学生は英語のかわりに国語）
+    function subjName(sub) { return sub === "english" ? (isElem() ? "国語" : "英語") : (sub === "science" ? "理科" : (sub === "social" ? "社会" : sub)); }
+    function applyLevelLabels() {
+        const elem = isElem();
+        document.querySelectorAll('.subj-name-english').forEach(el => el.textContent = elem ? "国語" : "英語");
+        document.querySelectorAll('.lbl-j2e').forEach(el => el.textContent = elem ? "読み ⇒ 漢字" : "日本語 ⇒ 英単語");
+        document.querySelectorAll('.lbl-e2j').forEach(el => el.textContent = elem ? "漢字 ⇒ 読み" : "英単語 ⇒ 日本語");
+        document.querySelectorAll('.lbl-blank').forEach(el => el.textContent = elem ? "4択問題" : "空欄補充");
+        const blank = document.getElementById('eng-blank-btn');
+        if (blank) blank.style.display = (elem && !(allQuizData.english_grammar_1 || []).length) ? 'none' : '';
+    }
+    function subjShort(sub) { return sub === "english" ? (isElem() ? "国" : "英") : (sub === "science" ? "理" : "社"); }
 
     // 🚀 問題データと名簿は、ページを開いた瞬間から読み込みを始める（ログイン操作と並行）
     let quizPrefetchPromise = null;
-    function startQuizPrefetch() {
+    let quizPrefetchLevel = "";
+    function startQuizPrefetch(level) {
+        level = level || levelOfCampus(localStorage.getItem('quiz_saved_campus') || "");
+        const urls = sheetUrlsFor(level);
         const keys = Object.keys(SPREADSHEET_URLS);
+        quizPrefetchLevel = level;
         quizPrefetchPromise = Promise.all([
             fetch(STUDENT_LIST_URL).then(r => r.text()),
-            ...keys.map(k => SPREADSHEET_URLS[k] ? fetch(SPREADSHEET_URLS[k]).then(r => r.text()) : Promise.resolve(""))
+            ...keys.map(k => urls[k] ? fetch(urls[k]).then(r => r.text()) : Promise.resolve(""))
         ]).catch(e => { console.error("prefetch error:", e); quizPrefetchPromise = null; throw e; });
         return quizPrefetchPromise;
     }
@@ -2309,7 +2342,7 @@ body {
     ];
     const LEGEND_TOP_N = 3;              // マスターのうち校内上位○名がレジェンド
     const RANK_SUB_LABELS = ["Ⅲ", "Ⅱ", "Ⅰ"];
-    const SUBJECT_SHORT = { science: "理", social: "社", english: "英" };
+    const SUBJECT_SHORT = { science: "理", social: "社", get english() { return subjShort("english"); } };
 
     function rankTierIndexOf(rate) {
         let idx = 0;
@@ -2915,8 +2948,10 @@ body {
         try {
             const keys = Object.keys(SPREADSHEET_URLS);
             let fetchedData;
-            try { fetchedData = await (quizPrefetchPromise || startQuizPrefetch()); }
-            catch (e) { fetchedData = await startQuizPrefetch(); }   // 先読みに失敗したらもう一度
+            const myLevel = studentLevel();
+            if (quizPrefetchLevel !== myLevel) quizPrefetchPromise = null;   // 小学生／中学生で読むシートが違う
+            try { fetchedData = await (quizPrefetchPromise || startQuizPrefetch(myLevel)); }
+            catch (e) { fetchedData = await startQuizPrefetch(myLevel); }   // 先読みに失敗したらもう一度
             
             const studentText = fetchedData[0];
             const quizTexts = fetchedData.slice(1);
@@ -2942,8 +2977,13 @@ body {
                         
                         const en = cols[0].trim(); const ja = cols[1].trim(); if (!en || !ja) continue;
                         let stage = "Stage 1"; if (cols[8] && cols[8].trim()) stage = cols[8].trim(); else if (cols[2] && cols[2].trim()) stage = cols[2].trim();
+                        if (isElem()) {   // 🎒 国語（漢字）：1列目が漢字、2列目が読み
+                            allQuizData[key].push({ type: "en_to_ja", lang: "ja", question: en, correctText: ja, section: `漢字⇒読み (${stage})`, explanation: "" });
+                            allQuizData[key].push({ type: "ja_to_en", lang: "ja", question: ja, correctText: en, section: `読み⇒漢字 (${stage})`, explanation: "" });
+                        } else {
                         allQuizData[key].push({ type: "en_to_ja", question: en, correctText: ja, section: `英単語⇒日本語 (${stage})`, explanation: "" });
                         allQuizData[key].push({ type: "ja_to_en", question: ja, correctText: en, section: `日本語⇒英単語 (${stage})`, explanation: "" });
+                        }
                         continue;
                     }
                     let qText, qChoices, qCorrect, qSection, qExplanation; const firstCol = cols[0].trim();
@@ -2976,14 +3016,18 @@ body {
         selectedSubject = subject; 
         if (subject === 'english') { showEnglishSubScreen(); } 
         else if (subject === 'science') { 
+            if (isElem()) { selectGrade('1'); return; }   // 🎒 小学生は学年選択なし（分野名で選ぶ）
             hideAllScreens(); document.getElementById('grade-screen').style.display = 'block'; updateAllStudentBadges();
-        } else if (subject === 'social') { hideAllScreens(); document.getElementById('social-sub-screen').style.display = 'block'; updateAllStudentBadges(); }
+        } else if (subject === 'social') {
+            if (isElem()) { selectSocialSub('geography'); return; }
+            hideAllScreens(); document.getElementById('social-sub-screen').style.display = 'block'; updateAllStudentBadges();
+        }
     }
     
     function showEnglishSubScreen() {
         hideAllScreens(); quizData = [];
         ["1", "2", "3", "4", "5"].forEach(grade => {
-            (allQuizData[`english_word_${grade}`] || []).forEach(q => quizData.push({ type: q.type, question: q.question, correctText: q.correctText, section: q.section, explanation: "" }));
+            (allQuizData[`english_word_${grade}`] || []).forEach(q => quizData.push({ type: q.type, lang: q.lang, question: q.question, correctText: q.correctText, section: q.section, explanation: "" }));
             (allQuizData[`english_grammar_${grade}`] || []).forEach(q => quizData.push({ question: q.question, choices: [...q.choices], correct: q.correct, section: q.section, explanation: q.explanation }));
         });
         document.getElementById('english-sub-screen').style.display = 'block';
@@ -3009,6 +3053,7 @@ body {
 
     function backToSubject() { 
         hideAllScreens(); 
+        if (isElem() && selectedSubject !== 'english') { document.getElementById('subject-screen').style.display = 'block'; updateAllStudentBadges(); return; }
         if (selectedSubject === 'science') {
             document.getElementById('grade-screen').style.display = 'block'; 
         } else if (selectedSubject === 'english') {
@@ -3432,7 +3477,7 @@ if (validTickets.length > 0) {
         const currentQuiz = isReviewMode ? reviewQuizData[reviewQuestionIndex] : filteredQuizData[currentQuestionIndex];
         
         const myRate = parseInt(localStorage.getItem(`quiz_rate_${selectedSubject}_${studentKey}`) || '1500');
-        let subjectLabel = selectedSubject === "social" ? "社会" : (selectedSubject === "english" ? "英語" : "理科");
+        let subjectLabel = subjName(selectedSubject);
         
         if (!isReviewMode && isCurrentSectionPerfect) {
             document.getElementById('quiz-rate-display').innerText = `👑 マスター済み！ボーナスは付かないよ。達成率の低い分野でボーナスを狙おう！（${subjectLabel}レート: ${myRate}）`;
@@ -3817,7 +3862,7 @@ if (validTickets.length > 0) {
 
         const rateSign = totalRateChange >= 0 ? `+${totalRateChange}` : `${totalRateChange}`;
         const rateDisplayEl = document.getElementById('rate-change-display');
-        let subjectLabel = selectedSubject === "social" ? "社会" : (selectedSubject === "english" ? "英語" : "理科");
+        let subjectLabel = subjName(selectedSubject);
         
         if (isCurrentSectionPerfect && totalRateChange < 0) {
             rateDisplayEl.innerText = `🚨 完璧分野を防衛失敗！${subjectLabel}レート: ${myRate} (${rateSign})`;
@@ -3932,6 +3977,7 @@ if (validTickets.length > 0) {
     }
 
     function updateAllStudentBadges() {
+        try { applyLevelLabels(); } catch (e) {}
         if (!studentKey) return;
         let unlocked = JSON.parse(localStorage.getItem(`quiz_unlocked_titles_${studentKey}`) || "[]");
         
@@ -4071,8 +4117,8 @@ if (validTickets.length > 0) {
                         totalInSection += allQuizData[sKey].filter(q => {
                             if (q.section !== data.section) return false;
                             if (targetSubPrefix === "english" && q.type) {
-                                if (data.section.includes("英単語⇒日本語") && q.type !== "en_to_ja") return false;
-                                if (data.section.includes("日本語⇒英単語") && q.type !== "ja_to_en") return false;
+                                if ((data.section.includes("英単語⇒日本語") || data.section.includes("漢字⇒読み")) && q.type !== "en_to_ja") return false;
+                                if ((data.section.includes("日本語⇒英単語") || data.section.includes("読み⇒漢字")) && q.type !== "ja_to_en") return false;
                             }
                             return true;
                         }).length;
@@ -4087,8 +4133,8 @@ if (validTickets.length > 0) {
                         allQuizData[sKey].forEach(q => {
                             if (q.section === data.section) {
                                 if (targetSubPrefix === "english" && q.type) {
-                                    if (data.section.includes("英単語⇒日本語") && q.type !== "en_to_ja") return;
-                                    if (data.section.includes("日本語⇒英単語") && q.type !== "ja_to_en") return;
+                                    if ((data.section.includes("英単語⇒日本語") || data.section.includes("漢字⇒読み")) && q.type !== "en_to_ja") return;
+                                    if ((data.section.includes("日本語⇒英単語") || data.section.includes("読み⇒漢字")) && q.type !== "ja_to_en") return;
                                 }
                                 if (stats[qKey(q)] && stats[qKey(q)].status?.includes('correct')) {
                                     uniqueClearedCount++;
@@ -4362,7 +4408,7 @@ if (validTickets.length > 0) {
         document.getElementById('rate-subject-selector-view').style.display = 'none';
         document.getElementById('rate-detail-view').style.display = 'block';
         
-        const labelMap = { science: "理科", social: "社会", english: "英語" };
+        const labelMap = { science: "理科", social: "社会", english: subjName("english") };
         document.getElementById('my-rate-subject-label').innerText = labelMap[subject];
         document.getElementById('ranking-subject-label').innerText = labelMap[subject];
         
@@ -4706,7 +4752,7 @@ if (validTickets.length > 0) {
         if (String(nextTitleId).startsWith("__rank__:")) {
             const [, subject, kind] = nextTitleId.split(":");
             const info = getMyRankInfo(subject);
-            const subjectName = { science: "理科", social: "社会", english: "英語" }[subject];
+            const subjectName = subjName(subject);
             badgeEl.innerText = kind === "tier" ? "🎉 RANK UP!!" : "⬆️ RANK UP!";
             headEl.innerText = `${subjectName}のランクが上がった！`;
             document.getElementById('popup-title-name').innerHTML = rankChipHtml(info, { big: true });
@@ -4908,6 +4954,7 @@ if (validTickets.length > 0) {
 
     // 問題の種類に合わせて判定方法を選ぶ
     function judgeTermAnswer(quiz, userVal, correctStr) {
+        if (quiz.type === "ja_to_en" && quiz.lang === "ja") return judgeJaAnswer(userVal, correctStr, { loose: false });   // 🎒 読み⇒漢字
         if (quiz.type === "ja_to_en") return judgeEnAnswer(userVal, correctStr);
         if (quiz.type === "en_to_ja") return judgeJaAnswer(userVal, correctStr, { loose: true });
         // 選択肢問題：答えが英語なら英語判定、日本語なら表記ゆれのみ許す
@@ -5231,7 +5278,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // ⚔️ レイドバトル（出現の演出・メニューのコマンド・レイド画面）
     // ========================================================
     const RAID_BOSS_VIEW = {
-        wizard:  { img: "images/boss_wizard.webp",  subjectLabel: "英語" },
+        wizard:  { img: "images/boss_wizard.webp",  get subjectLabel() { return subjName("english"); } },
         warrior: { img: "images/boss_warrior.webp", subjectLabel: "理科" },
         king:    { img: "images/boss_king.webp",    subjectLabel: "社会" },
         xmas:    { img: "images/boss_xmas.webp",    subjectLabel: "3教科ミックス", rare: true }   // rare: true でレアボスの演出になる
@@ -5431,14 +5478,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 if (getMyRankInfo(sub).order > before.order) titleQueue.push(`__rank__:${sub}:tier`);
             });
             String(r.titles || "").split(",").filter(Boolean).forEach(t => unlockTitle(t));
-            const label = { science: "理科", social: "社会", english: "英語" }[r.subject] || "";
+            const label = r.subject === "mix" ? "" : subjName(r.subject);
             const titleNames = String(r.titles || "").split(",").filter(Boolean).map(t => TITLES_MASTER[t] ? TITLES_MASTER[t].name : "").filter(Boolean);
             if (r.subject === "mix") {   // 🎄 クリスマス限定ボス
                 raidResultQueue.push({
                     win: r.status === "defeated", bossKey: r.bossKey,
                     head: r.status === "defeated" ? "🎄 幻獣ペンタクロース討伐成功！" : "幻獣ペンタクロースには逃げられた…",
                     body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>` +
-                          (r.status === "defeated" ? `英語・理科・社会のレート <span style="font-size:1.3rem;">各+${reward}</span>` : "討伐できなかったので、プレゼントはなし…<br>また来年！") +
+                          (r.status === "defeated" ? `${subjName("english")}・理科・社会のレート <span style="font-size:1.3rem;">各+${reward}</span>` : "討伐できなかったので、プレゼントはなし…<br>また来年！") +
                           (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "")
                 });
                 markRaidAnnounced(r.raidId);
@@ -5532,7 +5579,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     // 範囲のまとまり：英単語は「英単語⇒日本語」「日本語⇒英単語」を同じステージとして扱う
-    function raidRangeOf(q) { return String(q.section || "").replace(/^(英単語⇒日本語|日本語⇒英単語)\s*/, ""); }
+    function raidRangeOf(q) { return String(q.section || "").replace(/^(英単語⇒日本語|日本語⇒英単語|漢字⇒読み|読み⇒漢字)\s*/, ""); }
 
     // すでに解いたことがある範囲（分野・ステージ）の問題だけに絞る
     function getStudiedRaidPool(pool) {
@@ -5870,7 +5917,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
              <div class="rh-imgs"><img src="images/boss_wizard.webp" alt=""><img src="images/boss_warrior.webp" alt=""><img src="images/boss_king.webp" alt=""></div>
              <div class="rh-catch">みんなで倒して、レートと称号をGET！</div>
              <div class="rh-p">平日のどこかの朝、ボスが突然あらわれます。出ていられるのは<b>3日間</b>。学校のみんなでダメージを合わせて、逃げられる前に倒そう！</div>
-             <div class="rh-p">ボスごとに出る教科が決まっています。<br>🧙 大魔導ペンギウス＝<b>英語</b>　🪓 破壊臣ペンギラス＝<b>理科</b>　👑 征服王ペンキング＝<b>社会</b></div>
+             <div class="rh-p">ボスごとに出る教科が決まっています。<br>🧙 大魔導ペンギウス＝<b>${subjName("english")}</b>　🪓 破壊臣ペンギラス＝<b>理科</b>　👑 征服王ペンキング＝<b>社会</b></div>
              <div class="rh-p">💤 夜23時〜朝6時はボスが眠っていて戦えません。</div>`,
             `<div class="rh-h">🗡️ 戦い方</div>
              <div class="rh-p">問題に正解するとボスにダメージ！<b>4択</b>と<b>入力</b>から選べて、入力はダメージ<b>2.5倍</b>。</div>
@@ -5971,7 +6018,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         N: [14, 16, 20, 7, 8, 28, 4, 24, 25], R: [15, 21, 29, 10, 12, 27, 2, 5, 23],
         SR: [17, 19, 11, 13, 3, 22], SSR: [18, 30, 9, 26, 1, 6]
     };
-    const SUBJECT_LABEL = { english: "英語", science: "理科", social: "社会" };
+    const SUBJECT_LABEL = { get english() { return subjName("english"); }, science: "理科", social: "社会" };
     // 剣と鎧は教科専用：問題（ボス）の教科が同じときだけ効果がある。指輪とURはどの教科でも効く
     // ⚔️🛡️ 剣と鎧：N・R・SR は教科ごとに1色、SSR は特殊効果6種 × 教科ごとに1色（名前は教科ごとに違う）
     const GEAR_PLAN = {
