@@ -1478,7 +1478,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/08 ガチャGIF</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/09 ボス戦の穴ふさぎ</div>
         </div>
     </div>
 
@@ -5713,6 +5713,26 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: Math.max(0, Math.min(100, hp)), at: Date.now() }));
         schedulePlayerSync();
     }
+    // 🔒 戦闘中のHP・ボスの攻撃タイマー・装備の残り回数をその場で保存（撤退やアプリを閉じてもリセットされない）
+    const RAID_SESSION_KEEP_MS = 10 * 60 * 1000;   // 10分以内に戻ったら続きから
+    function saveRaidSession() {
+        if (!rb || !raidState) return;
+        try {
+            localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: Math.max(0, Math.min(100, rb.myHp)), at: Date.now() }));
+            localStorage.setItem(`quiz_raid_session_${studentKey}`, JSON.stringify({
+                raidId: raidState.id, at: Date.now(), nextBossAttackAt: rb.nextBossAttackAt, bossAttacks: rb.bossAttacks,
+                potionLeft: rb.potionLeft, phoenixUsed: rb.phoenixUsed, seiiUsed: rb.seiiUsed,
+                pendingMiss: !!(rb.answering && rb.current && !rb.current._preview)   // 答えている途中で閉じた
+            }));
+        } catch (e) {}
+    }
+    function loadRaidSession() {
+        try {
+            const d = JSON.parse(localStorage.getItem(`quiz_raid_session_${studentKey}`) || "null");
+            if (!d || !raidState || d.raidId !== raidState.id || Date.now() - d.at > RAID_SESSION_KEEP_MS) return null;
+            return d;
+        } catch (e) { return null; }
+    }
 
     function setBossStage(stageId, imgId) {
         const view = RAID_BOSS_VIEW[raidState.bossKey] || {};
@@ -6051,6 +6071,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                nextBossAttackAt: Date.now() + RAID_BOSS_ATTACK_INTERVAL, bossAttacks: 0,
                equip: getEquipBonus(), chain: 0, phoenixUsed: false, lastRegen: Date.now(), potionLeft: 3, seiiUsed: false };
         rb.nextBossAttackAt = Date.now() + raidBossInterval();
+        const ses = loadRaidSession();   // 🔒 10分以内の再挑戦は前回の続きから
+        let pendingMiss = false;
+        if (ses) {
+            rb.bossAttacks = ses.bossAttacks || 0;
+            rb.nextBossAttackAt = Math.max(ses.nextBossAttackAt || 0, Date.now() + 3000);   // 過ぎていたら入って3秒後に攻撃
+            if (typeof ses.potionLeft === "number") rb.potionLeft = ses.potionLeft;
+            rb.phoenixUsed = !!ses.phoenixUsed; rb.seiiUsed = !!ses.seiiUsed;
+            pendingMiss = !!ses.pendingMiss;
+        }
         hideAllScreens();
         document.getElementById('raid-battle-screen').style.display = 'block';
         setBossStage('rb-boss-stage', 'rb-boss-img');
@@ -6063,6 +6092,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         updateRaidBattleBossUI();
         updateRaidEquipLine();
         raidLog(`⚔️ ${raidState.name}に挑んだ！`, "info");
+        if (pendingMiss) {   // 前回、答えている途中でアプリを閉じた → 不正解あつかい
+            raidHurt(RAID_WRONG_DAMAGE, "（前回、答えずに閉じた）");
+            if (rb.ended) return;
+        }
         showRaidQuestion();
         stopRaidBattleTimers();
         rbTickTimer = setInterval(raidTick, 250);
@@ -6092,6 +6125,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function updateRaidMyUI() {
+        if (rb && !rb.ended && !rb.finishing) saveRaidSession();
         const fill = document.getElementById('rb-my-hp-fill');
         const pct = Math.max(0, rb.myHp) / RAID_MY_MAX_HP * 100;
         fill.style.width = pct + "%";
@@ -6130,6 +6164,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         rb.answering = true; rb.retried = false;
         rb.qStart = Date.now(); rb.lastDrain = rb.qStart;
         updateRaidMyUI();
+        saveRaidSession();
     }
 
     function raidBossInterval() {
@@ -6155,9 +6190,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 const before = rb.myHp;
                 raidHurt(dmg, `👹 ${raidState ? raidState.name : "ボス"}の攻撃！`);
                 if (eqSp("armor", "hansha") && !rb.finishing) {   // 🪞 反射
-                    const back = Math.max(1, before - Math.max(0, rb.myHp)) * 20;
+                    let back = Math.max(1, before - Math.max(0, rb.myHp)) * 20;
                     showDamagePop(back, ""); raidLog(`🪞 反射の鏡鎧！ ${back.toLocaleString()}ダメージを返した！`, "atk");
-                    rb.total += back; sendRaidHit(back, "");
+                    back = Math.min(back, RAID_PRECRIT_CAP);
+                    rb.total += back; sendRaidHit(back, "", back, "reflect");
                 }
                 if (eqSp("armor", "seii") && !rb.ended && rb.myHp > 0 && rb.myHp < RAID_MY_MAX_HP) {   // 👑 覇王の聖衣
                     rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + 8); raidLog("👑 覇王の聖衣の力でHP+8", "info");
@@ -6210,7 +6246,16 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function raidRetreat() {
-        if (!rb || rb.ended) return;
+        if (!rb || rb.ended || rb.finishing) return;
+        if (rb.answering && rb.current && !rb.current._preview) {   // 答えている途中の撤退は不正解あつかい
+            rb.answering = false; rb.combo = 0; rb.chain = 0;
+            raidLog(`❌ 答えずに撤退…（正解：${raidCorrectText(rb.current)}）`, "info");
+            if (eqSp("armor", "meikyo")) raidLog("🪞 明鏡の鎧がミスのダメージを防いだ！", "info");
+            else raidHurt(Math.max(1, RAID_WRONG_DAMAGE - Math.round(ringVal("miss"))), "");
+            if (rb.ended) return;   // これで戦闘不能になった
+        }
+        rb.answering = false;
+        saveRaidSession();
         raidLog("🏳️ 撤退した", "info");
         finishRaidBattle(false, false, true);
     }
@@ -6273,11 +6318,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 const fs = 15 + Math.round(ringVal("fever"));
                 rb.feverUntil = Date.now() + fs * 1000; raidLog(`🔥 10コンボ！FEVER突入（${fs}秒間ダメージ2倍）`, "atk");
             }
-            const { dmg, crit, tags } = calcRaidDamage(q, answerMs);
+            const { dmg, crit, tags, base } = calcRaidDamage(q, answerMs);
             rb.total += dmg; rb.best = Math.max(rb.best, dmg); if (crit) rb.crits++;
             showDamagePop(dmg, crit, tags);
             raidLog(`⚔️ ${dmg.toLocaleString()}ダメージ！${tags.length ? "（" + tags.join("・") + "）" : ""}`, "atk");
-            sendRaidHit(dmg, crit);
+            sendRaidHit(dmg, crit, base);
             rb.chain++;
             const heal = Math.round(ringVal("heal")) + (eqSp("weapon", "kyumei") ? 4 : 0);
             if (heal > 0 && rb.myHp < RAID_MY_MAX_HP) { rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + heal); raidLog(`💚 HP+${heal}`, "info"); }
@@ -6357,7 +6402,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                <tr><td>🗺️ 征服王の地図（ペンキングから）</td><td>1%</td></tr></table>`,
             `<div class="rh-h">📘 予習問題</div>
              <div class="rh-p">ボス戦では、<b>自分の学年の範囲</b>から問題が出ます。まだ解いたことのない範囲の問題は<b>「予習」</b>マークつき。</div>
-             <table class="rh-table"><tr><td>予習問題に正解</td><td>ダメージ×1.5</td></tr>
+             <table class="rh-table"><tr><td>予習問題に正解</td><td>ダメージ×1.5（速攻・クリティカルはなし）</td></tr>
                <tr><td>予習問題をまちがえた</td><td>HPもコンボも減らない</td></tr></table>
              <div class="rh-p">レートが高い人ほど、予習問題が多く出ます。知らなくても損はしない。知っていれば大ダメージ！</div>`,
             `<div class="rh-h">🏆 報酬と称号</div>
@@ -7604,8 +7649,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         el.innerText = `${SUBJECT_LABEL[subj] || ""}ランク ${rank.label || rank.name || ""}　火力×${raidRankMult(rank).toFixed(2)}`;
     }
     // ダメージ計算（学習の中身で決める）
+    const RAID_PRECRIT_CAP = RAID_BASE_DAMAGE * 20;   // クリティカル前の上限（2000）
+    const RAID_HIT_CAP = 20000;                        // 1回の上限（サーバーと同じ）
     function calcRaidDamage(q, answerMs) {
         let dmg = RAID_BASE_DAMAGE;
+        if (q._preview) answerMs = 999999;   // 📘 予習問題には速攻・天啓をつけない
         const tags = [];
         const fastLimit = rb.mode === "input" ? 6000 : 3000;
         const qs = raidState.subject === "mix" ? (q._raidSubject || "") : raidState.subject;   // この問題の教科
@@ -7637,12 +7685,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (eq.ur === "u_ring" && rb.chain > 0) { const c = Math.min(50, rb.chain * 5); dmg *= 1 + c / 100; tags.push(`連鎖+${c}%`); }
         if (eq.ur === "u_greatsword" && raidState.hp <= raidState.maxHp * 0.1) { dmg *= 2; tags.push("断罪×2"); }
         if (eq.ur === "u_bell") { const h = new Date().getHours(); if (h >= 6 && h < 8) { dmg *= 1.5; tags.push("早起き×1.5"); } }
+        if (dmg > RAID_PRECRIT_CAP) { dmg = RAID_PRECRIT_CAP; tags.push("上限"); }
+        const base = Math.round(dmg);
         let crit = "";
-        const r = Math.random();
+        const r = q._preview ? 1 : Math.random();   // 📘 予習問題はクリティカルなし
         const critRate = 0.10 + (eq.ur === "u_fang" ? 0.10 : 0) + (eq.ur === "sr_crystal" ? 0.15 : 0) + ringVal("crit", qs) / 100;
         if (r < 0.01) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
         else if (r < 0.01 + critRate) { dmg *= 3; crit = "crit"; tags.push("クリティカル×3"); }
-        return { dmg: Math.round(dmg), crit, tags };
+        return { dmg: Math.min(RAID_HIT_CAP, Math.round(dmg)), crit, tags, base };
     }
 
     // 💥 ダメージ演出：通常 → 大ダメージ → クリティカル → 超会心 の4段階。斬撃の色はランクの色
@@ -7715,7 +7765,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         } else play();
     }
 
-    function sendRaidHit(dmg, crit) {
+    function sendRaidHit(dmg, crit, base, kind) {
         if (!raidState) return;
         // 画面はすぐ減らす（サーバーの結果が来たら合わせる）
         raidState.hp = Math.max(0, raidState.hp - dmg);
@@ -7724,10 +7774,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         params.append('action', 'raid_hit'); params.append('raidId', raidState.id);
         params.append('studentId', studentId); params.append('studentName', studentName);
         params.append('damage', String(dmg)); params.append('crit', crit || "");
+        params.append('base', String(base == null ? dmg : base)); params.append('kind', kind || "");
         fetch(GAS_WEB_APP_URL, { method: 'POST', body: params })
             .then(res => res.json())
             .then(data => {
                 if (data && data.state) raidState = data.state;
+                if (data && data.ok && typeof data.dmg === "number" && data.dmg !== dmg && rb) {   // サーバーで直された分を合わせる
+                    rb.total += data.dmg - dmg;
+                    if (crit && !data.crit) rb.crits = Math.max(0, rb.crits - 1);
+                }
                 if (data && data.ok && data.defeated) { raidDefeated(true); return; }
                 if (!data || !data.ok) {
                     if (data && data.reason === "sleeping") raidLog("💤 ボスは眠ってしまった…", "info");
@@ -7792,7 +7847,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function finishRaidBattle(down, defeated, retreated, escaped) {
         if (!rb || rb.ended) return;
         const wasAnswering = rb.answering;   // 答えている途中の問題は数えない
-        if (!down) saveRaidMyHp(rb.myHp);
+        if (!down) { rb.answering = false; saveRaidSession(); saveRaidMyHp(rb.myHp); }
+        if (down || defeated || escaped) localStorage.removeItem(`quiz_raid_session_${studentKey}`);
         rb.ended = true; rb.answering = false;
         stopRaidBattleTimers();
         updateEquipPowerLabels();
