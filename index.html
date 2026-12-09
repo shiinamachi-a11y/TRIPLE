@@ -1216,6 +1216,37 @@ body {
 .cfr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.05; margin:0 2px; font-size:0.82em; }
 .cfr span:first-child { border-bottom:2px solid currentColor; padding:0 3px; }
 .cfr span:last-child { padding:0 3px; }
+#raid-mvp { margin:10px 0 4px; padding:10px 12px; border-radius:14px; text-align:left; background:linear-gradient(135deg,rgba(120,53,15,0.9),rgba(15,23,42,0.95)); border:2px solid #f59e0b; box-shadow:0 0 14px rgba(245,158,11,0.35); }
+#raid-mvp .mv-h { font-weight:900; color:#fde047; font-size:0.95rem; margin-bottom:4px; }
+#raid-mvp .mv-h small { color:#fcd34d; font-weight:normal; font-size:0.72rem; margin-left:4px; }
+#raid-mvp .mv-r { display:flex; justify-content:space-between; gap:8px; font-size:0.86rem; padding:3px 0; border-top:1px dashed rgba(253,224,71,0.25); }
+#raid-mvp .mv-r b { color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#raid-mvp .mv-r span { color:#fcd34d; white-space:nowrap; }
+.equip-filter { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 8px; }
+.equip-filter button { flex:1 0 auto; padding:6px 8px; border-radius:999px; border:2px solid #334155; background:#111827; color:#94a3b8; font-weight:900; font-family:inherit; cursor:pointer; font-size:0.8rem; }
+.equip-filter button.on { border-color:#facc15; color:#fde047; background:#1e1b4b; }
+.calc-rate { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; margin-bottom:10px; border-radius:12px; background:linear-gradient(135deg,#064e3b,#0f172a); border:1px solid #10b981; }
+.calc-rate .cr-l { text-align:left; line-height:1.3; }
+.calc-rate .cr-l small { color:#94a3b8; font-size:0.72rem; }
+.calc-rate .cr-l b { font-size:1.5rem; color:#fff; }
+.calc-rank-btn { padding:8px 10px; border-radius:10px; border:2px solid #fde047; background:linear-gradient(180deg,#fef08a,#f59e0b 55%,#b45309); color:#3b2300; font-weight:900; font-family:inherit; cursor:pointer; font-size:0.85rem; white-space:nowrap; }
+.calc-rate-res { margin:8px auto 4px; padding:8px 10px; border-radius:12px; background:#0f172a; border:1px solid #334155; font-weight:900; }
+.calc-rate-res .up { color:#10b981; } .calc-rate-res .down { color:#ef4444; }
+.calc-rate-res small { display:block; color:#94a3b8; font-weight:normal; font-size:0.75rem; margin-top:2px; }
+.crk-tabs { display:flex; gap:6px; margin:6px 0; }
+.crk-tabs button { flex:1; padding:8px 4px; border-radius:10px; border:2px solid #334155; background:#111827; color:#94a3b8; font-weight:900; font-family:inherit; cursor:pointer; font-size:0.88rem; }
+.crk-tabs button.on { border-color:#10b981; color:#fff; background:linear-gradient(135deg,#064e3b,#059669); }
+.crk-sel { width:100%; padding:8px; border-radius:10px; background:#111827; color:#fff; border:1px solid #334155; font-family:inherit; font-size:0.95rem; margin:4px 0 8px; }
+.crk-row { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #1e293b; text-align:left; }
+.crk-row.me { background:rgba(16,185,129,0.15); border-radius:10px; }
+.crk-row .no { width:2.2em; font-weight:900; color:#fde047; text-align:center; }
+.crk-row .nm { flex:1; min-width:0; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crk-row .vl { font-weight:900; color:#fff; }
+.crk-card { cursor:default; }
+.crk-card.me { border-color:#10b981; background:rgba(16,185,129,0.12); }
+.crk-top { font-size:0.8rem; color:#fde047; font-weight:bold; display:flex; justify-content:space-between; gap:4px; }
+.crk-top b { color:#fff; white-space:nowrap; }
+.crk-empty { color:#94a3b8; padding:20px 0; }
 .calc-tabs { display:flex; gap:8px; margin-bottom:10px; }
 .calc-tabs button { flex:1; padding:10px; border-radius:10px; border:2px solid #334155; background:#111827; color:#94a3b8; font-weight:900; font-size:1rem; cursor:pointer; font-family:inherit; }
 .calc-tabs button.on { border-color:#10b981; color:#fff; background:linear-gradient(135deg,#064e3b,#059669); }
@@ -1507,7 +1538,7 @@ body {
             </div>
             
             <div id="mission-list-daily" style="display: block; max-height: 250px; overflow-y: auto; padding-right: 4px;"></div>
-            <div id="mission-list-weekly" style="display: none; max-height: 250px; overflow-y: auto; padding-right: 4px;"></div>
+            <div id="mission-list-weekly" style="display: none; max-height: 330px; overflow-y: auto; padding-right: 4px;"></div>
         </div>
     </div>
     <div id="mission-clear-popup" class="title-popup-overlay">
@@ -1526,7 +1557,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 記述で解く</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 算数レート・MVP・連続ボーナス</div>
         </div>
     </div>
 
@@ -1569,6 +1600,7 @@ body {
                     <button class="btn menu-mini-btn" onclick="openEquipModal()">🛡️ 装備 <span class="equip-open-power"></span></button>
                     <button class="btn menu-mini-btn" onclick="openRaidHelp()">📖 ボス戦ガイド</button>
                 </div>
+                <div id="raid-mvp" style="display:none;"></div>
                 <button id="raid-command" onclick="openRaidScreen()"><span id="raid-command-label">⚔️ ボス出現中！</span><small id="raid-command-sub">残り --</small></button>
             </div>
         </div>
@@ -2095,7 +2127,7 @@ body {
     function isElem() { return studentLevel() === "elem"; }
     function sheetUrlsFor(level) { return level === "elem" ? ELEM_SPREADSHEET_URLS : SPREADSHEET_URLS; }
     // 教科の表示名（小学生は英語のかわりに国語）
-    function subjName(sub) { return sub === "english" ? (isElem() ? "国語" : "英語") : (sub === "science" ? "理科" : (sub === "social" ? "社会" : sub)); }
+    function subjName(sub) { return sub === "english" ? (isElem() ? "国語" : "英語") : (sub === "science" ? "理科" : (sub === "social" ? "社会" : (sub === "math" ? "算数" : sub))); }
     function applyLevelLabels() {
         const elem = isElem();
         document.querySelectorAll('.subj-name-english').forEach(el => el.textContent = elem ? "国語" : "英語");
@@ -2467,8 +2499,38 @@ body {
                 data.weekly.daily_clear_count = Math.min(21, (data.weekly.daily_clear_count || 0) + 1);
             }
             saveMissionProgress(data);
+            if (data.daily.test_play >= 1 && data.daily.battle_play >= 1 && data.daily.review_perfect >= 1) recordDailyAllClear();
         }
     }
+    // 📅 デイリー3つ全部達成の連続日数（朝5時区切り）。7日ごとにガチャチケット、30日ごとに10連チケット（30日はミッションに出さない）
+    function getDailyStreak() {
+        let d = {}; try { d = JSON.parse(localStorage.getItem(`quiz_daily_streak_${studentKey}`) || "{}"); } catch (e) {}
+        d.streak = d.streak || 0;
+        // 昨日も今日も達成していなければ連続は切れている
+        if (d.last && d.last !== getMissionsTargetDay() && d.last !== missionDayBefore(getMissionsTargetDay())) d.streak = 0;
+        return d;
+    }
+    function missionDayBefore(day) { const t = new Date(day + "T12:00:00"); t.setDate(t.getDate() - 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+    function recordDailyAllClear() {
+        const today = getMissionsTargetDay(), d = getDailyStreak();
+        if (d.last === today) return;
+        d.streak = (d.last === missionDayBefore(today)) ? d.streak + 1 : 1;
+        d.last = today; d.best = Math.max(d.best || 0, d.streak);
+        localStorage.setItem(`quiz_daily_streak_${studentKey}`, JSON.stringify(d));
+        const msgs = [];
+        if (d.streak % 7 === 0) { addTicket(1, 1); msgs.push(`🎟 ${d.streak}日連続でデイリー全部達成！ガチャチケット1枚`); }
+        if (d.streak % 30 === 0) { addTicket(10, 1); msgs.push(`🌟 ${d.streak}日連続！！ ひみつのごほうび：10連ガチャチケット！`); }
+        schedulePlayerSync();
+        if (msgs.length) setTimeout(() => {
+            const t = document.createElement('div'); t.className = 'medal-toast'; t.style.width = 'min(86vw, 340px)';
+            t.innerHTML = msgs.join("<br>"); t.style.animationDuration = "4.2s";
+            document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
+            updateMedalBadge();
+        }, 1200);
+    }
+    // 🎟 ガチャチケット（1回券・10連券）
+    function ticketCount(kind) { return Math.max(0, parseInt(localStorage.getItem(`quiz_ticket${kind}_earned_${studentKey}`) || '0') - parseInt(localStorage.getItem(`quiz_ticket${kind}_spent_${studentKey}`) || '0')); }
+    function addTicket(kind, n, spent) { const k = `quiz_ticket${kind}_${spent ? "spent" : "earned"}_${studentKey}`; localStorage.setItem(k, String(parseInt(localStorage.getItem(k) || '0') + n)); }
 
     function openMissionPopup() {
         if (!studentKey) { alert("ログイン後に利用可能です。"); return; }
@@ -2538,7 +2600,9 @@ body {
             { text: "デイリーミッションを累計15個達成", target: 15, current: data.weekly.daily_clear_count },
             { text: "週に対戦で９回勝利をおさめる", target: 9, current: data.weekly.battle_wins },
             { text: "週にクイズで70問正解する", target: 70, current: data.weekly.total_correct },
-            { text: "週に１回でも20コンボを達成する", target: 20, current: data.weekly.max_combo_reached }
+            { text: "週に１回でも20コンボを達成する", target: 20, current: data.weekly.max_combo_reached },
+            (() => { const st = getDailyStreak(), cur = st.streak % 7 === 0 && st.streak > 0 && st.last === getMissionsTargetDay() ? 7 : st.streak % 7;
+                     return { text: "🎟 7日連続でデイリー3つ全部達成（ガチャチケット1枚）", target: 7, current: cur }; })()
         ];
         
         weeklyDefs.forEach((m, idx) => {
@@ -2552,7 +2616,7 @@ body {
             row.style.color = isCleared ? "#64748b" : "#ffffff";
             
             const checkbox = `<span style="font-size: 1.25rem; margin-right: 10px; color: ${isCleared ? '#10b981' : '#475569'}; user-select:none;">${isCleared ? '☑' : '☐'}</span>`;
-            const numLabel = idx === 0 ? '①' : idx === 1 ? '②' : idx === 2 ? '③' : '④';
+            const numLabel = ['①', '②', '③', '④', '⑤'][idx] || '・';
             row.innerHTML = `${checkbox}<div><div>${numLabel} ${m.text}</div><div style="font-size: 0.7rem; color: #64748b; font-weight: normal; margin-top:2px;">現在の進捗: ${m.current} / ${m.target}</div></div>`;
             weeklyContainer.appendChild(row);
         });
@@ -2640,6 +2704,7 @@ body {
     }
 
     function getMyRankInfo(subject) {
+        if (subject === "math") return getCalcRankInfo();
         const rate = parseInt(localStorage.getItem(`quiz_rate_${subject}_${studentKey}`) || '1500');
         const peak = parseInt(localStorage.getItem(`quiz_season_peak_${subject}_${studentKey}`) || '1500');
         return getRankInfo(rate, peak, getSchoolPlace(subject, rate, studentId));
@@ -2687,8 +2752,8 @@ body {
         if (!studentKey) return;
         const mark = getMedalMark();
         let got = 0; const msgs = [];
-        ["english", "science", "social"].forEach(sub => {
-            const peak = parseInt(localStorage.getItem(`quiz_season_peak_${sub}_${studentKey}`) || '1500');
+        ["english", "science", "social", "math"].forEach(sub => {
+            const peak = sub === "math" ? getCalcRateObj().peak : parseInt(localStorage.getItem(`quiz_season_peak_${sub}_${studentKey}`) || '1500');
             const should = Math.max(0, Math.floor((peak - 1500) / MEDAL_STEP));
             const n = should - (mark[sub] || 0);
             if (n > 0) { got += n; mark[sub] = should; msgs.push(`${subjName(sub)}レート${1500 + should * MEDAL_STEP}突破`); }
@@ -2708,7 +2773,7 @@ body {
     function updateMedalBadge() {
         const n = getMedalCount();
         const el = document.getElementById('medal-badge'); if (el) { el.innerText = n; el.style.display = n > 0 ? '' : 'none'; }
-        const fab = document.getElementById('gacha-fab'); if (fab) fab.classList.toggle('has-medal', n > 0);
+        const fab = document.getElementById('gacha-fab'); if (fab) fab.classList.toggle('has-medal', n > 0 || (studentKey && (ticketCount(1) > 0 || ticketCount(10) > 0)));
     }
 
     function myRankRowHtml() {
@@ -2722,7 +2787,7 @@ body {
     const PLAYER_SCALAR_KEYS = [   // 新しいほうを採用
         "quiz_selected_title_", "quiz_current_combo_", "quiz_max_combo_",
         "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
-        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_",
+        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_", "quiz_calc_rate_", "quiz_daily_streak_",
         "quiz_battle_date_", "quiz_battle_count_",
         "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
         "quiz_raid_down_until_", "quiz_raid_hp_",
@@ -2731,7 +2796,8 @@ body {
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_",
         "quiz_medal_earned_", "quiz_medal_spent_",
-        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_"
+        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_",
+        "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_"
     ];
     let playerSyncTimer = null;
 
@@ -5765,6 +5831,19 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         } else {
             cmd.style.display = 'none';
         }
+        renderRaidMvp();
+    }
+    // 🏆 ボス戦が終わったあと1日だけ、MVP（与ダメージ1位・正解数1位・最後の一撃）をトップに出す
+    function renderRaidMvp() {
+        const box = document.getElementById('raid-mvp'); if (!box) return;
+        const m = raidState && raidState.mvp;
+        if (!m || isRaidActive() || Date.now() - m.at > 24 * 3600 * 1000) { box.style.display = 'none'; return; }
+        const nm = x => escapeHtml(x || "");
+        box.innerHTML = `<div class="mv-h">🏆 ボス戦MVP発表<small>${nm(m.boss)}${m.status === "defeated" ? "討伐！" : "（逃げられた…）"}</small></div>` +
+            `<div class="mv-r"><span>⚔️ 与ダメージ1位</span><b>${nm(m.dmg.name)}</b><span>${Number(m.dmg.v).toLocaleString()}</span></div>` +
+            (m.ok ? `<div class="mv-r"><span>⭕ 正解数1位</span><b>${nm(m.ok.name)}</b><span>${m.ok.v}問</span></div>` : "") +
+            (m.last ? `<div class="mv-r"><span>💥 最後の一撃</span><b>${nm(m.last.name)}</b><span></span></div>` : "");
+        box.style.display = 'block';
     }
 
     function showRaidAlert() {
@@ -7285,6 +7364,96 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     let calcGrade = 4, calcRun = null;
     const CALC_TIME_LIMIT = 0;   // 0 = 時間制限なし（タイムは記録する）
     function calcBest() { try { return JSON.parse(localStorage.getItem(`quiz_calc_best_${studentKey}`) || "{}"); } catch (e) { return {}; } }
+    // ==================== 🧮 算数レート（算数のページだけに出す・毎月1500に戻る） ====================
+    function getCalcRateObj() {
+        let o = null; try { o = JSON.parse(localStorage.getItem(`quiz_calc_rate_${studentKey}`) || "null"); } catch (e) {}
+        const m = getCurrentMonthString();
+        if (!o || o.month !== m) o = { month: m, rate: 1500, peak: 1500 };
+        return o;
+    }
+    function saveCalcRateObj(o) { localStorage.setItem(`quiz_calc_rate_${studentKey}`, JSON.stringify(o)); schedulePlayerSync(); }
+    function calcDailyCount(id) {   // 今日その単元を何回やったか
+        let d = {}; try { d = JSON.parse(localStorage.getItem(`quiz_calc_daily_${studentKey}`) || "{}"); } catch (e) {}
+        const today = new Date().toLocaleDateString("ja-JP");
+        if (d.date !== today) d = { date: today, n: {} };
+        return d;
+    }
+    // 正解数−5 ＋ コンボ（5連続ごとに+1）＋ ミックス+1。同じ単元の4回目から・自分の学年より下の単元は、上がる分が半分
+    function calcRateChange(r) {
+        let mc = 0, c = 0; r.list.forEach((q, i) => { if (r.answers[i] === q.correct) { c++; mc = Math.max(mc, c); } else c = 0; });
+        const base = r.ok - 5, combo = mc >= 30 ? 6 : Math.floor(mc / 5), mix = r.id.startsWith("mix") ? 1 : 0;
+        let total = base + combo + mix; const notes = [];
+        if (combo) notes.push(`コンボ+${combo}`); if (mix) notes.push("ミックス+1");
+        const d = calcDailyCount(r.id), times = (d.n[r.id] || 0) + 1;
+        d.n[r.id] = times; localStorage.setItem(`quiz_calc_daily_${studentKey}`, JSON.stringify(d));
+        if (total > 0 && times >= 4) { total = Math.ceil(total / 2); notes.push("今日4回目以上で半分"); }
+        const myG = (myGradeInfo() || {}).n || 0;
+        if (total > 0 && myG && r.grade < myG) { total = Math.ceil(total / 2); notes.push(`${r.grade}年生の単元なので半分`); }
+        return { delta: total, notes };
+    }
+    function getCalcRankInfo(o) { o = o || getCalcRateObj(); return getRankInfo(o.rate, o.peak, calcRankPlace(o.rate)); }
+    function escapeHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    let calcRankCache = null;   // サーバーのランキング（{rows, at}）
+    function calcRankPlace(rate) {
+        if (!calcRankCache) return 0;
+        return 1 + calcRankCache.rows.filter(x => x.id !== String(studentId) && x.rate > rate).length;   // 学年まとめて
+    }
+    function sendCalcRecord() {
+        if (!studentId) return;
+        const o = getCalcRateObj(), params = new URLSearchParams();
+        params.append('action', 'calc_update'); params.append('studentId', studentId); params.append('name', studentName);
+        params.append('grade', String((myGradeInfo() || {}).n || "")); params.append('month', o.month);
+        params.append('rate', String(o.rate)); params.append('peak', String(o.peak)); params.append('best', JSON.stringify(calcBest()));
+        fetch(GAS_WEB_APP_URL, { method: 'POST', body: params }).catch(e => console.error("calc_update error:", e));
+    }
+    function loadCalcRanking(force) {
+        if (calcRankCache && !force && Date.now() - calcRankCache.at < 60000) return Promise.resolve(calcRankCache);
+        return fetch(`${GAS_WEB_APP_URL}?action=get_calc_ranking&month=${getCurrentMonthString()}`).then(r => r.json()).then(j => {
+            calcRankCache = { rows: (j && j.rows) || [], at: Date.now() };
+            // 自分の分はこの端末の値を使う（送信がまだ届いていなくてもずれない）
+            const me = calcRankCache.rows.find(x => x.id === String(studentId)), o = getCalcRateObj();
+            const mine = { id: String(studentId), name: studentName, grade: (myGradeInfo() || {}).n, rate: o.rate, best: calcBest() };
+            if (me) Object.assign(me, mine); else calcRankCache.rows.push(mine);
+            return calcRankCache;
+        });
+    }
+    let crkTab = "rate";
+    function openCalcRanking() {
+        renderCalcRanking(true);
+        loadCalcRanking(true).then(() => renderCalcRanking()).catch(() => renderCalcRanking(false, true));
+    }
+    function renderCalcRanking(loading, failed) {
+        const box = document.getElementById('calc-body');
+        const me = String(studentId);
+        let list = "";
+        if (loading) list = `<div class="crk-empty">読みこみ中…</div>`;
+        else if (failed || !calcRankCache) list = `<div class="crk-empty">ランキングを読みこめませんでした。通信を確認してね</div>`;
+        else if (crkTab === "rate") {   // 📈 レート：学年をまとめて1つのランキング
+            const ranked = calcRankCache.rows.filter(x => x.rate).sort((a, b) => b.rate - a.rate);
+            let place = 0, prev = null;
+            list = ranked.length ? ranked.slice(0, 50).map((x, i) => { if (x.rate !== prev) { place = i + 1; prev = x.rate; }
+                return `<div class="crk-row${x.id === me ? " me" : ""}"><span class="no">${place <= 3 ? ["🥇", "🥈", "🥉"][place - 1] : place}</span><span class="nm">${escapeHtml(x.name || "")}</span><span class="vl">${x.rate}</span></div>`; }).join("")
+                : `<div class="crk-empty">まだ記録がありません</div>`;
+        } else {   // ⏱ ベストタイム：単元カードに1位だけ（10問全問正解の記録のみ）
+            const top = id => { let t = null; calcRankCache.rows.forEach(x => { const b = x.best && x.best[id]; if (b && b.score >= 10 && (!t || b.time < t.time)) t = { name: x.name, time: Number(b.time), id: x.id }; }); return t; };
+            list = [4, 5].map(g => {
+                const units = [{ id: `mix${g}`, name: `🌟 ${g}年生ミックス` }].concat(CALC_UNITS[g].map(u => ({ id: u.id, name: u.name })));
+                return `<div class="cs-title" style="margin:10px 0 6px;">${g}年生</div><div class="calc-units">` + units.map(u => { const t = top(u.id);
+                    return `<div class="calc-unit crk-card${t && t.id === me ? " me" : ""}"><span class="cu-name">${u.name}</span>` +
+                        (t ? `<span class="crk-top">🥇 ${escapeHtml(t.name || "")}<b>${t.time.toFixed(1)}秒</b></span>` : `<span class="cu-best">まだ記録なし</span>`) + `</div>`; }).join("") + `</div>`;
+            }).join("");
+        }
+        box.innerHTML = `<div class="cs-title" style="font-size:1.1rem;margin-bottom:6px;">🏆 算数ランキング${crkTab === "rate" ? "（今月のレート）" : "（単元ごとの最速）"}</div>
+            <div class="crk-tabs">${[["rate", "📈 レート"], ["time", "⏱ ベストタイム"]].map(([k, l]) => `<button class="${crkTab === k ? "on" : ""}" onclick="crkTab='${k}'; renderCalcRanking()">${l}</button>`).join("")}</div>
+            ${crkTab === "time" ? `<div class="section-screen-desc" style="margin:0 0 6px;">10問全問正解したときのタイムの1位です</div>` : ""}
+            <div>${list}</div>
+            <button class="btn back-btn" onclick="renderCalcUnits()">算数にもどる</button>`;
+    }
+    function calcRateCardHtml() {
+        const o = getCalcRateObj(), info = getCalcRankInfo(o);
+        return `<div class="calc-rate"><div class="cr-l"><small>🧮 算数レート（今月）</small><br><b>${o.rate}</b> ${rankChipHtml(info)}</div>
+            <button class="calc-rank-btn" onclick="openCalcRanking()">🏆 ランキング</button></div>`;
+    }
     function openCalcScreen() {
         hideAllScreens();
         const g = (myGradeInfo() || {}).n; calcGrade = g >= 5 ? 5 : 4;
@@ -7296,7 +7465,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const best = calcBest();
         const units = CALC_UNITS[calcGrade];
         const box = document.getElementById('calc-body');
-        box.innerHTML = `<div class="calc-tabs">${[4, 5].map(g => `<button class="${g === calcGrade ? 'on' : ''}" onclick="calcGrade=${g}; renderCalcUnits()">${g}年生</button>`).join("")}</div>
+        box.innerHTML = calcRateCardHtml() + `<div class="calc-tabs">${[4, 5].map(g => `<button class="${g === calcGrade ? 'on' : ''}" onclick="calcGrade=${g}; renderCalcUnits()">${g}年生</button>`).join("")}</div>
             <div class="section-screen-desc">暗算で、正確に、速く。10問ずつ出ます。答えたあとに解き方が見られます。</div>
             <button class="btn calc-mix" onclick="startCalc('mix')">🌟 ${calcGrade}年生のミックス10問</button>
             <div class="calc-units" data-x="1">${units.map(u => { const b = best[u.id]; return `<button class="calc-unit" onclick="startCalc('${u.id}')"><span class="cu-name">${u.name}</span><span class="cu-best">${b ? `ベスト ${b.score}/10・${b.time.toFixed(1)}秒` : "まだ記録なし"}</span></button>`; }).join("")}</div>
@@ -7309,7 +7478,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             const u = id === 'mix' ? units[Math.floor(Math.random() * units.length)] : units.find(x => x.id === id);
             const q = makeCalcQuestion(u); if (q) list.push(q);
         }
-        calcRun = { id: id === 'mix' ? `mix${calcGrade}` : id, name: id === 'mix' ? `${calcGrade}年生ミックス` : units.find(x => x.id === id).name, list, i: 0, ok: 0, t0: Date.now(), answers: [] };
+        calcRun = { grade: calcGrade, id: id === 'mix' ? `mix${calcGrade}` : id, name: id === 'mix' ? `${calcGrade}年生ミックス` : units.find(x => x.id === id).name, list, i: 0, ok: 0, t0: Date.now(), answers: [] };
         showCalcQ();
     }
     function showCalcQ() {
@@ -7337,10 +7506,18 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const r = calcRun, sec = (Date.now() - r.t0) / 1000, best = calcBest(), b = best[r.id];
         const newBest = !b || r.ok > b.score || (r.ok === b.score && sec < b.time);
         if (newBest) { best[r.id] = { score: r.ok, time: Math.round(sec * 10) / 10 }; localStorage.setItem(`quiz_calc_best_${studentKey}`, JSON.stringify(best)); try { schedulePlayerSync(); } catch (e) {} }
+        // 📈 算数レート
+        const o = getCalcRateObj(), before = o.rate, rankBefore = getCalcRankInfo(o), rc = calcRateChange(r);
+        o.rate = Math.max(0, o.rate + rc.delta); o.peak = Math.max(o.peak, o.rate); saveCalcRateObj(o);
+        sendCalcRecord();
+        try { checkMedalAwards(); } catch (e) {}
+        const rankAfter = getCalcRankInfo(o);
+        if (rankAfter.order > rankBefore.order) { titleQueue.unshift(`__rank__:math:${rankAfter.tier !== rankBefore.tier ? "tier" : "sub"}`); setTimeout(() => { try { showNextTitleFromQueue(); } catch (e) {} }, 600); }
+        const rateHtml = `<div class="calc-rate-res">📈 算数レート ${before} → ${o.rate} <span class="${rc.delta >= 0 ? "up" : "down"}">(${rc.delta >= 0 ? "+" : ""}${rc.delta})</span>${rc.notes.length ? `<small>${rc.notes.join("・")}</small>` : ""}</div>`;
         const wrong = r.list.map((q, i) => ({ q, i })).filter(x => r.answers[x.i] !== x.q.correct);
         document.getElementById('calc-body').innerHTML = `<div class="calc-result"><div class="cr-score">${r.ok} <small>/ ${r.list.length}</small></div>
             <div class="cr-time">⏱ ${sec.toFixed(1)} 秒</div>${newBest ? '<div class="cr-best">🎉 自己ベスト更新！</div>' : `<div class="cr-time">ベスト ${b.score}/10・${b.time.toFixed(1)}秒</div>`}
-            ${r.ok === r.list.length ? '<div class="cr-best">💯 全問正解！</div>' : ''}</div>
+            ${r.ok === r.list.length ? '<div class="cr-best">💯 全問正解！</div>' : ''}${rateHtml}</div>
             ${wrong.length ? `<div class="cs-title" style="margin-top:12px;">まちがえた問題の解き方</div>${wrong.map(x => `<div class="calc-review"><div class="crv-q">${x.q.q} = <b>${x.q.choices[x.q.correct]}</b></div>${x.q.sol.map(s => `<div>・${s}</div>`).join("")}</div>`).join("")}` : ""}
             <button class="btn calc-mix" onclick="startCalc('${r.id.startsWith('mix') ? 'mix' : r.id}')">もう一度</button>
             <button class="btn back-btn" onclick="renderCalcUnits()">単元をえらぶ</button>`;
@@ -7602,6 +7779,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         localStorage.setItem(`quiz_equip_new_${studentKey}`, "[]");
         updateEquipPowerLabels();
     }
+    let equipSubjFilter = "all", equipOwnedOnly = false;
     function renderEquipModal() {
         const inv = getEquipInv(), sl = getEquipSlots(), nw = getEquipNew();
         document.getElementById('equip-slots').innerHTML = Object.keys(EQUIP_SLOTS).map(slot => {
@@ -7626,9 +7804,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 ? (() => { const off = ["weapon", "armor"].filter(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject !== raidState.subject).map(k => EQUIP_SLOTS[k]);
                            return off.length ? `<br><span style="color:#f87171;font-weight:bold;">⚠️ 今のボスは${SUBJECT_LABEL[raidState.subject]}。${off.join("・")}は効果なし</span>` : ""; })()
                 : "");
-        const ids = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].slot === equipTab)
+        // 🔎 科目で絞り込み（教科の決まっていない装備は「全教科」）
+        const fsubs = [["all", "すべて"], ["english", SUBJECT_LABEL.english], ["science", "理科"], ["social", "社会"], ["common", "全教科"]];
+        document.getElementById('equip-filter').innerHTML = fsubs.map(([k, l]) => `<button class="${equipSubjFilter === k ? "on" : ""}" onclick="equipSubjFilter='${k}'; renderEquipModal()">${l}</button>`).join("") +
+            `<button class="${equipOwnedOnly ? "on" : ""}" onclick="equipOwnedOnly=!equipOwnedOnly; renderEquipModal()">${equipOwnedOnly ? "☑" : "☐"} 持っているものだけ</button>`;
+        const subjOk = m => equipSubjFilter === "all" || (equipSubjFilter === "common" ? !m.subject : m.subject === equipSubjFilter);
+        const ids = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].slot === equipTab && subjOk(EQUIP_MASTER[id]) && (!equipOwnedOnly || inv[id] !== undefined))
             .sort((a, b2) => EQUIP_SORT_ORDER.indexOf(EQUIP_MASTER[b2].rarity) - EQUIP_SORT_ORDER.indexOf(EQUIP_MASTER[a].rarity));
-        document.getElementById('equip-list').innerHTML = ids.map(id => {
+        document.getElementById('equip-list').innerHTML = (ids.length ? "" : `<div style="color:#94a3b8;padding:16px;">この条件の装備はありません</div>`) + ids.map(id => {
             const m = EQUIP_MASTER[id], have = inv[id] !== undefined;
             if (!have) return `<div class="equip-item locked rar-${m.rarity}"><div class="ei-icon">❔</div><div class="ei-rar">${rarLabel(m.rarity)}</div><div>？？？</div>${m.season ? `<div class="ei-season">${RARE_BOSS_INFO[m.season].season}限定ボス</div>` : (m.bossOnly ? '<div class="ei-season">ボスから超レア</div>' : '')}</div>`;
             return `<div class="equip-item rar-${m.rarity} ${sl[m.slot] === id ? 'equipped' : ''}" onclick="showEquipZoom('${id}')">
@@ -7673,7 +7856,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const x = parseInt(localStorage.getItem(tpKey("xmas", "earned")) || '0');
         if (mode === "normal") {   // 通常：これまでガチャに使ったメダル（＝引いた回数）から限定ガチャの分を引く。前に引いた分も入る
             const spentMedals = parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0');
-            return Math.max(0, Math.floor(spentMedals / GACHA_COST) - x);
+            const tn = parseInt(localStorage.getItem(`quiz_ticket_pulls_normal_${studentKey}`) || '0'), tx = parseInt(localStorage.getItem(`quiz_ticket_pulls_xmas_${studentKey}`) || '0');
+            return Math.max(0, Math.floor(spentMedals / GACHA_COST) - (x - tx) + tn);
         }
         return x;
     }
@@ -7749,8 +7933,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const xm = gachaMode === "xmas", g = LIM_GACHAS.xmas;
         const spinOk = !xm || limSpinOpen("xmas");
         document.getElementById('gacha-medals').innerText = `🏅 ${n}`;
-        document.getElementById('gacha-spin1').disabled = n < GACHA_COST || !spinOk;
-        document.getElementById('gacha-spin10').disabled = n < GACHA_COST * GACHA_TEN || !spinOk;
+        const t1 = ticketCount(1), t10 = ticketCount(10);
+        document.getElementById('gacha-spin1').disabled = (n < GACHA_COST && !t1) || !spinOk;
+        document.getElementById('gacha-spin10').disabled = (n < GACHA_COST * GACHA_TEN && !t10) || !spinOk;
+        document.querySelector('#gacha-spin1 small').innerText = t1 ? `🎟 チケットで（のこり${t1}枚）` : "🏅 1枚";
+        document.querySelector('#gacha-spin10 small').innerText = t10 ? `🎟 10連チケットで（のこり${t10}枚）` : "🏅 10枚・SR以上1つ確定";
         document.getElementById('gacha-modal').classList.toggle('gacha-modal-xmas', xm);
         const tabs = document.getElementById('gacha-tabs');
         if (limTabOpen("xmas")) {
@@ -7787,10 +7974,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function spinGacha(times) {
         times = times === GACHA_TEN ? GACHA_TEN : 1;
-        if (getMedalCount() < GACHA_COST * times) return;
+        const useTicket = ticketCount(times) > 0;   // 🎟 チケットがあれば先に使う
+        if (!useTicket && getMedalCount() < GACHA_COST * times) return;
         const limKey = gachaMode === "xmas" ? "xmas" : "";
         if (limKey && !limSpinOpen(limKey)) return;
-        localStorage.setItem(`quiz_medal_spent_${studentKey}`, String(parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0') + GACHA_COST * times));
+        if (useTicket) {
+            addTicket(times, 1, true);
+            const k = `quiz_ticket_pulls_${limKey || "normal"}_${studentKey}`;   // チケットで引いた回数もトリプルポイントに数える
+            localStorage.setItem(k, String(parseInt(localStorage.getItem(k) || '0') + times));
+        } else localStorage.setItem(`quiz_medal_spent_${studentKey}`, String(parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0') + GACHA_COST * times));
         const drops = [];
         for (let i = 0; i < times; i++) {
             const lastOfTen = times === GACHA_TEN && i === times - 1 && !drops.some(d => EQUIP_RARITY_ORDER.indexOf(d.rarity) >= 2);
@@ -8313,7 +8505,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             <div class="equip-slots" id="equip-slots"></div>
             <div class="equip-total" id="equip-total"></div>
             <div class="equip-tabs" id="equip-tabs"></div>
-            <div class="equip-list" id="equip-list"></div>
+            <div class="equip-filter" id="equip-filter"></div><div class="equip-list" id="equip-list"></div>
             <div class="equip-pity" id="equip-pity"></div>
             <button class="btn back-btn" onclick="closeEquipModal()">閉じる</button>
         </div>
