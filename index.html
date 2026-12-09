@@ -1325,6 +1325,49 @@ body {
 .gacha-table td { border-bottom:1px solid rgba(148,163,184,0.3); padding:4px 6px; text-align:left; }
 .gacha-table td:last-child { text-align:right; }
 .gacha-note { font-size:0.8rem; color:#cbd5e1; line-height:1.6; text-align:left; }
+/* 🎄 期間限定ガチャ：タブ・トリプルポイント交換・告知ポップアップ */
+.gacha-tabs { display:flex; gap:6px; margin:10px 0 6px; }
+.gacha-tabs button { flex:1; padding:8px 4px; border-radius:10px; border:2px solid #475569; background:#1e293b; color:#cbd5e1; font-weight:900; font-size:0.9rem; cursor:pointer; font-family:inherit; }
+.gacha-tabs button.on { border-color:#facc15; color:#1e1b4b; background:linear-gradient(135deg,#fde68a,#f59e0b); }
+.gacha-tabs button.xmas.on { color:#fff; background:linear-gradient(135deg,#dc2626,#15803d); border-color:#fde047; box-shadow:0 0 12px rgba(250,204,21,0.6); }
+.gacha-period { font-size:0.78rem; color:#fde68a; margin:0 0 4px; }
+.gacha-modal-xmas .gacha-inner { background:radial-gradient(ellipse at 50% 0%, rgba(220,38,38,0.35), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(21,128,61,0.35), transparent 60%); }
+.tp-bar { display:flex; align-items:center; justify-content:center; gap:10px; margin:10px 0 4px; }
+.tp-coin { display:flex; align-items:center; gap:6px; padding:3px 12px 3px 4px; border-radius:999px; background:rgba(15,23,42,0.7); border:2px solid #b45309; }
+.tp-coin.blue { border-color:#38bdf8; }
+.tp-coin img { width:38px; height:38px; filter:drop-shadow(0 0 4px rgba(250,204,21,0.6)); }
+.tp-coin.blue img { filter:drop-shadow(0 0 4px rgba(56,189,248,0.7)); }
+.tp-coin b { font-size:1.25rem; color:#fde047; min-width:2.2em; text-align:right; font-variant-numeric:tabular-nums; }
+.tp-coin.blue b { color:#bae6fd; }
+.tp-coin small { color:#cbd5e1; font-size:0.72rem; }
+.tp-coin.pop img { animation: tpPop 0.45s ease-out; }
+@keyframes tpPop { 0%{transform:scale(1);} 40%{transform:scale(1.35) rotate(-8deg);} 100%{transform:scale(1);} }
+.tp-open { padding:8px 12px; border-radius:10px; border:2px solid #fde047; font-weight:900; font-family:inherit; cursor:pointer; color:#3b2300; font-size:0.85rem;
+  background:linear-gradient(180deg,#fef08a,#f59e0b 55%,#b45309); box-shadow:0 2px 0 #78350f; }
+.tp-filter { display:flex; gap:6px; margin:4px 0 6px; }
+.tp-filter button { flex:1; padding:5px 0; border-radius:8px; border:2px solid #475569; background:#1e293b; color:#cbd5e1; font-weight:900; font-family:inherit; cursor:pointer; font-size:0.8rem; }
+.tp-filter button.on { border-color:#facc15; color:#fde047; }
+.tp-box { margin:6px 0 8px; padding:10px; border:2px solid #b45309; border-radius:14px; background:rgba(15,23,42,0.75); text-align:left; }
+.tp-head { display:flex; justify-content:space-between; align-items:center; font-weight:900; color:#fde047; }
+.tp-head b { font-size:1.2rem; }
+.tp-sub { font-size:0.75rem; color:#cbd5e1; margin:2px 0 8px; }
+.tp-group { font-weight:900; font-size:0.85rem; color:#fbbf24; margin:10px 0 4px; }
+.tp-row { display:flex; align-items:center; gap:8px; padding:6px; border-bottom:1px solid rgba(148,163,184,0.25); }
+.tp-icon { width:46px; height:46px; flex:0 0 46px; display:flex; align-items:center; justify-content:center; font-size:26px; border-radius:10px; background:rgba(255,255,255,0.06); border:2px solid var(--rc,#64748b); }
+.tp-icon img { max-width:100%; max-height:100%; }
+.tp-info { flex:1; min-width:0; font-size:0.78rem; line-height:1.35; }
+.tp-info .tp-name { font-weight:900; font-size:0.86rem; color:#fff; }
+.tp-info .tp-eff { color:#cbd5e1; }
+.tp-btn { flex:0 0 auto; min-width:66px; padding:7px 8px; border-radius:10px; border:2px solid #fde047; font-weight:900; font-family:inherit; cursor:pointer; color:#3b2300;
+  background:linear-gradient(180deg,#fef08a,#f59e0b 55%,#b45309); box-shadow:0 2px 0 #78350f, 0 0 10px rgba(250,204,21,0.45); line-height:1.15; font-size:0.85rem; }
+.tp-btn small { display:block; font-size:0.68rem; }
+.tp-btn:disabled { background:#4b5563; border-color:#6b7280; color:#9ca3af; box-shadow:none; cursor:default; }
+#xmas-popup { position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,0.72); display:none; align-items:center; justify-content:center; padding:16px; }
+#xmas-popup .xp-wrap { position:relative; width:min(92vw,440px); animation: medalToast 0.01s; }
+#xmas-popup .xp-wrap img { width:100%; border-radius:16px; box-shadow:0 0 30px rgba(250,204,21,0.55); cursor:pointer; display:block; }
+#xmas-popup .xp-close { position:absolute; top:-14px; right:-10px; width:46px; height:46px; border-radius:50%; border:3px solid #fff7cc; cursor:pointer; font-size:1.6rem; font-weight:900; line-height:1; color:#5b3a00;
+  background:radial-gradient(circle at 35% 30%, #fff7b0, #facc15 45%, #b45309); box-shadow:0 0 12px rgba(250,204,21,0.9), 0 3px 6px rgba(0,0,0,0.5); }
+#xmas-popup .xp-tap { text-align:center; color:#fde047; font-weight:900; margin-top:8px; text-shadow:0 0 8px #000; }
 .medal-toast { position:fixed; left:50%; top:18%; transform:translateX(-50%); z-index:99999; background:#1e293b; color:#facc15; border:2px solid #facc15; border-radius:14px; padding:12px 18px; font-weight:900; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5); animation: medalToast 2.8s ease forwards; pointer-events:none; }
 @keyframes medalToast { 0%{opacity:0;transform:translate(-50%,-20px) scale(0.8);} 12%{opacity:1;transform:translate(-50%,0) scale(1.05);} 20%{transform:translate(-50%,0) scale(1);} 85%{opacity:1;} 100%{opacity:0;} }
 .menu-corner-row { display:flex; justify-content:space-between; gap:8px; margin-top:16px; }
@@ -1478,7 +1521,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/09 装備の倍率調整</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/09 クリスマス限定ガチャ</div>
         </div>
     </div>
 
@@ -2672,7 +2715,8 @@ body {
     ];
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_",
-        "quiz_medal_earned_", "quiz_medal_spent_"
+        "quiz_medal_earned_", "quiz_medal_spent_",
+        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_"
     ];
     let playerSyncTimer = null;
 
@@ -3264,7 +3308,7 @@ body {
             getMissionProgress(); 
             if (!resumed && titleQueue.length > 0) showNextTitleFromQueue(); // ログイン時に獲得した称号（月間王者など）を表示
             if (!resumed && needTutorial()) startTutorial();   // 🔰 はじめてのログイン：チュートリアル
-            else if (!resumed) checkRaidOnLaunch(); // ⚔️ レイドボスが出ていれば警告演出
+            else if (!resumed) { checkRaidOnLaunch(); setTimeout(maybeShowXmasPopup, 300); } // ⚔️ レイドボスが出ていれば警告演出 → 🎄 限定ガチャの告知
         } catch (error) { alert("問題データの同期に失敗しました。"); console.error(error); hideAllScreens(); document.getElementById('login-screen').style.display = 'block'; stopLoadingTips(); }
     }
 
@@ -6189,6 +6233,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             } else {
                 const before = rb.myHp;
                 raidHurt(dmg, `👹 ${raidState ? raidState.name : "ボス"}の攻撃！`);
+                if (eqSp("armor", "sanctus") && !rb.ended) { rb.counter = true; raidLog("🎄 聖夜の聖鎧：次の正解で反撃×2！", "info"); }
                 if (eqSp("armor", "hansha") && !rb.finishing) {   // 🪞 反射
                     let back = Math.max(1, before - Math.max(0, rb.myHp)) * 20;
                     showDamagePop(back, ""); raidLog(`🪞 反射の鏡鎧！ ${back.toLocaleString()}ダメージを返した！`, "atk");
@@ -6200,6 +6245,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 }
             }
             if (rb.ended) return;
+        }
+        if (eqSp("armor", "xregen") && Date.now() - (rb.lastXRegen || 0) >= 5000) {   // 🔔 ジングルベルの鎧
+            rb.lastXRegen = Date.now();
+            if (rb.myHp < RAID_MY_MAX_HP) rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + 1);
         }
         if (eqSp("armor", "saisei") && Date.now() - (rb.lastRegen || 0) >= 5000) {   // 💚 再生
             rb.lastRegen = Date.now();
@@ -6315,7 +6364,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             rb.combo++;
             rb.chain = (rb.chain || 0);
             if (rb.combo > 0 && rb.combo % 10 === 0) {
-                const fs = 15 + Math.round(ringVal("fever"));
+                const fs = 15 + Math.round(ringVal("fever")) + (eqSp("weapon", "noel") ? 5 : 0);
                 rb.feverUntil = Date.now() + fs * 1000; raidLog(`🔥 10コンボ！FEVER突入（${fs}秒間ダメージ2倍）`, "atk");
             }
             const { dmg, crit, tags, base } = calcRaidDamage(q, answerMs);
@@ -6589,6 +6638,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         sr_crystal: { slot: "acc", rarity: "EX", bossOnly: true, name: "虹の結晶",     emoji: "💎", desc: "クリティカル率 +15%" },
         sr_map:     { slot: "acc", rarity: "EX", bossOnly: true, name: "征服王の地図", emoji: "🗺️", desc: "予習問題のダメージ ×1.5 → ×3" }
     });
+    // 🎄 期間限定ガチャの装備（全教科・ボスやいつものガチャからは出ない）
+    Object.assign(EQUIP_MASTER, {
+        x_ur_sword:  { slot: "weapon", rarity: "UR",  bossOnly: true, gachaLim: "xmas", pct: 130, sp: "noel",    name: "聖夜の大剣ノエル",     emoji: "🗡️", desc: "FEVERが5秒長くなり、FEVER中のダメージがさらに×1.3" },
+        x_ur_armor:  { slot: "armor",  rarity: "UR",  bossOnly: true, gachaLim: "xmas", pct: 35,  sp: "sanctus", name: "聖夜の聖鎧サンクタ",   emoji: "🛡️", desc: "ボスの攻撃を受けたら、次に正解したときのダメージ×2（反撃）" },
+        x_ur_acc:    { slot: "acc",    rarity: "UR",  bossOnly: true, gachaLim: "xmas", pct: 80,               name: "星降るリース",         emoji: "🎄", desc: "クリティカル率 +10%" },
+        x_ssr_sword: { slot: "weapon", rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 80,  sp: "jingle",  name: "ジングルベルの剣",     emoji: "🔔", desc: "正解するたび10%の確率でベルが鳴る：ダメージ×2" },
+        x_ssr_armor: { slot: "armor",  rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 22,  sp: "xregen",  name: "ジングルベルの鎧",     emoji: "🛡️", desc: "5秒ごとにHP+1" },
+        x_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 40,               name: "雪星のオーナメント",   emoji: "⭐", desc: "速攻ボーナス +30" }
+    });
     Object.keys(RARE_BOSS_INFO).forEach(k => {
         const info = RARE_BOSS_INFO[k];
         EQUIP_MASTER[`lim_${k}`] = { slot: "acc", rarity: "LIM", bossOnly: true, season: k, name: info.lim, emoji: "🎁",
@@ -6609,6 +6667,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const m = EQUIP_MASTER[id]; if (!m) return "";
         const k = equipLevelMult(lv);
         const subj = m.subject ? `【${SUBJECT_LABEL[m.subject]}専用】` : "";
+        if (m.gachaLim) {
+            if (m.slot === "armor") return `【全教科】ボスの攻撃 −${Math.round(m.pct * k)}% ／ ${m.desc}`;
+            return `${m.slot === "weapon" ? "【全教科】" : ""}火力 +${Math.round(m.pct * k)}% ／ ${m.desc}`;
+        }
         if (m.bossOnly && m.slot === "weapon") return `【全教科】火力 +${Math.round(EQUIP_UR_GEAR_PCT * k)}% ／ ${m.desc}`;
         if (m.bossOnly && m.slot === "armor") return `【全教科】ボスの攻撃 −${Math.round(EQUIP_UR_ARMOR_PCT * k)}% ／ ${m.desc}`;
         if (m.rarity === "LIM") return `火力 +${Math.round(EQUIP_LIM_POWER_PCT * k)}% ／ ${m.desc}`;
@@ -6622,14 +6684,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const inv = getEquipInv(), sl = getEquipSlots();
         const b = { powerPct: 0, guardPct: 0, ur: "", weapon: null, armor: null, ring: null };
         const w = EQUIP_MASTER[sl.weapon], a = EQUIP_MASTER[sl.armor], c = EQUIP_MASTER[sl.acc];
-        if (w && inv[sl.weapon] !== undefined) b.weapon = { pct: (w.bossOnly ? EQUIP_UR_GEAR_PCT : EQUIP_WEAPON_PCT[w.rarity]) * equipLevelMult(inv[sl.weapon]), subject: w.subject, all: !w.subject, sp: w.sp };
-        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.bossOnly ? EQUIP_UR_ARMOR_PCT : (a.sp === "teppeki" ? EQUIP_TEPPEKI_PCT : EQUIP_ARMOR_PCT[a.rarity])) * equipLevelMult(inv[sl.armor]), subject: a.subject, all: !a.subject, sp: a.sp };
+        if (w && inv[sl.weapon] !== undefined) b.weapon = { pct: (w.pct ? w.pct : w.bossOnly ? EQUIP_UR_GEAR_PCT : EQUIP_WEAPON_PCT[w.rarity]) * equipLevelMult(inv[sl.weapon]), subject: w.subject, all: !w.subject, sp: w.sp };
+        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.pct ? a.pct : a.bossOnly ? EQUIP_UR_ARMOR_PCT : (a.sp === "teppeki" ? EQUIP_TEPPEKI_PCT : EQUIP_ARMOR_PCT[a.rarity])) * equipLevelMult(inv[sl.armor]), subject: a.subject, all: !a.subject, sp: a.sp };
         if (c && inv[sl.acc] !== undefined) {
-            if (c.rarity === "UR" || c.rarity === "EX") b.ur = sl.acc;
+            if (c.rarity === "UR" || c.rarity === "EX" || c.gachaLim) b.ur = sl.acc;
             else if (c.rarity === "LIM") b.lim = { season: c.season, pct: EQUIP_LIM_POWER_PCT * equipLevelMult(inv[sl.acc]) };
             else b.ring = { type: c.ring, val: RING_TYPES[c.ring].vals[c.rarity] * equipLevelMult(inv[sl.acc]) };
         }
-        b.urPct = b.ur ? EQUIP_UR_POWER_PCT * equipLevelMult(inv[b.ur]) : 0;
+        b.urPct = b.ur ? ((EQUIP_MASTER[b.ur] && EQUIP_MASTER[b.ur].pct) || EQUIP_UR_POWER_PCT) * equipLevelMult(inv[b.ur]) : 0;
         b.limPct = b.lim ? b.lim.pct * (raidState && raidState.bossKey === b.lim.season ? 2 : 1) : 0;
         // 表示用（教科ボーナスなし）
         // 表示用：今のボスの教科に合わない剣・鎧は数えない（3教科ミックスは合わせて表示）
@@ -6655,7 +6717,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     // 🎲 ドロップ抽選（テスト：10問＋復習タイムまで終えたとき／対戦：勝ったときだけ）
-    function rollEquipDrop(kind, forceHigh, forceRarity) {
+    function rollEquipDrop(kind, forceHigh, forceRarity, limKey) {
         const table = EQUIP_DROP_TABLE[kind]; if (!table || !studentKey) return null;
         const total = Object.values(table).reduce((a, b) => a + b, 0);
         const r = Math.random() * 100;
@@ -6672,7 +6734,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (forceRarity) rarity = forceRarity;
         pity = EQUIP_RARITY_ORDER.indexOf(rarity) >= 2 ? 0 : pity + 1;
         localStorage.setItem(`quiz_equip_pity_${studentKey}`, String(pity));
-        const candidates = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === rarity && !EQUIP_MASTER[id].bossOnly);
+        let candidates = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === rarity && !EQUIP_MASTER[id].bossOnly);
+        if (limKey) {   // 🎄 限定ガチャ：URは限定品だけ、SSRは半分の確率で限定品
+            const lim = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].gachaLim === limKey && EQUIP_MASTER[id].rarity === rarity);
+            if (lim.length && (rarity === "UR" || (rarity === "SSR" && Math.random() < LIM_GACHA_SSR_SHARE))) candidates = lim;
+        }
         const id = candidates[Math.floor(Math.random() * candidates.length)];
         // その場で持ち物に入れる（宝箱を開けずに進んでも失われない）
         const inv = getEquipInv();
@@ -6686,7 +6752,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const sl = getEquipSlots();
         if (!sl[EQUIP_MASTER[id].slot]) { sl[EQUIP_MASTER[id].slot] = id; saveEquipSlots(sl); }
         schedulePlayerSync();
-        reportEquip({ id, result }, kind === "battle" ? "対戦の勝利" : (kind === "gacha" ? "ガチャ" : "テスト"));
+        reportEquip({ id, result }, kind === "battle" ? "対戦の勝利" : (kind === "gacha" ? (limKey ? "限定ガチャ" : "ガチャ") : "テスト"));
         return { id, rarity, result, level: inv[id], gacha: kind === "gacha" };
     }
     // 👑 ボス戦の報酬で手に入れる（宝箱の天井には数えない）
@@ -7535,10 +7601,41 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     // 🎰 ガチャ（単発：メダル1枚／10連：メダル10枚・SR以上1つ確定）
     const GACHA_TEN = 10;
-    function openGacha() {
+    // 🎄 期間限定ガチャ（日時は日本時間）。テスト：localStorage に quiz_force_xmas=1 を入れると期間外でも表示
+    const LIM_GACHAS = {
+        xmas: { label: "🎄 クリスマス限定", start: "2026-12-15T00:00:00+09:00", spinEnd: "2026-12-25T23:59:59+09:00", exchangeEnd: "2026-12-31T23:59:59+09:00",
+                banner: "images/xmas_gacha_banner.webp" }
+    };
+    const LIM_GACHA_SSR_SHARE = 0.5;                       // 限定ガチャでSSRが出たとき、限定SSRになる割合
+    const TP_COST = { normal: { UR: 100, SSR: 50 }, xmas: { UR: 40, SSR: 20 } };   // 🔺 トリプルポイント交換
+    let gachaMode = "normal";
+    function limForced() { try { return localStorage.getItem('quiz_force_xmas') === '1' || /[?&]xmas=1/.test(location.search); } catch (e) { return false; } }
+    function limSpinOpen(key) { const g = LIM_GACHAS[key]; if (!g) return false; if (limForced()) return true; const t = Date.now(); return t >= Date.parse(g.start) && t <= Date.parse(g.spinEnd); }
+    function limTabOpen(key) { const g = LIM_GACHAS[key]; if (!g) return false; if (limForced()) return true; const t = Date.now(); return t >= Date.parse(g.start) && t <= Date.parse(g.exchangeEnd); }
+    function tpKey(mode, kind) { return `quiz_tp_${mode}_${kind}_${studentKey}`; }
+    function tpEarned(mode) {
+        const x = parseInt(localStorage.getItem(tpKey("xmas", "earned")) || '0');
+        if (mode === "normal") {   // 通常：これまでガチャに使ったメダル（＝引いた回数）から限定ガチャの分を引く。前に引いた分も入る
+            const spentMedals = parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0');
+            return Math.max(0, Math.floor(spentMedals / GACHA_COST) - x);
+        }
+        return x;
+    }
+    function getTP(mode) { return Math.max(0, tpEarned(mode) - (parseInt(localStorage.getItem(tpKey(mode, "spent")) || '0'))); }
+    function addTP(mode, kind, n) { const k = tpKey(mode, kind); localStorage.setItem(k, String((parseInt(localStorage.getItem(k) || '0')) + n)); schedulePlayerSync(); }
+    function setGachaMode(m) {
+        gachaMode = (m === "xmas" && limTabOpen("xmas")) ? "xmas" : "normal";
+        gsIds = []; gsIdx = 0;
+        document.getElementById('gacha-results').style.display = 'none';
+        renderGachaShowcase(); renderGacha();
+    }
+    function openGacha(mode) {
         if (rb && !rb.ended && !rb.finishing && document.getElementById('raid-battle-screen').style.display === 'block') { alert("戦闘中はガチャを回せません。"); return; }
         try { checkMedalAwards(); } catch (e) {}
         document.getElementById('gacha-results').style.display = 'none';
+        gachaMode = (mode === "xmas" && limTabOpen("xmas")) ? "xmas" : (gachaMode === "xmas" && limTabOpen("xmas") ? "xmas" : "normal");
+        if (mode === "normal") gachaMode = "normal";
+        gsIds = []; gsIdx = 0;
         renderGachaShowcase();
         renderGacha();
         document.getElementById('gacha-modal').style.display = 'block';
@@ -7551,8 +7648,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function renderGachaShowcase() {
         const box = document.getElementById('gacha-art'); if (!box) return;
         if (!gsIds.length) {
-            gsIds = Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === "UR" && !EQUIP_MASTER[id].bossOnly);   // ガチャで出るUR
-            for (let i = gsIds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [gsIds[i], gsIds[j]] = [gsIds[j], gsIds[i]]; }
+            gsIds = gachaMode === "xmas"
+                ? Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].gachaLim === "xmas")          // 🎄 限定の6つ（UR→SSRの順）
+                : Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === "UR" && !EQUIP_MASTER[id].bossOnly);   // ガチャで出るUR
+            if (gachaMode !== "xmas") for (let i = gsIds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [gsIds[i], gsIds[j]] = [gsIds[j], gsIds[i]]; }
         }
         drawGachaShowcase();
         if (!gsBound) {   // スワイプ
@@ -7591,12 +7690,33 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function renderGacha() {
         const n = getMedalCount();
+        const xm = gachaMode === "xmas", g = LIM_GACHAS.xmas;
+        const spinOk = !xm || limSpinOpen("xmas");
         document.getElementById('gacha-medals').innerText = `🏅 ${n}`;
-        document.getElementById('gacha-spin1').disabled = n < GACHA_COST;
-        document.getElementById('gacha-spin10').disabled = n < GACHA_COST * GACHA_TEN;
+        document.getElementById('gacha-spin1').disabled = n < GACHA_COST || !spinOk;
+        document.getElementById('gacha-spin10').disabled = n < GACHA_COST * GACHA_TEN || !spinOk;
+        document.getElementById('gacha-modal').classList.toggle('gacha-modal-xmas', xm);
+        const tabs = document.getElementById('gacha-tabs');
+        if (limTabOpen("xmas")) {
+            tabs.style.display = 'flex';
+            tabs.innerHTML = `<button class="${xm ? '' : 'on'}" onclick="setGachaMode('normal')">通常ガチャ</button><button class="xmas${xm ? ' on' : ''}" onclick="setGachaMode('xmas')">${g.label}</button>`;
+        } else tabs.style.display = 'none';
+        const per = document.getElementById('gacha-period');
+        if (xm) {
+            const fmt = s => { const d = new Date(Date.parse(s) + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+            per.style.display = '';
+            per.innerHTML = limSpinOpen("xmas") ? `開催期間：${fmt(g.start)}〜${fmt(g.spinEnd)} 23:59（ポイント交換は${fmt(g.exchangeEnd)}まで）`
+                                                 : `ガチャは終了しました。ポイント交換は${fmt(g.exchangeEnd)} 23:59まで`;
+        } else per.style.display = 'none';
+        document.getElementById('gacha-show-label').innerText = xm ? "★ クリスマス限定装備が出るかも！ ★" : "★ UR 装備が出るかも！ ★";
         const t = EQUIP_DROP_TABLE.gacha;
         document.getElementById('gacha-table').innerHTML = `<tr><td><b>出るもの</b></td><td><b>確率</b></td></tr>` +
-            EQUIP_RARITY_ORDER.map(r => `<tr><td>${r === "UR" ? "UR（アクセサリー）" : r}</td><td>${t[r]}%</td></tr>`).join("");
+            EQUIP_RARITY_ORDER.map(r => {
+                if (xm && r === "UR") return `<tr><td>🎄 UR（限定の3つだけ）</td><td>${t[r]}%</td></tr>`;
+                if (xm && r === "SSR") return `<tr><td>SSR（うち半分が🎄限定SSR）</td><td>${t[r]}%（限定 ${t[r] * LIM_GACHA_SSR_SHARE}%）</td></tr>`;
+                return `<tr><td>${r === "UR" ? "UR（アクセサリー）" : r}</td><td>${t[r]}%</td></tr>`;
+            }).join("");
+        renderTPExchange();
         const pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
         const mark = getMedalMark();
         const next = ["english", "science", "social"].map(sub => {
@@ -7606,18 +7726,22 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('gacha-note').innerHTML =
             `🏅 <b>メダルのもらい方</b>：今月の最高レートが<b>50上がるごと</b>に1枚（教科ごと）。シルバー・ゴールドなど<b>新しいランクに届くと+1枚</b>。<br>${next}<br>` +
             `🎁 10連は<b>SR以上が1つ確定</b>。🛟 宝箱と合わせて、あと${Math.max(1, EQUIP_PITY_LIMIT - pity)}回でSR以上確定<br>` +
-            `※ 限定アイテム・ボスの超レアは、ボスからしか出ません。メダルは月が変わっても消えません。`;
+            (xm ? `🎄 限定ガチャの装備は<b>全教科</b>で使えます。期間が終わっても、手に入れた装備はずっと使えます。` :
+            `※ 限定アイテム・ボスの超レアは、ボスからしか出ません。メダルは月が変わっても消えません。`);
     }
     function spinGacha(times) {
         times = times === GACHA_TEN ? GACHA_TEN : 1;
         if (getMedalCount() < GACHA_COST * times) return;
+        const limKey = gachaMode === "xmas" ? "xmas" : "";
+        if (limKey && !limSpinOpen(limKey)) return;
         localStorage.setItem(`quiz_medal_spent_${studentKey}`, String(parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0') + GACHA_COST * times));
         const drops = [];
         for (let i = 0; i < times; i++) {
             const lastOfTen = times === GACHA_TEN && i === times - 1 && !drops.some(d => EQUIP_RARITY_ORDER.indexOf(d.rarity) >= 2);
-            const d = rollEquipDrop("gacha", lastOfTen);
+            const d = rollEquipDrop("gacha", lastOfTen, undefined, limKey || undefined);
             if (d) drops.push(d);
         }
+        if (limKey) addTP(limKey, "earned", times);   // 🔺 1回ごとにトリプルポイント1（通常はメダルを使った数から数える）
         schedulePlayerSync();
         updateMedalBadge();
         renderGacha();
@@ -7627,6 +7751,74 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const best = drops.reduce((a, d) => EQUIP_RARITY_ORDER.indexOf(d.rarity) > EQUIP_RARITY_ORDER.indexOf(a.rarity) ? d : a, drops[0]);
         showDropChest({ id: best.id, rarity: best.rarity, gacha: true, ten: true, drops });
     }
+    // 🔺 トリプルポイント交換（通常と限定は別々にたまる）
+    function tpItems(mode) {
+        const ids = Object.keys(EQUIP_MASTER).filter(id => {
+            const m = EQUIP_MASTER[id];
+            if (mode === "normal") return !m.bossOnly && (m.rarity === "UR" || m.rarity === "SSR");
+            return m.gachaLim === mode;
+        });
+        return ["UR", "SSR"].map(r => ({ r, ids: ids.filter(id => EQUIP_MASTER[id].rarity === r) }));
+    }
+    let tpFilter = "all", tpShown = {};
+    function toggleTPBox() {
+        const box = document.getElementById('tp-box'), open = box.style.display === 'none';
+        box.style.display = open ? '' : 'none';
+        document.getElementById('tp-open').innerText = open ? "装備と交換 ▲" : "装備と交換 ▼";
+        if (open) renderTPExchange();
+    }
+    function setTPFilter(f) { tpFilter = f; renderTPExchange(); }
+    function renderTPCoin() {
+        const mode = gachaMode, pts = getTP(mode);
+        const coin = document.getElementById('tp-coin'), num = document.getElementById('tp-num');
+        coin.classList.toggle('blue', mode !== "normal");
+        document.getElementById('tp-coin-img').src = mode === "normal" ? "images/tp_gold.webp" : "images/tp_blue.webp";
+        const from = tpShown[mode] === undefined ? pts : tpShown[mode];
+        tpShown[mode] = pts;
+        if (from === pts) { num.innerText = pts; return; }
+        coin.classList.remove('pop'); void coin.offsetWidth; coin.classList.add('pop');
+        const t0 = performance.now(), dur = 600;
+        const step = now => { const k = Math.min(1, (now - t0) / dur); num.innerText = Math.round(from + (pts - from) * k); if (k < 1 && tpShown[mode] === pts && gachaMode === mode) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+    }
+    function renderTPExchange() {
+        renderTPCoin();
+        const box = document.getElementById('tp-box'); if (!box || box.style.display === 'none') return;
+        const mode = gachaMode, pts = getTP(mode), cost = TP_COST[mode], inv = getEquipInv();
+        const open = mode === "normal" || limTabOpen(mode);
+        box.innerHTML = `<div class="tp-head"><span><img src="images/${mode === "normal" ? "tp_gold" : "tp_blue"}.webp" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px;">トリプルポイント交換${mode === "xmas" ? "（🎄限定）" : ""}</span><span><b>${pts}</b> pt</span></div>
+            <div class="tp-sub">${mode === "xmas" ? "限定ガチャ" : "通常ガチャ"}を1回引くごとに1pt。好きな装備と交換できるよ（${mode === "xmas" ? "通常ガチャのポイントとは別" : "限定ガチャのポイントとは別"}）。持っている装備なら+1に強化。</div>
+            <div class="tp-filter">${[["all", "すべて"], ["UR", "UR"], ["SSR", "SSR"]].map(([k, l]) => `<button class="${tpFilter === k ? 'on' : ''}" onclick="setTPFilter('${k}')">${l}</button>`).join("")}</div>` +
+            tpItems(mode).filter(gp => tpFilter === "all" || gp.r === tpFilter).map(gp => `<div class="tp-group">${gp.r}：${cost[gp.r]} pt</div>` + gp.ids.map(id => {
+                const m = EQUIP_MASTER[id], lv = inv[id], maxed = lv !== undefined && lv >= EQUIP_MAX_LEVEL;
+                const ok = open && pts >= cost[gp.r] && !maxed;
+                return `<div class="tp-row"><div class="tp-icon rar-${m.rarity}" onclick="showItemZoom({id:'${id}', level:${lv === undefined ? 0 : lv}, result:''})">${equipIconHtml(id)}</div>
+                    <div class="tp-info"><div class="tp-name">${m.name}${lv !== undefined ? ` <span style="color:#86efac">（所持${lv ? " +" + lv : ""}）</span>` : ""}</div><div class="tp-eff">${equipEffectText(id, lv || 0)}</div></div>
+                    <button class="tp-btn" ${ok ? "" : "disabled"} onclick="exchangeTP('${id}')">${maxed ? "最大" : "交換"}<small>${cost[gp.r]}pt</small></button></div>`;
+            }).join("")).join("");
+    }
+    function exchangeTP(id) {
+        const m = EQUIP_MASTER[id]; if (!m) return;
+        const mode = m.gachaLim || "normal";
+        if (mode !== gachaMode) return;
+        if (mode !== "normal" && !limTabOpen(mode)) return;
+        const c = TP_COST[mode][m.rarity];
+        if (!c || getTP(mode) < c) return;
+        if (!confirm(`${c}pt を使って「${m.name}」と交換しますか？`)) return;
+        addTP(mode, "spent", c);
+        const d = giveBossItem(id, mode === "xmas" ? "限定ポイント交換" : "ポイント交換");
+        renderGacha();
+        if (d) { d.boss = false; d.gacha = true; showDropChest(d); }
+    }
+    // 🎄 アプリを開いたときの告知（1日1回）
+    function maybeShowXmasPopup() {
+        if (!studentKey || !limSpinOpen("xmas")) return;
+        const k = `quiz_xmas_popup_${studentKey}`, today = new Date().toLocaleDateString("ja-JP");
+        if (localStorage.getItem(k) === today && !limForced()) return;
+        localStorage.setItem(k, today);
+        document.getElementById('xmas-popup').style.display = 'flex';
+    }
+    function closeXmasPopup() { document.getElementById('xmas-popup').style.display = 'none'; }
     let gachaTenLast = [];
     function showGachaTenResults(drops) {
         gachaTenLast = drops;
@@ -7662,7 +7854,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const tags = [];
         const fastLimit = rb.mode === "input" ? 6000 : 3000;
         const qs = raidState.subject === "mix" ? (q._raidSubject || "") : raidState.subject;   // この問題の教科
-        if (answerMs <= fastLimit) { const sb = 50 + Math.round(ringVal("speed", qs)); dmg += sb; tags.push(sb > 50 ? `速攻+${sb}` : "速攻"); }
+        if (answerMs <= fastLimit) { const sb = 50 + Math.round(ringVal("speed", qs)) + ((rb.equip && rb.equip.ur === "x_ssr_acc") ? 30 : 0); dmg += sb; tags.push(sb > 50 ? `速攻+${sb}` : "速攻"); }
         const stage = String(q.section || "").match(/Stage\s*(\d+)/i);
         if (stage) dmg *= 1 + 0.1 * (parseInt(stage[1]) - 1);
         const eq = rb.equip || { ur: "" };
@@ -7676,7 +7868,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const rank = getMyRankInfo(raidState.subject === "mix" ? (q._raidSubject || "english") : raidState.subject);
         const rankMult = raidRankMult(rank);
         if (rankMult > 1) { dmg *= rankMult; tags.push(`ランク×${rankMult.toFixed(2)}`); }
-        if (Date.now() < rb.feverUntil) { dmg *= 2; tags.push("FEVER×2"); }
+        if (Date.now() < rb.feverUntil) { dmg *= 2; tags.push("FEVER×2"); if (eqSp("weapon", "noel")) { dmg *= 1.3; tags.push("聖夜×1.3"); } }
+        if (rb.counter) { rb.counter = false; if (eqSp("armor", "sanctus")) { dmg *= 2; tags.push("反撃×2"); } }
+        if (eqSp("weapon", "jingle") && Math.random() < 0.1) { dmg *= 2; tags.push("ベル×2🔔"); }
         // 🛡️ 装備
         const pp = Math.round(eqPowerPct(qs));
         if (pp) { dmg *= 1 + pp / 100; tags.push(`装備+${pp}%`); }
@@ -7694,7 +7888,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const base = Math.round(dmg);
         let crit = "";
         const r = q._preview ? 1 : Math.random();   // 📘 予習問題はクリティカルなし
-        const critRate = 0.10 + (eq.ur === "u_fang" ? 0.10 : 0) + (eq.ur === "sr_crystal" ? 0.15 : 0) + ringVal("crit", qs) / 100;
+        const critRate = 0.10 + (eq.ur === "u_fang" ? 0.10 : 0) + (eq.ur === "sr_crystal" ? 0.15 : 0) + (eq.ur === "x_ur_acc" ? 0.10 : 0) + ringVal("crit", qs) / 100;
         if (r < 0.01) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
         else if (r < 0.01 + critRate) { dmg *= 3; crit = "crit"; tags.push("クリティカル×3"); }
         return { dmg: Math.min(RAID_HIT_CAP, Math.round(dmg)), crit, tags, base };
@@ -7738,7 +7932,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 }, 40);
             }
             // 効いた倍率のバッジ（大きいものだけ）
-            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習/.test(t)).slice(0, 4);
+            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習|聖夜|反撃|ベル/.test(t)).slice(0, 4);
             if ((big || crit) && badges.length) {
                 const bx = document.createElement('div'); bx.className = 'dmg-badges';
                 bx.innerHTML = badges.map((t, i) => `<span style="animation-delay:${0.12 * i}s">${t}</span>`).join("");
@@ -8031,15 +8225,30 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     <div id="gacha-modal" class="gacha-page" style="display:none;">
         <div class="gacha-inner">
             <div class="gacha-head"><button class="gacha-back" onclick="closeGacha()" aria-label="もどる">◀ もどる</button><span>🎰 メダルガチャ</span><span class="gacha-medals" id="gacha-medals">🏅 0</span></div>
+            <div class="gacha-tabs" id="gacha-tabs" style="display:none;"></div>
+            <div class="gacha-period" id="gacha-period" style="display:none;"></div>
             <div class="gacha-showcase" id="gacha-art"></div>
-            <div class="gacha-show-label">★ UR 装備が出るかも！ ★</div>
+            <div class="gacha-show-label" id="gacha-show-label">★ UR 装備が出るかも！ ★</div>
             <div class="gacha-btns">
                 <button class="gacha-spin" id="gacha-spin1" onclick="spinGacha(1)"><b>単発</b><small>🏅 1枚</small></button>
                 <button class="gacha-spin ten" id="gacha-spin10" onclick="spinGacha(10)"><b>10連</b><small>🏅 10枚・SR以上1つ確定</small></button>
             </div>
+            <div class="tp-bar">
+                <div class="tp-coin" id="tp-coin"><img id="tp-coin-img" src="images/tp_gold.webp" alt="トリプルポイント"><b id="tp-num">0</b><small>pt</small></div>
+                <button class="tp-open" id="tp-open" onclick="toggleTPBox()">装備と交換 ▼</button>
+            </div>
+            <div class="tp-box" id="tp-box" style="display:none;"></div>
             <div class="gacha-results" id="gacha-results" style="display:none;"></div>
             <table class="gacha-table" id="gacha-table"></table>
             <div class="gacha-note" id="gacha-note"></div>
+        </div>
+    </div>
+    <!-- 🎄 期間限定ガチャの告知 -->
+    <div id="xmas-popup" onclick="if(event.target===this) closeXmasPopup()">
+        <div class="xp-wrap">
+            <img src="images/xmas_gacha_banner.webp" alt="クリスマスガチャ開催！" onclick="closeXmasPopup(); openGacha('xmas')">
+            <button class="xp-close" onclick="closeXmasPopup()" aria-label="閉じる">×</button>
+            <div class="xp-tap">タップしてガチャへ ▶</div>
         </div>
     </div>
     <div id="equip-modal" class="equip-modal" style="display:none;" onclick="if(event.target===this) closeEquipModal()">
