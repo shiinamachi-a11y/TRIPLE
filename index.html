@@ -1332,6 +1332,11 @@ body {
 .gacha-tabs button.xmas.on { color:#fff; background:linear-gradient(135deg,#dc2626,#15803d); border-color:#fde047; box-shadow:0 0 12px rgba(250,204,21,0.6); }
 .gacha-period { font-size:0.78rem; color:#fde68a; margin:0 0 4px; }
 .gacha-modal-xmas .gacha-inner { background:radial-gradient(ellipse at 50% 0%, rgba(220,38,38,0.35), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(21,128,61,0.35), transparent 60%); }
+.ans-style { display:flex; gap:6px; margin:0 0 12px; }
+.ans-style button { flex:1; padding:9px 4px; border-radius:10px; border:2px solid #475569; background:#1e293b; color:#cbd5e1; font-weight:900; font-family:inherit; cursor:pointer; font-size:0.9rem; line-height:1.2; }
+.ans-style button small { display:block; font-size:0.68rem; font-weight:normal; color:#94a3b8; }
+.ans-style button.on { border-color:#facc15; color:#fde047; background:#312e81; }
+.ans-style button.on small { color:#fde68a; }
 .tp-bar { display:flex; align-items:center; justify-content:center; gap:10px; margin:10px 0 4px; }
 .tp-coin { display:flex; align-items:center; gap:6px; padding:3px 12px 3px 4px; border-radius:999px; background:rgba(15,23,42,0.7); border:2px solid #b45309; }
 .tp-coin.blue { border-color:#38bdf8; }
@@ -1521,7 +1526,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/09 クリスマス限定ガチャ</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 記述で解く</div>
         </div>
     </div>
 
@@ -2144,6 +2149,16 @@ body {
     let dailySummaryData = {}; let currentRateTab = "science"; 
     let dailyRateChangeScience = 0; let dailyRateChangeSocial = 0; let dailyRateChangeEnglish = 0;
     let currentMode = "test"; 
+    // ✍️ 解き方（ふつうのテスト）："choice"＝4択 / "input"＝記述。定期テスト対策はいつも記述
+    let answerStyle = "choice";
+    function isInputAnswer() {
+        if (currentMode === "term_test") return true;
+        if (currentMode !== "test") return false;
+        try { answerStyle = localStorage.getItem('quiz_answer_style_' + studentKey) === "input" ? "input" : "choice"; } catch (e) {}   // 再読み込みしても同じ解き方で続ける
+        return answerStyle === "input";
+    }
+    function setAnswerStyle(v) { answerStyle = v === "input" ? "input" : "choice"; try { localStorage.setItem('quiz_answer_style_' + studentKey, answerStyle); } catch (e) {} renderSectionScreen(); }
+
     let isCurrentSectionPerfect = false; 
 
     let isReviewMode = false;
@@ -3335,6 +3350,7 @@ body {
     }
 
     function selectEnglishMode(mode) {
+        leaveTermMode();
         selectedGrade = ""; elemSecGrade = 0; elemFullQuizData = null;
         let masterPool = [...quizData]; quizData = [];
         masterPool.forEach(q => {
@@ -3388,6 +3404,7 @@ body {
     function backToSubjectFromResult() { hideAllScreens(); document.getElementById('subject-screen').style.display = 'block'; updateAllStudentBadges(); }
 
     function selectGrade(grade) {
+        leaveTermMode();
         elemSecGrade = 0; elemFullQuizData = null;
         selectedGrade = grade; hideAllScreens(); const apiKey = `${selectedSubject}_${grade}`; const sourceData = allQuizData[apiKey] || []; quizData = [];
         sourceData.forEach(q => { quizData.push({ question: q.question, choices: [...q.choices], correct: q.correct, section: q.section, explanation: q.explanation }); });
@@ -3440,6 +3457,13 @@ body {
                 const info = document.createElement('div'); info.className = "section-screen-desc";
                 info.innerHTML = `🔒 テストで達成率を<b>${BATTLE_UNLOCK_RATE}%以上</b>にした分野で対戦できるよ！`;
                 container.appendChild(info);
+            }
+            if (currentMode === "test") {   // ✍️ 解き方の切り替え
+                try { answerStyle = localStorage.getItem('quiz_answer_style_' + studentKey) === "input" ? "input" : "choice"; } catch (e) {}
+                const st = document.createElement('div'); st.className = "ans-style";
+                st.innerHTML = `<button class="${answerStyle === 'choice' ? 'on' : ''}" onclick="setAnswerStyle('choice')">🔘 4択<small>ふつうのレート</small></button>` +
+                               `<button class="${answerStyle === 'input' ? 'on' : ''}" onclick="setAnswerStyle('input')">✍️ 記述<small>レートが上がりやすい・下がりにくい</small></button>`;
+                container.appendChild(st);
             }
             if(currentMode !== "battle") {
                 const allBtn = document.createElement('button'); allBtn.className = "btn nav-btn"; allBtn.style.backgroundColor = "#2563eb"; allBtn.style.marginBottom = "15px"; allBtn.innerText = (isElem() && elemSecGrade) ? (elemSecGrade === 9 ? "🌟 全分野からランダム" : `🌟 ${elemSecGrade}年生の全範囲からランダム`) : "🌟 全範囲からランダム"; allBtn.onclick = () => prepareModeFlow("全範囲"); container.appendChild(allBtn);
@@ -3855,8 +3879,8 @@ if (validTickets.length > 0) {
             document.getElementById('vs-live-panel').style.display = 'none'; 
             document.getElementById('quiz-abort-btn').style.display = 'none'; 
         }
-        // 定期テスト対策（記述モード）と通常モードのUI切替
-        if (currentMode === "term_test") {
+        // 定期テスト対策（記述モード）・ふつうのテストの記述と、4択のUI切替
+        if (isInputAnswer()) {
             document.getElementById('answers').style.display = 'none';
             document.getElementById('term-input-container').style.display = 'block';
             const termInput = document.getElementById('term-input-text');
@@ -3881,7 +3905,7 @@ if (validTickets.length > 0) {
         questionStartTime = Date.now();
     }
 
-    function checkAnswer(selectedIndex) {
+    function checkAnswer(selectedIndex, inp) {
         document.body.style.pointerEvents = "none";
         const answerTimeMs = getSafeAnswerTimeMs(); 
         if(!isReviewMode) roundTotalTimeMs += answerTimeMs;
@@ -3908,6 +3932,7 @@ if (validTickets.length > 0) {
             let currentStatus = 'unseen';
             if (isCorrect) {
                 resultDiv.innerText = `⭕ 正解！ (${(answerTimeMs / 1000).toFixed(2)}秒)`; resultDiv.style.color = "#10b981"; score++;
+                if (inp) resultDiv.innerText = `${inp.judge.result === "ok" ? "⭕ 正解！（書き方は少し違うけどOK）" : (inp.judge.result === "close" ? "🔺 おしい！正解にしておくね" : "⭕ 正解！")} (${(answerTimeMs / 1000).toFixed(2)}秒)\n解答: ${inp.correctStr}`;
                 const overlay = document.getElementById('correct-overlay'); overlay.style.display = 'flex'; setTimeout(() => { overlay.style.display = 'none'; }, 500);
                 if (isCurrentSectionPerfect) {
                     // 👑 マスター済み分野：コンボは変化しない
@@ -3918,7 +3943,7 @@ if (validTickets.length > 0) {
                 }
                 
                 dailySummaryData[summaryKey].correct++;
-                currentStatus = (answerTimeMs <= FAST_ANSWER_THRESHOLD) ? 'fast_correct' : 'slow_correct';
+                currentStatus = (answerTimeMs <= (inp ? TERM_FAST_THRESHOLD : FAST_ANSWER_THRESHOLD)) ? 'fast_correct' : 'slow_correct';
                 if (answerTimeMs < stats[qKey(currentQuiz)].best_time) { stats[qKey(currentQuiz)].best_time = answerTimeMs; }
                 stats[qKey(currentQuiz)].status = currentStatus;
 
@@ -3933,6 +3958,7 @@ if (validTickets.length > 0) {
 
             } else {
                 resultDiv.innerText = "❌ 不正解..."; buttons[selectedIndex].classList.add('wrong-choice');
+                if (inp) { resultDiv.innerText = `${inp.judge.result === "close" ? "🔺 おしい！スペルが1文字ちがうよ" : "❌ 不正解..."} (正解: ${inp.correctStr})`; resultDiv.style.color = "#ef4444"; }
                 if (isCurrentSectionPerfect) {
                     comboDiv.innerText = `👑 マスター済み分野（コンボ ${currentCombo} をキープ中）`;
                 } else {
@@ -3940,7 +3966,7 @@ if (validTickets.length > 0) {
                     saveCombo();
                 }
                 
-                wrongQuestionsList.push({ question: currentQuiz.question, yourAnswer: currentQuiz.choices[selectedIndex], correctAnswer: currentQuiz.choices[currentQuiz.correct], explanation: currentQuiz.explanation });
+                wrongQuestionsList.push({ question: currentQuiz.question, yourAnswer: inp ? (inp.userVal || "(未入力)") : currentQuiz.choices[selectedIndex], correctAnswer: inp ? inp.correctStr : currentQuiz.choices[currentQuiz.correct], explanation: currentQuiz.explanation });
                 stats[qKey(currentQuiz)].wrong_count++; stats[qKey(currentQuiz)].status = 'wrong';
                 reviewQuizData.push(currentQuiz);
             }
@@ -3962,10 +3988,10 @@ if (validTickets.length > 0) {
 
         } else {
             if (isCorrect) {
-                resultDiv.innerText = `⭕ 正解！`; resultDiv.style.color = "#10b981";
+                resultDiv.innerText = inp ? `⭕ 正解！\n解答: ${inp.correctStr}` : `⭕ 正解！`; resultDiv.style.color = "#10b981";
                 const overlay = document.getElementById('correct-overlay'); overlay.style.display = 'flex'; setTimeout(() => { overlay.style.display = 'none'; }, 500);
             } else {
-                resultDiv.innerText = "❌ 不正解...（次こそ合わせよう！）"; resultDiv.style.color = "#ef4444"; buttons[selectedIndex].classList.add('wrong-choice');
+                resultDiv.innerText = inp ? `❌ 不正解...（次こそ合わせよう！） 正解: ${inp.correctStr}` : "❌ 不正解...（次こそ合わせよう！）"; resultDiv.style.color = "#ef4444"; buttons[selectedIndex].classList.add('wrong-choice');
                 unlockTitle("review_fail");
             }
 
@@ -4153,13 +4179,17 @@ if (validTickets.length > 0) {
             rivalLine.style.display = 'none'; banner.style.display = 'none';
             
             if (currentMode === "term_test") {
-                // 定期テスト対策モードのレート計算（基本点 ＋ 専用コンボボーナス ＋ 複数選択分野ボーナス）
-                const baseRateChange = score - 5;
+                // 定期テスト対策モードのレート計算（記述の基本点 ＋ 専用コンボボーナス ＋ 複数選択分野ボーナス）
+                const baseRateChange = inputRateBase(score);
                 const useCombo = maxTermCombo;
                 comboBonus = useCombo >= 30 ? 6 : (useCombo >= 5 ? Math.floor(useCombo / 5) : 0);
                 uniqueSectionsCount = selectedTermSections.length;
                 fieldBonus = uniqueSectionsCount > 1 ? Math.min(uniqueSectionsCount - 1, 5) : 0;
                 totalRateChange = baseRateChange + comboBonus + fieldBonus;
+            } else if (isCurrentSectionPerfect && isInputAnswer()) {
+                // 👑 マスター済み分野を記述で：9問で+1・10問で+2、8問以下は4択と同じだけ下がる
+                comboBonus = 0; fieldBonus = 0;
+                totalRateChange = score >= 9 ? score - 8 : (score - 9) * 2;
             } else if (isCurrentSectionPerfect) {
                 const baseRateChange = score - 9; 
                 
@@ -4174,7 +4204,7 @@ if (validTickets.length > 0) {
                     totalRateChange = baseRateChange;
                 }
             } else {
-                const baseRateChange = score - 5;
+                const baseRateChange = isInputAnswer() ? inputRateBase(score) : score - 5;
                 comboBonus = maxCombo >= 30 ? 6 : (maxCombo >= 5 ? Math.floor(maxCombo / 5) : 0);
                 uniqueSectionsCount = Object.keys(dailySummaryData).length;
                 fieldBonus = uniqueSectionsCount > 1 ? Math.min(uniqueSectionsCount - 1, 5) : 0; 
@@ -5364,6 +5394,7 @@ if (validTickets.length > 0) {
     }
     // 記述回答の正誤判定
     function checkTermAnswer() {
+        if (currentMode !== "term_test") { checkInputInTest(); return; }
         document.body.style.pointerEvents = "none";
         const answerTimeMs = getSafeAnswerTimeMs();
         if (!isReviewMode) roundTotalTimeMs += answerTimeMs;
@@ -5481,11 +5512,35 @@ if (validTickets.length > 0) {
         document.getElementById('next-btn').style.pointerEvents = "auto";
         document.getElementById('next-btn').style.display = 'block';
     }
+    // ✍️ 記述のレート：4割で±0。上がるときは1.5倍、下がるときは半分（10問正解+9／5問+2／0問−2）。4択は score−5（+5〜−5）
+    function inputRateBase(score) { const b = score - 4; return b > 0 ? Math.round(b * 1.5) : Math.round(b * 0.5); }
+    // ✍️ ふつうのテストを記述で解く：判定だけここでして、記録・コンボ・ミッションは4択と同じ checkAnswer に渡す
+    function checkInputInTest() {
+        const currentQuiz = isReviewMode ? reviewQuizData[reviewQuestionIndex] : filteredQuizData[currentQuestionIndex];
+        const resultDiv = document.getElementById('result');
+        const termInput = document.getElementById('term-input-text');
+        const userVal = termInput.value.trim();
+        const correctStr = (currentQuiz.type === "en_to_ja" || currentQuiz.type === "ja_to_en") ? currentQuiz.correctText : currentQuiz.choices[currentQuiz.correct];
+        const judge = judgeTermAnswer(currentQuiz, userVal, correctStr);
+        if ((judge.result === "unknown" || judge.result === "unknown_kana") && termRetryCount < 1) {
+            termRetryCount++;
+            resultDiv.innerText = (judge.result === "unknown") ? "✏️ ひらがなだと判定できないよ。漢字でもう一度入力してね" : "✏️ 漢字だと判定できないよ。カタカナ（ひらがな）でもう一度入力してね";
+            resultDiv.style.color = "#f59e0b";
+            termInput.select(); setTimeout(() => termInput.focus(), 50);
+            return;
+        }
+        termInput.disabled = true; document.getElementById('term-submit-btn').disabled = true;
+        const wrongIdx = [0, 1, 2, 3].find(i => i !== currentQuiz.correct);
+        checkAnswer(judge.isCorrect ? currentQuiz.correct : wrongIdx, { userVal, judge, correctStr });
+    }
     // 📝 定期テスト対策：選択された複数分野のリスト
     let selectedTermSections = [];
 
     // 複数分野選択画面の表示
+    let modeBeforeTerm = "test";
+    function leaveTermMode() { if (currentMode === "term_test") currentMode = modeBeforeTerm || "test"; }   // 記述モードのまま普通のテストに入らないように
     function showTermTestSectionScreen() {
+        if (currentMode !== "term_test") modeBeforeTerm = currentMode;
         currentMode = "term_test";
         hideAllScreens();
         
@@ -5579,6 +5634,7 @@ if (validTickets.length > 0) {
     }
 
     function backToSubjectFromTermTest() {
+        leaveTermMode();
         hideAllScreens();
         if (selectedSubject === 'science') document.getElementById('grade-screen').style.display = 'block';
         else if (selectedSubject === 'english') showEnglishSubScreen();
