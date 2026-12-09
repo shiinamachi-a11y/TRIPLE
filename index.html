@@ -1478,7 +1478,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/09 ボス戦の穴ふさぎ</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/09 装備の倍率調整</div>
         </div>
     </div>
 
@@ -6354,7 +6354,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // ==================== 📖 ボス戦ガイド ====================
     let raidHelpPage = 0;
     function raidHelpPages() {
-        const rankRows = RANK_TIERS.map((t, i) => `<tr><td>${t.icon} ${t.name}</td><td>×${(1 + 0.05 * i).toFixed(2)}</td></tr>`).join("") + `<tr><td>🌟 レジェンド（校内トップ${LEGEND_TOP_N}）</td><td>×1.30</td></tr>`;
+        const rankRows = RANK_TIERS.map((t, i) => `<tr><td>${t.icon} ${t.name}</td><td>×${(RAID_RANK_MULT[t.key] || 1).toFixed(1)}</td></tr>`).join("") + `<tr><td>🌟 レジェンド（校内トップ${LEGEND_TOP_N}）</td><td>×${RAID_RANK_MULT.legend.toFixed(1)}</td></tr>`;
         return [
             `<div class="rh-h">⚔️ 週に一度、ボスが登場！</div>
              <div class="rh-imgs"><img src="images/boss_wizard.webp" alt=""><img src="images/boss_warrior.webp" alt=""><img src="images/boss_king.webp" alt=""></div>
@@ -6481,11 +6481,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // 画像は images/<名前>.webp（無いときは絵文字を表示）
     const EQUIP_SLOTS = { weapon: "武器", armor: "防具", acc: "アクセサリー" };
     const EQUIP_RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
-    const EQUIP_WEAPON_PCT = { N: 3, R: 6, SR: 12, SSR: 20 };     // 火力 +%
-    const EQUIP_ARMOR_PCT  = { N: 5, R: 8, SR: 14, SSR: 20 };     // ボスの攻撃 −%
-    const EQUIP_UR_POWER_PCT = 10;                                 // URの火力 +%
-    const EQUIP_UR_GEAR_PCT = 25;                                  // ボス限定のUR武器（火力）・UR鎧（軽減）：全教科
-    const EQUIP_LIM_POWER_PCT = 6;                                 // 限定アイテム：全教科で火力+6%（同じ季節のレアボスには2倍）
+    // ⚖️ 12/09 調整：レアごとにだいたい2倍ずつ差がつくように（強化+5で元の2倍＝1つ上のレアの素の値）
+    const EQUIP_WEAPON_PCT = { N: 10, R: 30, SR: 60, SSR: 100 };  // 火力 +%（旧 3/6/12/20）
+    const EQUIP_ARMOR_PCT  = { N: 5, R: 10, SR: 18, SSR: 25 };    // ボスの攻撃 −%（旧 5/8/14/20、上限60%）
+    const EQUIP_TEPPEKI_PCT = 40;                                  // 鉄壁の鎧（旧 35）
+    const EQUIP_UR_POWER_PCT = 80;                                 // URアクセサリーの火力 +%（旧 10）
+    const EQUIP_UR_GEAR_PCT = 150;                                 // ボス限定のUR武器：全教科で火力 +%（旧 25）
+    const EQUIP_UR_ARMOR_PCT = 40;                                 // ボス限定のUR鎧：全教科でボスの攻撃 −%（旧 25）
+    const EQUIP_LIM_POWER_PCT = 20;                                // 限定アイテム：全教科で火力 +%（同じ季節のレアボスには2倍）（旧 6）
     const EQUIP_SORT_ORDER = ["N", "R", "SR", "SSR", "LIM", "UR", "EX"];   // 一覧の並び（下ほど上に出す）
     function rarLabel(r) { return { LIM: "限定", EX: "秘宝" }[r] || r; }
     function rarCss(r) { return { LIM: "SSR", EX: "UR" }[r] || r; }      // 演出の色はSSR・URと同じ
@@ -6525,7 +6528,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         b: { sp: "hansha",   desc: "ボスの攻撃を受けると、その20倍のダメージを返す", names: { english: "反射の鏡鎧ミラー",     science: "全反射の鎧プリズム", social: "八咫鏡の鎧" } },
         c: { sp: "saisei",   desc: "5秒ごとにHP+2",                                 names: { english: "再生の鎧リジェネ",     science: "細胞分裂の鎧",     social: "不老長寿の鎧" } },
         d: { sp: "aegis",    desc: "ボスの攻撃を3回に1回、完全に防ぐ",              names: { english: "聖鎧アイギス",         science: "電磁バリアの鎧",   social: "不落城の大鎧" } },
-        e: { sp: "teppeki",  desc: "ボスの攻撃の軽減が −20% → −35%",               names: { english: "鉄壁の鎧フォートレス", science: "ダイヤモンドの鎧", social: "万里の長城の鎧" } },
+        e: { sp: "teppeki",  desc: "ボスの攻撃の軽減が −25% → −40%",               names: { english: "鉄壁の鎧フォートレス", science: "ダイヤモンドの鎧", social: "万里の長城の鎧" } },
         f: { sp: "meikyo",   desc: "間違えてもHPが減らない",                        names: { english: "明鏡の鎧クリアマインド", science: "仮説検証の鎧",   social: "明鏡止水の鎧" } }
     };
     // 指輪の効果（N / R / SR / SSR の数値）
@@ -6607,10 +6610,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const k = equipLevelMult(lv);
         const subj = m.subject ? `【${SUBJECT_LABEL[m.subject]}専用】` : "";
         if (m.bossOnly && m.slot === "weapon") return `【全教科】火力 +${Math.round(EQUIP_UR_GEAR_PCT * k)}% ／ ${m.desc}`;
-        if (m.bossOnly && m.slot === "armor") return `【全教科】ボスの攻撃 −${Math.round(EQUIP_UR_GEAR_PCT * k)}% ／ ${m.desc}`;
+        if (m.bossOnly && m.slot === "armor") return `【全教科】ボスの攻撃 −${Math.round(EQUIP_UR_ARMOR_PCT * k)}% ／ ${m.desc}`;
         if (m.rarity === "LIM") return `火力 +${Math.round(EQUIP_LIM_POWER_PCT * k)}% ／ ${m.desc}`;
         if (m.slot === "weapon") return `${subj}火力 +${Math.round(EQUIP_WEAPON_PCT[m.rarity] * k)}%` + (m.desc ? ` ／ ${m.desc}` : "");
-        if (m.slot === "armor") return `${subj}ボスの攻撃 −${Math.round((m.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[m.rarity]) * k)}%` + (m.desc && m.sp !== "teppeki" ? ` ／ ${m.desc}` : "");
+        if (m.slot === "armor") return `${subj}ボスの攻撃 −${Math.round((m.sp === "teppeki" ? EQUIP_TEPPEKI_PCT : EQUIP_ARMOR_PCT[m.rarity]) * k)}%` + (m.desc && m.sp !== "teppeki" ? ` ／ ${m.desc}` : "");
         if (m.ring) { const t = RING_TYPES[m.ring]; return `${subj}${t.text(Math.round(t.vals[m.rarity] * k * 10) / 10)}`; }
         return `火力 +${Math.round(EQUIP_UR_POWER_PCT * k)}% ／ ${m.desc}`;
     }
@@ -6620,7 +6623,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const b = { powerPct: 0, guardPct: 0, ur: "", weapon: null, armor: null, ring: null };
         const w = EQUIP_MASTER[sl.weapon], a = EQUIP_MASTER[sl.armor], c = EQUIP_MASTER[sl.acc];
         if (w && inv[sl.weapon] !== undefined) b.weapon = { pct: (w.bossOnly ? EQUIP_UR_GEAR_PCT : EQUIP_WEAPON_PCT[w.rarity]) * equipLevelMult(inv[sl.weapon]), subject: w.subject, all: !w.subject, sp: w.sp };
-        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.bossOnly ? EQUIP_UR_GEAR_PCT : (a.sp === "teppeki" ? 35 : EQUIP_ARMOR_PCT[a.rarity])) * equipLevelMult(inv[sl.armor]), subject: a.subject, all: !a.subject, sp: a.sp };
+        if (a && inv[sl.armor] !== undefined) b.armor = { pct: (a.bossOnly ? EQUIP_UR_ARMOR_PCT : (a.sp === "teppeki" ? EQUIP_TEPPEKI_PCT : EQUIP_ARMOR_PCT[a.rarity])) * equipLevelMult(inv[sl.armor]), subject: a.subject, all: !a.subject, sp: a.sp };
         if (c && inv[sl.acc] !== undefined) {
             if (c.rarity === "UR" || c.rarity === "EX") b.ur = sl.acc;
             else if (c.rarity === "LIM") b.lim = { season: c.season, pct: EQUIP_LIM_POWER_PCT * equipLevelMult(inv[sl.acc]) };
@@ -7639,7 +7642,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     // ==================== 🛡️ 装備システム ここまで ====================
 
-    function raidRankMult(rank) { return rank.key === "legend" ? 1.3 : 1 + 0.05 * Math.max(0, RANK_TIERS.findIndex(t => t.key === rank.key)); }
+    // 🏅 ランクによる火力（12/09 調整：旧 ×1.00〜1.25、レジェンド×1.3）
+    const RAID_RANK_MULT = { bronze: 1.0, silver: 1.2, gold: 1.4, platinum: 1.7, diamond: 2.0, master: 2.4, legend: 3.0 };
+    function raidRankMult(rank) { return RAID_RANK_MULT[rank && rank.key] || 1; }
     // 戦闘画面のランク表示（3教科ミックスは今の問題の教科）
     function updateRaidRankLine() {
         const el = document.getElementById('rb-rank-line'); if (!el || !raidState) return;
@@ -7649,8 +7654,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         el.innerText = `${SUBJECT_LABEL[subj] || ""}ランク ${rank.label || rank.name || ""}　火力×${raidRankMult(rank).toFixed(2)}`;
     }
     // ダメージ計算（学習の中身で決める）
-    const RAID_PRECRIT_CAP = RAID_BASE_DAMAGE * 20;   // クリティカル前の上限（2000）
-    const RAID_HIT_CAP = 20000;                        // 1回の上限（サーバーと同じ）
+    const RAID_PRECRIT_CAP = RAID_BASE_DAMAGE * 100;  // クリティカル前の上限（10000）
+    const RAID_HIT_CAP = 50000;                        // 1回の上限（サーバーと同じ）
     function calcRaidDamage(q, answerMs) {
         let dmg = RAID_BASE_DAMAGE;
         if (q._preview) answerMs = 999999;   // 📘 予習問題には速攻・天啓をつけない
