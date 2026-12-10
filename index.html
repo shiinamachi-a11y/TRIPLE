@@ -1186,6 +1186,21 @@ body {
 /* ===== 📖 ボス戦ガイド ===== */
 .menu-mini-row { display:flex; gap:8px; margin-top:12px; }
 .gacha-fab { position:fixed; right:10px; bottom:16px; z-index:50; width:62px; height:62px; border-radius:50%; padding:0; border:3px solid #facc15; background:radial-gradient(circle at 50% 40%, #6d28d9, #312e81 60%, #1e1b4b); box-shadow:0 6px 18px rgba(0,0,0,0.45); font-size:26px; display:flex; align-items:center; justify-content:center; overflow:visible; cursor:pointer; }
+.notice-fab { position:fixed; right:16px; bottom:98px; z-index:50; width:50px; height:50px; border-radius:50%; padding:0; border:3px solid #38bdf8; background:radial-gradient(circle at 50% 40%, #1d4ed8, #0f172a 75%); box-shadow:0 6px 16px rgba(0,0,0,0.45); font-size:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.notice-fab .gacha-fab-label { border-color:#38bdf8; color:#bae6fd; background:#0f172a; bottom:-8px; font-size:0.6rem; }
+.notice-dot { position:absolute; top:-3px; right:-3px; width:14px; height:14px; border-radius:50%; background:#ef4444; border:2px solid #fff; animation: fabPulse 1.6s ease-in-out infinite; }
+#notice-popup { position:fixed; inset:0; z-index:2900; background:rgba(0,0,0,0.65); display:none; align-items:center; justify-content:center; padding:16px; }
+#notice-popup .np-card { position:relative; width:min(92vw,380px); max-height:80vh; overflow-y:auto; border-radius:18px; padding:18px 16px 14px; background:linear-gradient(160deg,#0b1222,#111c36); border:2px solid #38bdf8; box-shadow:0 0 28px rgba(56,189,248,0.35); text-align:left; }
+#notice-popup h3 { margin:0 0 10px; text-align:center; color:#fff; font-size:1.15rem; }
+#notice-popup .np-x { position:absolute; top:8px; right:12px; font-size:1.4rem; color:#94a3b8; cursor:pointer; background:none; border:none; }
+.np-item { display:flex; gap:10px; align-items:flex-start; padding:10px; margin:8px 0; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid #334155; }
+.np-item.now { border-color:#f59e0b; background:rgba(245,158,11,0.12); }
+.np-item .ic { font-size:1.6rem; line-height:1; }
+.np-item b { color:#fff; display:block; font-size:0.95rem; }
+.np-item .dt { color:#fde68a; font-weight:bold; font-size:0.85rem; margin-top:2px; }
+.np-item small { color:#94a3b8; font-size:0.74rem; display:block; margin-top:2px; }
+.np-tag { display:inline-block; font-size:0.68rem; font-weight:900; padding:1px 7px; border-radius:999px; margin-left:6px; vertical-align:2px; background:#f59e0b; color:#1f2937; }
+.np-tag.soon { background:#38bdf8; }
 .gacha-fab img { width:118%; height:auto; max-width:none; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.6)); margin-top:-10px; }
 .gacha-fab-label { position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); background:#1e1b4b; color:#fde047; border:2px solid #facc15; border-radius:999px; font-size:0.68rem; font-weight:900; padding:0 7px; line-height:16px; white-space:nowrap; }
 .gacha-fab .medal-badge { position:absolute; top:-6px; right:-6px; margin:0; border:2px solid #1e293b; }
@@ -1406,7 +1421,7 @@ body {
 #xmas-popup .xp-tap { text-align:center; color:#fde047; font-weight:900; margin-top:8px; text-shadow:0 0 8px #000; }
 .medal-toast { position:fixed; left:50%; top:18%; transform:translateX(-50%); z-index:99999; background:#1e293b; color:#facc15; border:2px solid #facc15; border-radius:14px; padding:12px 18px; font-weight:900; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5); animation: medalToast 2.8s ease forwards; pointer-events:none; }
 @keyframes medalToast { 0%{opacity:0;transform:translate(-50%,-20px) scale(0.8);} 12%{opacity:1;transform:translate(-50%,0) scale(1.05);} 20%{transform:translate(-50%,0) scale(1);} 85%{opacity:1;} 100%{opacity:0;} }
-.menu-corner-row { display:flex; justify-content:space-between; gap:8px; margin-top:16px; }
+.menu-corner-row { display:flex; justify-content:flex-start; gap:8px; margin-top:16px; padding-right:64px; }   /* 右下はお知らせ・ガチャのボタン */
 .menu-corner-row .report-corner-btn, .menu-corner-row .theme-corner-btn { position:static !important; white-space:nowrap; font-size:0.72rem; }
 .menu-mini-btn { flex:1; margin:0 !important; padding:10px 6px !important; font-size:0.9rem !important; font-weight:bold; color:#fff;
   background:linear-gradient(135deg,#7c2d12,#b45309); border:1px solid #f59e0b; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
@@ -1557,12 +1572,13 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 算数レート・MVP・連続ボーナス</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 お知らせ</div>
         </div>
     </div>
 
     <!-- メインメニュー画面 -->
     <div id="main-menu-screen" class="screen" style="display: none; padding-bottom: 80px;">
+        <button id="notice-fab" class="notice-fab" onclick="openNotice()" aria-label="お知らせ">📢<span class="notice-dot" id="notice-dot" style="display:none;"></span><span class="gacha-fab-label">お知らせ</span></button>
         <button id="gacha-fab" class="gacha-fab" onclick="openGacha()" aria-label="メダルガチャ">
             <img src="images/gacha_icon.webp" alt="" onerror="this.onerror=null; this.src='images/chest_closed.webp'">
             <span class="gacha-fab-label">ガチャ</span>
@@ -5792,7 +5808,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         return `残り ${m}分`;
     }
 
+    let raidSchedule = null;   // 📢 { nextRaid:"yyyy-MM-dd", rare:[{name,start,end}] }
     function applyRaidData(data) {
+        if (data && data.schedule) raidSchedule = data.schedule;
         raidState = data && data.state ? data.state : null;
         if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
         raidServerNight = !!(data && data.night);
@@ -5806,6 +5824,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state&studentId=${encodeURIComponent(studentId || "")}`);
             if (!res.ok) return;
             const data = await res.json();
+            if (data && data.schedule) raidSchedule = data.schedule;
             raidState = data && data.state ? data.state : null;
             if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
             raidServerNight = !!(data && data.night);
@@ -5832,7 +5851,41 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             cmd.style.display = 'none';
         }
         renderRaidMvp();
+        updateNoticeDot();
     }
+    // 📢 お知らせ：これからのボス戦・限定ガチャ・レアボス（日付はサーバーとアプリの設定から自動で作る）
+    function noticeItems() {
+        const W = "日月火水木金土", now = raidNow ? raidNow() : Date.now();
+        const md = t => { const d = new Date(t + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${W[d.getUTCDay()]})`; };
+        const items = [];
+        // ⚔️ 通常ボス
+        if (isRaidActive() && !isRareBoss()) items.push({ t: now, ic: "⚔️", now: true, title: `${raidState.name} 出現中！`, dt: formatRaidRemaining(raidState.endAt - raidNow()), sub: `出題：${RAID_BOSS_VIEW[raidState.bossKey]?.subjectLabel || ""}` });
+        else if (raidSchedule && raidSchedule.nextRaid) { const t = Date.parse(raidSchedule.nextRaid + "T07:00:00+09:00");
+            items.push({ t, ic: "⚔️", soon: t - now < 7 * 86400000, title: "次のボス戦", dt: `${md(t)} 朝7時ごろ出現`, sub: "どの教科のボスかは出てからのお楽しみ" }); }
+        else items.push({ t: now + 7 * 86400000, ic: "⚔️", title: "次のボス戦", dt: "来週のどこか（月曜日に決まるよ）", sub: "決まったらここに日付が出ます" });
+        // 🎄 限定ガチャ
+        Object.keys(LIM_GACHAS).forEach(k => { const g = LIM_GACHAS[k], s0 = Date.parse(g.start), e0 = Date.parse(g.spinEnd);
+            if (e0 < now) return;
+            items.push({ t: s0, ic: "🎁", now: now >= s0, soon: now < s0 && s0 - now < 7 * 86400000, title: `${g.label.replace(/^\S+\s/, "")}ガチャ`, dt: `${md(s0)}〜${md(e0)} 23:59`, sub: "期間限定の装備が登場！ ガチャ画面の上のタブから引けます" }); });
+        // 🌈 レアボス
+        ((raidSchedule && raidSchedule.rare) || []).forEach(r => {
+            const active = isRaidActive() && isRareBoss() && raidState.bossKey === r.key;
+            items.push({ t: r.start, ic: "🌈", now: active || (now >= r.start && now <= r.end), soon: now < r.start && r.start - now < 7 * 86400000, title: `レアボス「${r.name}」`, dt: `${md(r.start)} 朝6時〜${md(r.end)} 23時`, sub: "3教科ミックス。倒すと全教科+100と限定アイテム！" });
+        });
+        return items.sort((a, b) => (b.now ? 1 : 0) - (a.now ? 1 : 0) || a.t - b.t);
+    }
+    function noticeSig() { return noticeItems().map(i => i.title + i.dt.replace(/残り.*/, "")).join("|"); }
+    function updateNoticeDot() {
+        const dot = document.getElementById('notice-dot'); if (!dot || !studentKey) return;
+        dot.style.display = localStorage.getItem(`quiz_notice_seen_${studentKey}`) === noticeSig() ? 'none' : 'block';
+    }
+    function openNotice() {
+        const items = noticeItems();
+        document.getElementById('notice-list').innerHTML = items.map(i => `<div class="np-item${i.now ? " now" : ""}"><div class="ic">${i.ic}</div><div><b>${i.title}${i.now ? '<span class="np-tag">開催中</span>' : (i.soon ? '<span class="np-tag soon">もうすぐ</span>' : "")}</b><div class="dt">${i.dt}</div><small>${i.sub}</small></div></div>`).join("");
+        document.getElementById('notice-popup').style.display = 'flex';
+        localStorage.setItem(`quiz_notice_seen_${studentKey}`, noticeSig()); updateNoticeDot();
+    }
+    function closeNotice() { document.getElementById('notice-popup').style.display = 'none'; }
     // 🏆 ボス戦が終わったあと1日だけ、MVP（与ダメージ1位・正解数1位・最後の一撃）をトップに出す
     function renderRaidMvp() {
         const box = document.getElementById('raid-mvp'); if (!box) return;
@@ -8490,6 +8543,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             <table class="gacha-table" id="gacha-table"></table>
             <div class="gacha-note" id="gacha-note"></div>
         </div>
+    </div>
+    <!-- 📢 お知らせ（これからのボス・限定ガチャ・レアボス） -->
+    <div id="notice-popup" onclick="if(event.target===this) closeNotice()">
+        <div class="np-card"><button class="np-x" onclick="closeNotice()" aria-label="閉じる">✕</button><h3>📢 お知らせ</h3><div id="notice-list"></div></div>
     </div>
     <!-- 🎄 期間限定ガチャの告知 -->
     <div id="xmas-popup" onclick="if(event.target===this) closeXmasPopup()">
