@@ -1572,7 +1572,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 中学入試チャレンジ</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/11 入試ボス制限なし</div>
         </div>
     </div>
 
@@ -3504,14 +3504,14 @@ body {
     }
 
     // 🎒 小学生：分野名の「小4・」「小5-」から学年を読む（小3は小4として扱う）
-    function secGradeOf(sec) { if (/^入試/.test(sec || "")) return 9; const m = /小(\d)/.exec(sec || ""); if (!m) return 0; const g = Number(m[1]); return g === 3 ? 4 : g; }
+    function secGradeOf(sec) { if (/^入試/.test(sec || "")) return 9; const m = /小(\d)/.exec(sec || ""); if (!m) return 0; return Number(m[1]); }   // 小3も自分の学年として表示（12/10〜）
     const elemGradeName = g => g === 9 ? "入試チャレンジ" : `${g}年生`;
     function elemSecLabel(sec) { return String(sec).replace(/^入試・/, "").replace(/^小\d・/, "").replace(/小\d-/, ""); }
     function selectElemSecGrade(g) { elemSecGrade = g; quizData = elemFullQuizData.filter(q => secGradeOf(q.section) === g); renderSectionScreen(); window.scrollTo(0, 0); }
     function renderElemGradePicker(container) {
         const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
         const grades = Array.from(new Set(elemFullQuizData.map(q => secGradeOf(q.section)).filter(g => g))).sort();
-        const myG = (() => { const g = (myGradeInfo() || {}).n; return g === 3 ? 4 : g; })();
+        const myG = (myGradeInfo() || {}).n;
         const box = document.createElement('div'); box.className = 'elem-grade-pick';
         box.innerHTML = `<div class="section-screen-desc">学年をえらぶと、その学年の分野が一覧で出るよ。</div>` + grades.map(g => {
             const qs = elemFullQuizData.filter(q => secGradeOf(q.section) === g);
@@ -6180,7 +6180,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     const JHS1_HISTORY = ["旧石器～奈良", "旧石器〜奈良", "平安時代", "鎌倉時代", "室町時代"];
     const JHS_ENGLISH_MAX_STAGE = { 1: 2, 2: 3, 3: 5 };
-    // 🏫 入試チャレンジ：その分野（入試・地理 など）を100％クリアした生徒だけ、ボス戦にも出る（学年は問わない）
+    // 🏫 入試チャレンジ：100％クリアの制限はなし（学年を問わずボス戦に出る）
     let raidNyushiCleared = {};
     function nyushiClearedSections(pool) {
         let stats = {}; try { stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}'); } catch (e) {}
@@ -6192,10 +6192,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function raidInMyGrade(q) {
         const sec = String(q.section || "").normalize("NFKC");
-        if (/^入試/.test(sec)) return !!raidNyushiCleared[sec];   // 🏫 入試は分野を100％にしてから
+        if (/^入試/.test(sec)) return true;   // 🏫 入試は学年を問わず出る（まだ解いていない分野は予習問題として出る）
         const g = myGradeInfo(); if (!g) return true;
         if (g.level === "elem") {
-            const n = Math.max(4, g.n);   // 小3は小4の範囲
+            const n = g.n;   // 小3は小3の範囲（理社は小4から）
             const m = sec.match(/小\s*(\d)/);
             return !m || parseInt(m[1]) <= n;
         }
@@ -7184,7 +7184,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         }, 800);
     }
 
-    // ==================== 🧮 算数（計算トレーニング）小4・小5 ====================
+    // ==================== 🧮 算数（計算トレーニング）小3・小4・小5 ====================
     // 暗算で解けるレベル（四谷大塚の偏差値60をめざす計算力）。問題はその場で作るので、何回でも新しい問題になる。
     const CA = {
         ri: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
@@ -7226,6 +7226,76 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     const CALC_UNITS = {
+        3: [
+            { id: "c3_add", name: "たし算・ひき算（3・4けた）", gen() {
+                if (Math.random() < 0.5) {
+                    const a = CA.ri(235, 798), b = CA.ri(167, 689);
+                    return { q: `${a} + ${b}`, a: a + b, w: numWrongs(a + b, [a + b - 10, a + b + 10, a + b - 100]),
+                        sol: [`一の位から計算して、くり上がりをわすれない`, `${a} + ${b} = ${a + b}`] };
+                }
+                if (Math.random() < 0.5) {
+                    const a = CA.ri(512, 980), b = CA.ri(138, a - 120);
+                    return { q: `${a} − ${b}`, a: a - b, w: numWrongs(a - b, [a - b + 10, a - b - 10, a - b + 100]),
+                        sol: [`一の位から計算して、くり下がりに気をつける`, `${a} − ${b} = ${a - b}`] };
+                }
+                const big = CA.pick([1000, 1000, 2000]), b = CA.ri(123, 987);
+                return { q: `${big} − ${b}`, a: big - b, w: numWrongs(big - b, [big - b + 100, big - b + 10, big - b - 1]),
+                    sol: [`${big} を ${big - 1} + 1 と考える`, `${big - 1} − ${b} = ${big - 1 - b}`, `${big - 1 - b} + 1 = ${big - b}`] };
+            } },
+            { id: "c3_mul1", name: "かけ算（×1けた）", gen() {
+                const a = Math.random() < 0.6 ? CA.ri(12, 98) : CA.ri(102, 489), b = CA.ri(2, 9);
+                const t = Math.floor(a / 10) * 10, o = a % 10;
+                return { q: `${a} × ${b}`, a: a * b, w: numWrongs(a * b, [t * b + o, a * b + b, a * b - b, a * b + 10]),
+                    sol: [`${a} を ${t} と ${o} に分ける`, `${t} × ${b} = ${t * b}、${o} × ${b} = ${o * b}`, `${t * b} + ${o * b} = ${a * b}`] };
+            } },
+            { id: "c3_mul2", name: "かけ算（×2けた）", gen() {
+                if (Math.random() < 0.3) { const a = CA.ri(3, 98), z = CA.pick([10, 20, 30, 40, 50, 60]);
+                    return { q: `${a} × ${z}`, a: a * z, w: numWrongs(a * z, [a * z / 10, a * z * 10, a * (z / 10)]), sol: [`${a} × ${z / 10} = ${a * z / 10}`, `それを10倍して ${a * z}`] }; }
+                const a = CA.ri(12, 49), b = CA.ri(12, 39), bt = Math.floor(b / 10) * 10, bo = b % 10;
+                return { q: `${a} × ${b}`, a: a * b, w: numWrongs(a * b, [a * bt + bo, a * bo + a * Math.floor(b / 10), a * b + 10, a * b - a]),
+                    sol: [`${a} × ${bo} = ${a * bo}`, `${a} × ${bt} = ${a * bt}`, `${a * bo} + ${a * bt} = ${a * b}`] };
+            } },
+            { id: "c3_div", name: "わり算（あまりも）", gen() {
+                const d = CA.ri(2, 9), k = CA.ri(2, 9);
+                if (Math.random() < 0.5) return { q: `${d * k} ÷ ${d}`, a: k, w: numWrongs(k, [k + 1, k - 1, d, k + 2]), sol: [`${d} × □ = ${d * k} となる □ をさがす（九九）`, `${d} × ${k} = ${d * k} なので ${k}`] };
+                const r = CA.ri(1, d - 1), A = d * k + r;
+                return { q: `${A} ÷ ${d}（あまりも）`, a: `${k} あまり ${r}`, w: [`${k + 1} あまり ${r}`, `${k} あまり ${r + 1 >= d ? r - 1 || r + 1 : r + 1}`, `${k - 1} あまり ${r + d}`, `${k} あまり ${d}`],
+                    sol: [`${d} × ${k} = ${d * k}`, `${A} − ${d * k} = ${r}`, `答え ${k} あまり ${r}（あまりは ${d} より小さい）`] };
+            } },
+            { id: "c3_dec", name: "小数のたし算・ひき算", gen() {
+                const a = CA.ri(12, 89), b = CA.ri(11, 69);
+                if (Math.random() < 0.5) { const s2 = a + b;
+                    return { q: `${decStr(a, 1)} + ${decStr(b, 1)}`, a: decStr(s2, 1), w: [decStr(s2 + 10, 1), decStr(s2 - 10, 1), decStr(s2 + 1, 1), decStr(s2, 0) + "0"], sol: [`小数点をそろえて計算する`, `${decStr(a, 1)} + ${decStr(b, 1)} = ${decStr(s2, 1)}`] }; }
+                const big = Math.max(a, b) + CA.ri(5, 30), sm = Math.min(a, b), d = big - sm;
+                return { q: `${decStr(big, 1)} − ${decStr(sm, 1)}`, a: decStr(d, 1), w: [decStr(d + 10, 1), decStr(d - 1, 1), decStr(d + 1, 1), decStr(Math.abs(d - 10), 1)], sol: [`小数点をそろえて計算する`, `${decStr(big, 1)} − ${decStr(sm, 1)} = ${decStr(d, 1)}`] };
+            } },
+            { id: "c3_frac", name: "分数のたし算・ひき算", gen() {
+                const d = CA.pick([4, 5, 6, 7, 8, 9, 10]);
+                if (Math.random() < 0.5) { const x = CA.ri(1, d - 2), y = CA.ri(1, d - 1 - x);
+                    return { q: `${frHtml({ n: x, d }, { improper: true })} + ${frHtml({ n: y, d }, { improper: true })}`, a: { n: x + y, d, raw: true }, raw: true,
+                        w: [{ n: x + y, d: d * 2, raw: true }, { n: x + y + 1, d, raw: true }, { n: Math.abs(x + y - 1) || 2, d, raw: true }, { n: x * y, d, raw: true }],
+                        sol: [`分母が同じなので、分子どうしをたす`, `${x} + ${y} = ${x + y} → ${x + y}/${d}`] }; }
+                if (Math.random() < 0.5) { const x = CA.ri(1, d - 1);
+                    return { q: `1 − ${frHtml({ n: x, d }, { improper: true })}`, a: { n: d - x, d, raw: true }, raw: true,
+                        w: [{ n: d - x + 1, d, raw: true }, { n: x, d, raw: true }, { n: 1, d: d - x, raw: true }, { n: Math.abs(d - x - 1) || 3, d, raw: true }],
+                        sol: [`1 = ${d}/${d} と考える`, `${d} − ${x} = ${d - x} → ${d - x}/${d}`] }; }
+                const x = CA.ri(3, d - 1), y = CA.ri(1, x - 1);
+                return { q: `${frHtml({ n: x, d }, { improper: true })} − ${frHtml({ n: y, d }, { improper: true })}`, a: { n: x - y, d, raw: true }, raw: true,
+                    w: [{ n: x - y, d: 0 || d * 2, raw: true }, { n: x + y, d, raw: true }, { n: x - y + 1, d, raw: true }, { n: Math.abs(x - y - 1) || x, d, raw: true }],
+                    sol: [`分母が同じなので、分子どうしをひく`, `${x} − ${y} = ${x - y} → ${x - y}/${d}`] };
+            } },
+            { id: "c3_unit", name: "長さ・重さ・時間", gen() {
+                const t = CA.ri(0, 3);
+                if (t === 0) { const k = CA.ri(1, 9), m = CA.ri(1, 9) * 100 + CA.ri(0, 9) * 10;
+                    return { q: `${k}km${m}m は何m？`, a: k * 1000 + m, w: numWrongs(k * 1000 + m, [k * 100 + m, k * 10000 + m, k * 1000 + m / 10]), sol: [`1km = 1000m`, `${k}km = ${k * 1000}m`, `${k * 1000} + ${m} = ${k * 1000 + m}m`] }; }
+                if (t === 1) { const k = CA.ri(1, 5), g = CA.ri(1, 9) * 100 + CA.ri(1, 9) * 10;
+                    return { q: `${k}kg${g}g は何g？`, a: k * 1000 + g, w: numWrongs(k * 1000 + g, [k * 100 + g, k * 10000 + g, k + g]), sol: [`1kg = 1000g`, `${k}kg = ${k * 1000}g`, `${k * 1000} + ${g} = ${k * 1000 + g}g`] }; }
+                if (t === 2) { const mm = CA.ri(1, 9), sec = CA.ri(5, 55);
+                    return { q: `${mm}分${sec}秒 は何秒？`, a: mm * 60 + sec, w: numWrongs(mm * 60 + sec, [mm * 100 + sec, mm * 10 + sec, mm * 60 + sec + 60]), sol: [`1分 = 60秒`, `${mm}分 = ${mm * 60}秒`, `${mm * 60} + ${sec} = ${mm * 60 + sec}秒`] }; }
+                const cm = CA.ri(1, 9), mmm = CA.ri(1, 9);
+                return { q: `${cm}cm${mmm}mm は何mm？`, a: cm * 10 + mmm, w: numWrongs(cm * 10 + mmm, [cm * 100 + mmm, cm + mmm, cm * 10 + mmm + 10]), sol: [`1cm = 10mm`, `${cm}cm = ${cm * 10}mm`, `${cm * 10} + ${mmm} = ${cm * 10 + mmm}mm`] };
+            } },
+        ],
         4: [
             { id: "c4_add", name: "たし算・ひき算", gen() {
                 if (Math.random() < 0.5) {
@@ -7521,7 +7591,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 : `<div class="crk-empty">まだ記録がありません</div>`;
         } else {   // ⏱ ベストタイム：単元カードに1位だけ（10問全問正解の記録のみ）
             const top = id => { let t = null; calcRankCache.rows.forEach(x => { const b = x.best && x.best[id]; if (b && b.score >= 10 && (!t || b.time < t.time)) t = { name: x.name, time: Number(b.time), id: x.id }; }); return t; };
-            list = [4, 5].map(g => {
+            list = [3, 4, 5].map(g => {
                 const units = [{ id: `mix${g}`, name: `🌟 ${g}年生ミックス` }].concat(CALC_UNITS[g].map(u => ({ id: u.id, name: u.name })));
                 return `<div class="cs-title" style="margin:10px 0 6px;">${g}年生</div><div class="calc-units">` + units.map(u => { const t = top(u.id);
                     return `<div class="calc-unit crk-card${t && t.id === me ? " me" : ""}"><span class="cu-name">${u.name}</span>` +
@@ -7541,7 +7611,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function openCalcScreen() {
         hideAllScreens();
-        const g = (myGradeInfo() || {}).n; calcGrade = g >= 5 ? 5 : 4;
+        const g = (myGradeInfo() || {}).n; calcGrade = g >= 5 ? 5 : (g === 4 ? 4 : (g && g <= 3 ? 3 : 4));
         renderCalcUnits();
         document.getElementById('calc-screen').style.display = 'block';
         window.scrollTo(0, 0);
@@ -7550,7 +7620,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const best = calcBest();
         const units = CALC_UNITS[calcGrade];
         const box = document.getElementById('calc-body');
-        box.innerHTML = calcRateCardHtml() + `<div class="calc-tabs">${[4, 5].map(g => `<button class="${g === calcGrade ? 'on' : ''}" onclick="calcGrade=${g}; renderCalcUnits()">${g}年生</button>`).join("")}</div>
+        box.innerHTML = calcRateCardHtml() + `<div class="calc-tabs">${[3, 4, 5].map(g => `<button class="${g === calcGrade ? 'on' : ''}" onclick="calcGrade=${g}; renderCalcUnits()">${g}年生</button>`).join("")}</div>
             <div class="section-screen-desc">暗算で、正確に、速く。10問ずつ出ます。答えたあとに解き方が見られます。</div>
             <button class="btn calc-mix" onclick="startCalc('mix')">🌟 ${calcGrade}年生のミックス10問</button>
             <div class="calc-units" data-x="1">${units.map(u => { const b = best[u.id]; return `<button class="calc-unit" onclick="startCalc('${u.id}')"><span class="cu-name">${u.name}</span><span class="cu-best">${b ? `ベスト ${b.score}/10・${b.time.toFixed(1)}秒` : "まだ記録なし"}</span></button>`; }).join("")}</div>
