@@ -1572,7 +1572,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 メダル報酬</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 ブロンズメダル</div>
         </div>
     </div>
 
@@ -2815,7 +2815,7 @@ body {
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_",
         "quiz_medal_earned_", "quiz_medal_spent_",
         "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_",
-        "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_"
+        "quiz_bronze_earned_", "quiz_bronze_spent_", "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_"
     ];
     let playerSyncTimer = null;
 
@@ -3296,6 +3296,7 @@ body {
                 mergePlayerData(bundle.playerData);
                 applySeasonAwards(bundle.seasonAwards);
                 try { applyMedalGrants(bundle.medalGrants); } catch (e) {}
+                try { if (bundle.bronzeBack !== undefined) applyBronzeBack(bundle.bronzeBack); } catch (e) {}
                 pendingLaunchRaidData = bundle.raid || null;
             } else {
                 // まとめて取れなかったときは、今までどおり1つずつ取る
@@ -6946,8 +6947,27 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!sl[EQUIP_MASTER[id].slot]) { sl[EQUIP_MASTER[id].slot] = id; saveEquipSlots(sl); }
         schedulePlayerSync();
         reportEquip({ id, result }, kind === "battle" ? "対戦の勝利" : (kind === "gacha" ? (limKey ? "限定ガチャ" : "ガチャ") : "テスト"));
-        return { id, rarity, result, level: inv[id], gacha: kind === "gacha" };
+        const bronze = result === "max" ? addBronzeFor(id) : 0;   // 🥉 最大まで強化した装備のかぶり → ブロンズメダル
+        return { id, rarity, result, level: inv[id], gacha: kind === "gacha", bronze };
     }
+    // 🥉 ブロンズメダル：強化が最大（+5）の装備がまた出たら、レアに応じてもらえる。100枚で恒常SSR、200枚で恒常URと交換
+    const BRONZE_PER_DUP = { N: 1, R: 1, SR: 3, SSR: 5, UR: 10, EX: 10, LIM: 10 };
+    const BRONZE_COST = { SSR: 100, UR: 200 };
+    function getBronze() { return Math.max(0, parseInt(localStorage.getItem(`quiz_bronze_earned_${studentKey}`) || '0') + getBronzeBack() - parseInt(localStorage.getItem(`quiz_bronze_spent_${studentKey}`) || '0')); }
+    // ブロンズができる前のかぶり分（サーバーがドロップログから数えて、ログインのたびに送ってくる）
+    function getBronzeBack() { return parseInt(localStorage.getItem(`quiz_bronze_back_${studentKey}`) || '0') || 0; }
+    function applyBronzeBack(n) {
+        n = parseInt(n); if (!studentKey || !(n >= 0)) return;
+        const before = getBronzeBack();
+        localStorage.setItem(`quiz_bronze_back_${studentKey}`, String(n));
+        if (n > before) setTimeout(() => {
+            const t = document.createElement('div'); t.className = 'medal-toast'; t.style.width = 'min(86vw, 330px)'; t.style.animationDuration = "4.2s";
+            t.innerHTML = `<img src="images/tp_bronze.webp" alt="" style="width:26px;height:26px;vertical-align:-7px;"> これまでの装備かぶりの分！<br>ブロンズメダル+${n - before}枚`;
+            document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
+        }, 3200);
+    }
+    function addBronze(kind, n) { const k = `quiz_bronze_${kind}_${studentKey}`; localStorage.setItem(k, String(parseInt(localStorage.getItem(k) || '0') + n)); schedulePlayerSync(); }
+    function addBronzeFor(id) { const m = EQUIP_MASTER[id]; const n = (m && BRONZE_PER_DUP[m.rarity]) || 1; addBronze("earned", n); return n; }
     // 👑 ボス戦の報酬で手に入れる（宝箱の天井には数えない）
     function giveBossItem(id, source) {
         const m = EQUIP_MASTER[id]; if (!m || !studentKey) return null;
@@ -6962,7 +6982,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!sl[m.slot]) { sl[m.slot] = id; saveEquipSlots(sl); }
         schedulePlayerSync();
         reportEquip({ id, result }, source);
-        return { id, rarity: m.rarity, result, level: inv[id], boss: true };
+        const bronze = result === "max" ? addBronzeFor(id) : 0;
+        return { id, rarity: m.rarity, result, level: inv[id], boss: true, bronze };
     }
     // レイドの結果1件ぶんのドロップ（受け取りは1回だけ）
     function rollRaidDrops(r) {
@@ -7007,7 +7028,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                     const m = EQUIP_MASTER[withDrop.id] || {};
                     params.append('itemId', withDrop.id); params.append('itemName', m.name || "");
                     params.append('rarity', rarLabel(m.rarity || "")); params.append('source', source || "");
-                    params.append('result', withDrop.result === "levelup" ? "強化" : (withDrop.result === "max" ? "最大のため変化なし" : "新しく入手"));
+                    params.append('result', withDrop.result === "levelup" ? "強化" : (withDrop.result === "max" ? "最大→ブロンズ" : "新しく入手"));
                 }
                 params.append('summary', JSON.stringify(equipSummary()));
                 fetch(GAS_WEB_APP_URL, { method: 'POST', body: params }).catch(() => {});
@@ -7763,7 +7784,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('iz-effect').innerText = equipEffectText(drop.id, drop.level);
         const fl = EQUIP_FLAVOR[drop.id], fe = document.getElementById('iz-flavor');
         fe.innerText = fl || ""; fe.style.display = fl ? 'block' : 'none';
-        document.getElementById('iz-level').innerText = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" : (drop.result === "new" ? "🆕 NEW!" : ""));
+        document.getElementById('iz-level').innerHTML = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" + bronzeLine(drop) : (drop.result === "new" ? "🆕 NEW!" : ""));
         if (!drop.result) {   // 装備画面・ガチャのトップから開いたとき
             const inv = getEquipInv(), lv = inv[drop.id];
             document.getElementById('iz-level').innerText = lv === undefined ? "まだ持っていません" : ((getEquipSlots()[m.slot] === drop.id ? "🛡️ 装備中" : "持っている") + (lv > 0 ? `・強化 +${lv}` : ""));
@@ -7803,7 +7824,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('drop-name').innerText = m.name;
         document.getElementById('drop-slot').innerText = EQUIP_SLOTS[m.slot] + (m.subject ? `（${SUBJECT_LABEL[m.subject]}専用）` : (m.bossOnly && m.slot !== 'acc' ? '（全教科）' : ''));
         document.getElementById('drop-effect').innerText = equipEffectText(drop.id, drop.level);
-        document.getElementById('drop-level').innerText = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" : "🆕 NEW!");
+        document.getElementById('drop-level').innerHTML = drop.result === "levelup" ? `✨ 強化 +${drop.level}！` : (drop.result === "max" ? "（強化は最大です）" + bronzeLine(drop) : "🆕 NEW!");
         document.getElementById('drop-equip-btn').style.display = getEquipSlots()[m.slot] === drop.id ? 'none' : 'block';
     }
     function equipFromReveal() {
@@ -8018,6 +8039,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 return `<tr><td>${r === "UR" ? "UR（アクセサリー）" : r}</td><td>${t[r]}%</td></tr>`;
             }).join("");
         renderTPExchange();
+        renderBronze();
         const pity = parseInt(localStorage.getItem(`quiz_equip_pity_${studentKey}`) || '0');
         const mark = getMedalMark();
         const next = ["english", "science", "social"].map(sub => {
@@ -8102,6 +8124,44 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                     <div class="tp-info"><div class="tp-name">${m.name}${lv !== undefined ? ` <span style="color:#86efac">（所持${lv ? " +" + lv : ""}）</span>` : ""}</div><div class="tp-eff">${equipEffectText(id, lv || 0)}</div></div>
                     <button class="tp-btn" ${ok ? "" : "disabled"} onclick="exchangeTP('${id}')">${maxed ? "最大" : "交換"}<small>${cost[gp.r]}pt</small></button></div>`;
             }).join("")).join("");
+    }
+    function bronzeLine(drop) {
+        return drop && drop.bronze ? `<br><span style="display:inline-flex;align-items:center;gap:6px;color:#fdba74;font-size:1.25rem;font-weight:900;"><img src="images/tp_bronze.webp" alt="" style="width:32px;height:32px;"> ブロンズメダル +${drop.bronze}</span>` : "";
+    }
+    // 🥉 ブロンズメダル交換（ガチャ画面）
+    let bzFilter = "all";
+    function toggleBronzeBox() {
+        const box = document.getElementById('bz-box'), open = box.style.display === 'none';
+        box.style.display = open ? '' : 'none';
+        document.getElementById('bz-open').innerText = open ? "ブロンズ交換 ▲" : "ブロンズ交換 ▼";
+        if (open) renderBronze();
+    }
+    function renderBronze() {
+        const n = getBronze();
+        const num = document.getElementById('bz-num'); if (num) num.innerText = n;
+        const box = document.getElementById('bz-box'); if (!box || box.style.display === 'none') return;
+        const inv = getEquipInv();
+        const ids = Object.keys(EQUIP_MASTER).filter(id => !EQUIP_MASTER[id].bossOnly && BRONZE_COST[EQUIP_MASTER[id].rarity]);
+        const coin = s => `<img src="images/tp_bronze.webp" alt="" style="width:${s}px;height:${s}px;vertical-align:-${Math.round(s / 5)}px">`;
+        box.innerHTML = `<div class="tp-head" style="color:#fdba74"><span>${coin(22)} ブロンズメダル交換</span><span><b style="color:#fdba74">${n}</b> 枚</span></div>
+            <div class="tp-sub">強化が最大（+5）の装備がもう一度出ると、ブロンズメダルに変わるよ。<br>N・R：1枚 ／ SR：3枚 ／ SSR：5枚 ／ UR：10枚</div>
+            <div class="tp-filter">${[["all", "すべて"], ["UR", "UR"], ["SSR", "SSR"]].map(([k, l]) => `<button class="${bzFilter === k ? 'on' : ''}" onclick="bzFilter='${k}'; renderBronze()">${l}</button>`).join("")}</div>` +
+            ["UR", "SSR"].filter(r => bzFilter === "all" || bzFilter === r).map(r => `<div class="tp-group" style="color:#fdba74">${r}：ブロンズ${BRONZE_COST[r]}枚</div>` +
+                ids.filter(id => EQUIP_MASTER[id].rarity === r).map(id => {
+                    const m = EQUIP_MASTER[id], lv = inv[id], maxed = lv !== undefined && lv >= EQUIP_MAX_LEVEL, ok = n >= BRONZE_COST[r] && !maxed;
+                    return `<div class="tp-row"><div class="tp-icon rar-${m.rarity}" onclick="showItemZoom({id:'${id}', level:${lv === undefined ? 0 : lv}, result:''})">${equipIconHtml(id)}</div>
+                        <div class="tp-info"><div class="tp-name">${m.name}${lv !== undefined ? ` <span style="color:#86efac">（所持${lv ? " +" + lv : ""}）</span>` : ""}</div><div class="tp-eff">${equipEffectText(id, lv || 0)}</div></div>
+                        <button class="tp-btn" ${ok ? "" : "disabled"} onclick="exchangeBronze('${id}')">${maxed ? "最大" : "交換"}<small>${coin(13)}${BRONZE_COST[r]}</small></button></div>`;
+                }).join("")).join("");
+    }
+    function exchangeBronze(id) {
+        const m = EQUIP_MASTER[id]; if (!m || m.bossOnly) return;
+        const c = BRONZE_COST[m.rarity]; if (!c || getBronze() < c) return;
+        if (!confirm(`ブロンズメダル${c}枚を使って「${m.name}」と交換しますか？`)) return;
+        addBronze("spent", c);
+        const d = giveBossItem(id, "ブロンズ交換");
+        renderGacha();
+        if (d) { d.boss = false; d.gacha = true; showDropChest(d); }
     }
     function exchangeTP(id) {
         const m = EQUIP_MASTER[id]; if (!m) return;
@@ -8544,6 +8604,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 <button class="tp-open" id="tp-open" onclick="toggleTPBox()">装備と交換 ▼</button>
             </div>
             <div class="tp-box" id="tp-box" style="display:none;"></div>
+            <div class="tp-bar">
+                <div class="tp-coin" style="border-color:#c2703d"><img src="images/tp_bronze.webp" alt="ブロンズメダル" style="filter:drop-shadow(0 0 4px rgba(234,140,80,.7))"><b id="bz-num" style="color:#fdba74">0</b><small>枚</small></div>
+                <button class="tp-open" id="bz-open" style="background:linear-gradient(180deg,#fed7aa,#ea8a4a 55%,#9a4a1c);border-color:#fdba74;color:#3b1606" onclick="toggleBronzeBox()">ブロンズ交換 ▼</button>
+            </div>
+            <div class="tp-box" id="bz-box" style="display:none;border-color:#c2703d"></div>
             <div class="gacha-results" id="gacha-results" style="display:none;"></div>
             <table class="gacha-table" id="gacha-table"></table>
             <div class="gacha-note" id="gacha-note"></div>
