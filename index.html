@@ -1572,7 +1572,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 お知らせ</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 メダル報酬</div>
         </div>
     </div>
 
@@ -2534,8 +2534,8 @@ body {
         d.last = today; d.best = Math.max(d.best || 0, d.streak);
         localStorage.setItem(`quiz_daily_streak_${studentKey}`, JSON.stringify(d));
         const msgs = [];
-        if (d.streak % 7 === 0) { addTicket(1, 1); msgs.push(`🎟 ${d.streak}日連続でデイリー全部達成！ガチャチケット1枚`); }
-        if (d.streak % 30 === 0) { addTicket(10, 1); msgs.push(`🌟 ${d.streak}日連続！！ ひみつのごほうび：10連ガチャチケット！`); }
+        if (d.streak % 7 === 0) { addMedals(1); msgs.push(`🏅 ${d.streak}日連続でデイリー全部達成！メダル+1枚`); }
+        if (d.streak % 30 === 0) { addMedals(10); msgs.push(`🌟 ${d.streak}日連続！！ ひみつのごほうび：メダル10枚（10連1回分）！`); }
         schedulePlayerSync();
         if (msgs.length) setTimeout(() => {
             const t = document.createElement('div'); t.className = 'medal-toast'; t.style.width = 'min(86vw, 340px)';
@@ -2544,7 +2544,9 @@ body {
             updateMedalBadge();
         }, 1200);
     }
-    // 🎟 ガチャチケット（1回券・10連券）
+    // 🏅 ごほうびのメダル（デイリー・連続達成・ボス討伐）
+    function addMedals(n) { const k = `quiz_medal_earned_${studentKey}`; localStorage.setItem(k, String(parseInt(localStorage.getItem(k) || '0') + n)); schedulePlayerSync(); try { updateMedalBadge(); } catch (e) {} }
+    // 🎟 ガチャチケット（1回券・10連券）※今は配っていない（メダルで配る）
     function ticketCount(kind) { return Math.max(0, parseInt(localStorage.getItem(`quiz_ticket${kind}_earned_${studentKey}`) || '0') - parseInt(localStorage.getItem(`quiz_ticket${kind}_spent_${studentKey}`) || '0')); }
     function addTicket(kind, n, spent) { const k = `quiz_ticket${kind}_${spent ? "spent" : "earned"}_${studentKey}`; localStorage.setItem(k, String(parseInt(localStorage.getItem(k) || '0') + n)); }
 
@@ -2618,7 +2620,7 @@ body {
             { text: "週にクイズで70問正解する", target: 70, current: data.weekly.total_correct },
             { text: "週に１回でも20コンボを達成する", target: 20, current: data.weekly.max_combo_reached },
             (() => { const st = getDailyStreak(), cur = st.streak % 7 === 0 && st.streak > 0 && st.last === getMissionsTargetDay() ? 7 : st.streak % 7;
-                     return { text: "🎟 7日連続でデイリー3つ全部達成（ガチャチケット1枚）", target: 7, current: cur }; })()
+                     return { text: "🏅 7日連続でデイリー3つ全部達成（メダル+1枚）", target: 7, current: cur }; })()
         ];
         
         weeklyDefs.forEach((m, idx) => {
@@ -6058,6 +6060,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             String(r.titles || "").split(",").filter(Boolean).forEach(t => unlockTitle(t));
             const label = r.subject === "mix" ? "" : subjName(r.subject);
             const titleNames = String(r.titles || "").split(",").filter(Boolean).map(t => TITLES_MASTER[t] ? TITLES_MASTER[t].name : "").filter(Boolean);
+            const tickets = r.status === "defeated" ? Math.max(0, Math.min(10, parseInt(r.tickets) || 0)) : 0;   // 🏅 討伐したときだけのメダル（サーバーで計算）
+            if (tickets) addMedals(tickets);
+            const ticketText = tickets ? `<br>🏅 メダル <span style="font-size:1.2rem;">×${tickets}</span>` : "";
             const drops = rollRaidDrops(r);
             drops.forEach(d => dropQueue.push(d));
             const dropText = drops.length ? `<br>👑 ${drops.map(d => `${rarLabel(d.rarity)}「${EQUIP_MASTER[d.id].name}」`).join("・")} を手に入れた！` : "";
@@ -6068,7 +6073,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                     head: r.status === "defeated" ? `🌈 ${info.name}討伐成功！` : `${info.name}には逃げられた…`,
                     body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>` +
                           (r.status === "defeated" ? `${subjName("english")}・理科・社会のレート <span style="font-size:1.3rem;">各+${reward}</span>` : "討伐できなかったので、報酬はなし…<br>また来年！") +
-                          (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "") + dropText
+                          ticketText + (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "") + dropText
                 });
                 markRaidAnnounced(r.raidId);
                 return;
@@ -6077,7 +6082,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 win: r.status === "defeated", bossKey: r.bossKey,
                 head: r.status === "defeated" ? "ボス討伐成功！" : "ボスには逃げられた…",
                 body: `与えたダメージ：${Number(r.dmg).toLocaleString()}<br>${label}レート <span style="font-size:1.3rem;">+${reward}</span>${r.status === "defeated" ? "" : "（半分）"}` +
-                      (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "") + dropText
+                      ticketText + (titleNames.length ? `<br>🏆 ${titleNames.join(" ")}` : "") + dropText
             });
             markRaidAnnounced(r.raidId);
         });
