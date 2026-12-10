@@ -1572,7 +1572,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 ブロンズメダル</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/10 中学入試チャレンジ</div>
         </div>
     </div>
 
@@ -1693,6 +1693,7 @@ body {
                 <button class="btn nav-btn" onclick="selectGrade('1')">中学1年</button>
                 <button class="btn nav-btn" onclick="selectGrade('2')">中学2年</button>
                 <button class="btn nav-btn" onclick="selectGrade('3')">中学3年</button>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);" onclick="selectGrade('nyushi')">🏫 入試チャレンジ（都立入試レベル）</button>
                 <button class="btn back-btn" onclick="backToSubjectFromGrade()">戻る</button>
             </div>
         </div>
@@ -1708,6 +1709,7 @@ body {
                 <button class="btn nav-btn" onclick="selectSocialSub('geography')">地理</button>
                 <button class="btn nav-btn" onclick="selectSocialSub('history')">歴史</button>
                 <button class="btn nav-btn" onclick="selectSocialSub('civics')">公民</button>
+                <button class="btn nav-btn" style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);" onclick="selectGrade('nyushi')">🏫 入試チャレンジ（都立入試レベル）</button>
                 <button class="btn back-btn" onclick="backToSubjectFromSocial()">戻る</button>
             </div>
         </div>
@@ -2124,7 +2126,10 @@ body {
         "social_civics": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=1036812823&single=true&output=tsv",
         "english_word_1": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=1929383758&single=true&output=tsv",
         "english_grammar_1": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=228416641&single=true&output=tsv",
-        "english_word_2": "", "english_grammar_2": "", "english_word_3": "", "english_grammar_3": ""
+        "english_word_2": "", "english_grammar_2": "", "english_word_3": "", "english_grammar_3": "",
+        // 🏫 中学の入試チャレンジ（都立入試レベルの1問1答。分野は「入試・〇〇」）
+        "science_nyushi": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=1392528816&single=true&output=tsv",
+        "social_nyushi": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=1504351523&single=true&output=tsv"
     };
     // 🎒 小学生用の問題シート（公開TSVのURLを入れる）。キーは中学生用と同じにして、アプリの仕組みをそのまま使う
     //   理科 → science_1（学年・分野は I列の分野名で分ける）
@@ -3369,7 +3374,8 @@ body {
             });
             keys.forEach((key, index) => {
                 const text = quizTexts[index]; if (!text) return; const lines = text.split("\n"); allQuizData[key] = [];
-                for (let i = 1; i < lines.length; i++) {
+                const firstRow = /^(science|social)\t/.test(lines[0] || "") ? 0 : 1;   // 見出し行がない（1行目から問題を貼った）シートは1行目から読む
+                for (let i = firstRow; i < lines.length; i++) {
                     const line = lines[i].trim(); if (!line) continue; const cols = line.split("\t");
                     if (key.startsWith("english_word")) {
                         if (cols.length < 2 || !cols[0] || !cols[1]) continue; 
@@ -4007,7 +4013,7 @@ if (validTickets.length > 0) {
             currentPlayerRoundLogs.push({ isCorrect: isCorrect, timeMs: answerTimeMs });
 
             const qSection = currentQuiz.section || "その他";
-            let qGrade = ""; if (selectedSubject === "science" || selectedSubject === "english") { qGrade = `${selectedSubject === "science" ? "理" : "英"}${selectedGrade || "共通"}`; } else { qGrade = (selectedGrade === "geography") ? "地理" : (selectedGrade === "history" ? "歴史" : "公民"); }
+            let qGrade = ""; if (selectedGrade === "nyushi") { qGrade = selectedSubject === "science" ? "理入試" : "社入試"; } else if (selectedSubject === "science" || selectedSubject === "english") { qGrade = `${selectedSubject === "science" ? "理" : "英"}${selectedGrade || "共通"}`; } else { qGrade = (selectedGrade === "geography") ? "地理" : (selectedGrade === "history" ? "歴史" : "公民"); }
             const summaryKey = `${selectedSubject}_${selectedGrade || "common"}_${qSection}`; if (!dailySummaryData[summaryKey]) { dailySummaryData[summaryKey] = { grade: qGrade, section: qSection, correct: 0, total: 0 }; }
             dailySummaryData[summaryKey].total++;
 
@@ -4381,8 +4387,8 @@ if (validTickets.length > 0) {
 
         let perfectFieldsCount = 0;
         const allTargetKeys = [
-            "science_1", "science_2", "science_3", 
-            "social_geography", "social_history", "social_civics", 
+            "science_1", "science_2", "science_3", "science_nyushi",
+            "social_geography", "social_history", "social_civics", "social_nyushi", 
             "english_word_1", "english_word_2", "english_word_3", "english_word_4", "english_word_5",
             "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5"
         ];
@@ -4709,7 +4715,7 @@ if (validTickets.length > 0) {
         const perfStats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
         const categories = [
             { type: "normal", key: "science_1", label: "🌿 理科 中学1年" }, { type: "normal", key: "science_2", label: "⚡ 理科 中学2年" }, { type: "normal", key: "science_3", label: "🌌 理科 中学3年" },
-            { type: "normal", key: "social_geography", label: "🗺️ 社会 地理" }, { type: "normal", key: "social_history", label: "⏳ 社会 歴史" }, { type: "normal", key: "social_civics", label: "⚖️ 社会 公民" },
+            { type: "normal", key: "social_geography", label: "🗺️ 社会 地理" }, { type: "normal", key: "social_history", label: "⏳ 社会 歴史" }, { type: "normal", key: "social_civics", label: "⚖️ 社会 公民" }, { type: "normal", key: "science_nyushi", label: "🏫 理科 入試チャレンジ" }, { type: "normal", key: "social_nyushi", label: "🏫 社会 入試チャレンジ" },
             { type: "english", grade: "1", label: "🔤 英語（全学年共通データ）" }
         ];
         categories.forEach(cat => {
@@ -5020,8 +5026,8 @@ if (validTickets.length > 0) {
         sectionSelect.innerHTML = "";
         
         let targetKeys = [];
-        if (subject === "science") targetKeys = ["science_1", "science_2", "science_3"];
-        else if (subject === "social") targetKeys = ["social_geography", "social_history", "social_civics"];
+        if (subject === "science") targetKeys = ["science_1", "science_2", "science_3", "science_nyushi"];
+        else if (subject === "social") targetKeys = ["social_geography", "social_history", "social_civics", "social_nyushi"];
         else if (subject === "english") targetKeys = [
             "english_word_1", "english_word_2", "english_word_3", "english_word_4", "english_word_5",
             "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5"
@@ -6158,8 +6164,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function getRaidQuestionPool(subject) {
         let keys = [];
         if (subject === "english") keys = ["1","2","3","4","5"].flatMap(g => [`english_word_${g}`, `english_grammar_${g}`]);
-        if (subject === "science") keys = ["science_1", "science_2", "science_3"];
-        if (subject === "social")  keys = ["social_geography", "social_history", "social_civics"];
+        if (subject === "science") keys = ["science_1", "science_2", "science_3", "science_nyushi"];
+        if (subject === "social")  keys = ["social_geography", "social_history", "social_civics", "social_nyushi"];
         if (subject === "mix") return ["english", "science", "social"].flatMap(sub => getRaidQuestionPool(sub));
         let pool = [];
         keys.forEach(k => (allQuizData[k] || []).forEach(q => { q._raidSubject = subject; q._raidKey = k; pool.push(q); }));
