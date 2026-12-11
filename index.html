@@ -1375,6 +1375,8 @@ body {
 .gacha-tabs { display:flex; gap:6px; margin:10px 0 6px; }
 .gacha-tabs button { flex:1; padding:8px 4px; border-radius:10px; border:2px solid #475569; background:#1e293b; color:#cbd5e1; font-weight:900; font-size:0.9rem; cursor:pointer; font-family:inherit; }
 .gacha-tabs button.on { border-color:#facc15; color:#1e1b4b; background:linear-gradient(135deg,#fde68a,#f59e0b); }
+.gacha-tabs button.newyear.on { color:#fff7d6; background:linear-gradient(135deg,#b91c1c,#d97706); border-color:#fde047; box-shadow:0 0 12px rgba(250,204,21,0.6); }
+.gacha-modal-newyear .gacha-inner { background:radial-gradient(ellipse at 50% 0%, rgba(220,38,38,0.4), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(234,179,8,0.35), transparent 60%); }
 .gacha-tabs button.xmas.on { color:#fff; background:linear-gradient(135deg,#dc2626,#15803d); border-color:#fde047; box-shadow:0 0 12px rgba(250,204,21,0.6); }
 .gacha-period { font-size:0.78rem; color:#fde68a; margin:0 0 4px; }
 .gacha-modal-xmas .gacha-inner { background:radial-gradient(ellipse at 50% 0%, rgba(220,38,38,0.35), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(21,128,61,0.35), transparent 60%); }
@@ -1572,7 +1574,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/11 装備の調整3</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/11 漢字の選択肢</div>
         </div>
     </div>
 
@@ -2819,8 +2821,8 @@ body {
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_",
         "quiz_medal_earned_", "quiz_medal_spent_",
-        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_",
-        "quiz_bronze_earned_", "quiz_bronze_spent_", "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_"
+        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_", "quiz_tp_newyear_earned_", "quiz_tp_newyear_spent_",
+        "quiz_bronze_earned_", "quiz_bronze_spent_", "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_", "quiz_ticket_pulls_newyear_"
     ];
     let playerSyncTimer = null;
 
@@ -3852,6 +3854,7 @@ if (validTickets.length > 0) {
                     [dummyPool[i], dummyPool[j]] = [dummyPool[j], dummyPool[i]]; 
                 }
                 let dummies = dummyPool.slice(0, 3);
+                if (quiz.lang === "ja") { const jd = makeJaDummies(quiz); if (jd) dummies = jd; }   // 🎒 漢字：まぎらわしい誤答
                 if (dummies.length < 3) {
                     let backupPool = Array.from(new Set(quizData.filter(q => q.type === quiz.type).map(q => q.correctText))).filter(txt => txt !== quiz.correctText && !dummies.includes(txt));
                     for (let i = backupPool.length - 1; i > 0; i--) { 
@@ -5863,6 +5866,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         updateNoticeDot();
     }
     // 📢 お知らせ：これからのボス戦・限定ガチャ・レアボス（日付はサーバーとアプリの設定から自動で作る）
+    const NOTICE_AHEAD_MS = 7 * 86400000;   // お知らせは開始の1週間前から
     function noticeItems() {
         const W = "日月火水木金土", now = raidNow ? raidNow() : Date.now();
         const md = t => { const d = new Date(t + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${W[d.getUTCDay()]})`; };
@@ -5874,10 +5878,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         else items.push({ t: now + 7 * 86400000, ic: "⚔️", title: "次のボス戦", dt: "来週のどこか（月曜日に決まるよ）", sub: "決まったらここに日付が出ます" });
         // 🎄 限定ガチャ
         Object.keys(LIM_GACHAS).forEach(k => { const g = LIM_GACHAS[k], s0 = Date.parse(g.start), e0 = Date.parse(g.spinEnd);
-            if (e0 < now) return;
-            items.push({ t: s0, ic: "🎁", now: now >= s0, soon: now < s0 && s0 - now < 7 * 86400000, title: `${g.label.replace(/^\S+\s/, "")}ガチャ`, dt: `${md(s0)}〜${md(e0)} 23:59`, sub: "期間限定の装備が登場！ ガチャ画面の上のタブから引けます" }); });
+            if (e0 < now || s0 - now > NOTICE_AHEAD_MS) return;   // 📢 1週間前になったら出す
+            items.push({ t: s0, ic: g.icon || "🎁", now: now >= s0, soon: now < s0 && s0 - now < 7 * 86400000, title: `${g.label.replace(/^\S+\s/, "")}ガチャ`, dt: `${md(s0)}〜${md(e0)} 23:59`, sub: "期間限定の装備が登場！ ガチャ画面の上のタブから引けます" }); });
         // 🌈 レアボス
         ((raidSchedule && raidSchedule.rare) || []).forEach(r => {
+            if (r.start - now > NOTICE_AHEAD_MS) return;   // 📢 1週間前になったら出す
             const active = isRaidActive() && isRareBoss() && raidState.bossKey === r.key;
             items.push({ t: r.start, ic: "🌈", now: active || (now >= r.start && now <= r.end), soon: now < r.start && r.start - now < 7 * 86400000, title: `レアボス「${r.name}」`, dt: `${md(r.start)} 朝6時〜${md(r.end)} 23時`, sub: "3教科ミックス。倒すと全教科+100と限定アイテム！" });
         });
@@ -5941,13 +5946,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     // ---------- レイド画面 ----------
     function isRaidNightLocal() { const h = new Date(raidNow()).getHours(); return h >= 23 || h < 6; }
+    function omamoriOn() { try { const sl = getEquipSlots(); return sl.acc === "n_ssr_acc" && getEquipInv()["n_ssr_acc"] !== undefined; } catch (e) { return false; } }
     function getRaidDownUntil() { return parseInt(localStorage.getItem(`quiz_raid_down_until_${studentKey}`) || '0'); }
     // 自分のHP（挑戦をまたいで持ち越し、時間で回復）
     function getRaidMyHp() {
         let d = null;
         try { d = JSON.parse(localStorage.getItem(`quiz_raid_hp_${studentKey}`) || "null"); } catch (e) {}
         if (!d) return 100;
-        const regen = Math.floor((Date.now() - d.at) / 60000 * RAID_HP_REGEN_PER_MIN);
+        const regen = Math.floor((Date.now() - d.at) / 60000 * RAID_HP_REGEN_PER_MIN * (omamoriOn() ? 2 : 1));   // 🧧 迎春のお守り：回復2倍
         return Math.max(0, Math.min(100, d.hp + regen));
     }
     function saveRaidMyHp(hp) {
@@ -6273,13 +6279,162 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         return q;
     }
 
+    // 🎒 漢字の4択：まぎらわしい誤答を作る（同じ読みの別の漢字・読みのまちがえやすい形・送りがなのずれ）
+    const JA_KANJI_RE = /[㐀-鿿々〆]/;
+    const JA_DAKU = { か:"が",き:"ぎ",く:"ぐ",け:"げ",こ:"ご",さ:"ざ",し:"じ",す:"ず",せ:"ぜ",そ:"ぞ",た:"だ",ち:"ぢ",つ:"づ",て:"で",と:"ど",は:"ば",ひ:"び",ふ:"ぶ",へ:"べ",ほ:"ぼ" };
+    const JA_UNDAKU = Object.fromEntries(Object.entries(JA_DAKU).map(([a, b]) => [b, a]));
+    Object.assign(JA_UNDAKU, { ぱ:"は",ぴ:"ひ",ぷ:"ふ",ぺ:"へ",ぽ:"ほ" });
+    const JA_SMALL = { ゃ:"や",ゅ:"ゆ",ょ:"よ",っ:"つ" }, JA_BIG = { や:"ゃ",ゆ:"ゅ",よ:"ょ",つ:"っ" };
+    // 小学校で習う音読み（データにある字）。同じ読みの別の漢字・ほかの読みを作るのに使う
+    const JA_ON = "客きゃく,かく 様よう 研けん 究きゅう 所しょ 詩し 定てい,じょう 商しょう 売ばい 電でん 柱ちゅう 負ふ 動どう 物ぶつ,もつ 園えん 旅りょ 都と,つ 横おう 切せつ,さい 鉄てつ 橋きょう 苦く 心しん 整せい 係けい 員いん 注ちゅう 消しょう 病びょう,へい 院いん 愛あい 読どく,とく 一いち,いつ 億おく 位い 置ち 差さ 別べつ 漁ぎょ,りょう 業ぎょう,ごう 天てん 然ぜん,ねん 方ほう 法ほう 産さん 地ち,じ 勇ゆう 気き,け 付ふ 近きん 候こう 記き 念ねん 子し,す 孫そん 冷れい 水すい 合ごう,がっ 唱しょう 大だい,たい 群ぐん 投とう 票ひょう 配はい 達たつ 機き 械かい 変へん 化か,け 三さん 輪りん 車しゃ 出しゅつ,すい 席せき 最さい 初しょ 満まん 足そく 以い 上じょう 城じょう 下か,げ 協きょう 力りょく,りき 結けつ 成せい,じょう 灯とう 学がく 芸げい 司し 会かい,え 重じゅう,ちょう 量りょう 種しゅ 類るい 関かん 例れい 挙きょ 清せい 熱ねつ 説せつ 塩えん 赤せき 飯はん 臣しん,じん 辞じ 典てん 兵へい,ひょう 隊たい 帯たい 富ふ,ふう 試し 菜さい 必ひつ 散さん 選せん 照しょう 敗はい 良りょう 浅せん 建けん,こん 求きゅう 末まつ,ばつ 伝でん 共きょう 失しつ 包ほう 焼しょう 芽が 願がん 書しょ 戦せん 争そう 栄えい 養よう 材ざい 答とう 案あん 給きゅう 食しょく 野や 飛ひ 行こう,ぎょう 老ろう 人じん,にん 要よう 牧ぼく 場じょう 順じゅん 番ばん 道どう 徳とく 単たん 衣い 服ふく 発はつ,ほつ 料りょう 験けん 同どう 明めい,みょう 軍ぐん 約やく 年ねん 賀が 功こう 労ろう 歩ほ,ぶ 風ふう 景けい 香こう 利り 用よう 昼ちゅう 英えい 語ご 沖ちゅう 全ぜん 信しん 管かん 連れん 続ぞく 器き 官かん 借しゃく 金きん,こん 岐き 阜ふ 放ほう 課か 後ご,こう 録ろく 欠けつ 点てん 首しゅ 府ふ 改かい 札さつ 無む,ぶ 事じ 奈な 落らく 安あん 静せい 不ふ,ぶ 便べん,びん 束そく 訓くん 練れん 巣そう 仲ちゅう 刷さつ 周しゅう 夫ふ,ふう 好こう 鏡きょう 加か 埼さい 玉ぎょく 笑しょう 低てい 辺へん 覚かく 省しょう,せい 努ど 右う,ゆう 側そく 果か 固こ 治じ,ち 長ちょう 崎き 参さん 働どう 昨さく 夜や 残ざん 浴よく 祝しゅく 希き 望ぼう 南なん 極きょく 観かん 察さつ 鹿ろく 岡こう 山さん 底てい 陸りく 店てん 街がい 旗き 生せい,しょう 徒と 滋じ 倉そう 庫こ 健けん 康こう 泣きゅう 目もく 標ひょう 日にち,じつ 光こう 氏し 名めい,みょう 季き 節せつ 面めん 折せつ 命めい 令れい 競きょう,けい 馬ば 副ふく 作さく,さ 分ぶん,ふん,ぶ 自じ,し 数すう 害がい 虫ちゅう 未み 完かん 前ぜん 兆ちょう 井せい 特とく 反はん 号ごう 銀ぎん 貨か 遠えん 媛えん 国こく 感かん 印いん 花か 松しょう 木もく,ぼく 積せき 的てき 米べい,まい 熊ゆう 手しゅ 梨り 角かく 梅ばい 縄じょう 張ちょう 各かく 戸こ 卒そつ 直ちょく,じき 径けい 阪はん 児じ 童どう 走そう 民みん 個こ 平へい,びょう 均きん 判はん 断だん 質しつ 問もん 性せい 格かく 習しゅう 慣かん 領りょう 確かく 率りつ,そつ 指し 導どう 貯ちょ 能のう 救きゅう 急きゅう 情じょう 報ほう 流りゅう 線せん 型けい 修しゅう 独どく 立りつ 毒どく 暴ぼう 序じょ 制せい 志し 留りゅう,る 想そう 像ぞう 統とう 基き 本ほん 賞しょう 品ひん 興こう,きょう 味み 仮か 設せつ 仏ぶつ 教きょう 快かい 適てき 版はん 画が,かく 程てい 度ど 運うん 河か 肉にく 眼がん 再さい 来らい 週しゅう 益えき 告こく 過か 増ぞう 常じょう 示じ,し 迷めい 備び 豊ほう 絶ぜつ 似じ 略りゃく 交こう 際さい 測そく 比ひ 解かい,げ 造ぞう 責せき 粉ふん 薬やく 混こん 移い 組そ 織しき,しょく 額がく 犯はん 罪ざい 燃ねん 支し 持じ 属ぞく 構こう 在ざい 現げん 保ほ 任にん 経けい,きょう 価か 賛さん 有ゆう,う 意い 義ぎ 対たい,つい 評ひょう 守しゅ,す 開かい 液えき 体たい 圧あつ 非ひ 朝ちょう 刊かん 衛えい 製せい 規き 則そく 総そう 広こう 営えい 知ち 識しき 弁べん 通つう 調ちょう 査さ 原げん 因いん 内ない 容よう 証しょう 路ろ 血けつ 小しょう 麦ばく 減げん 少しょう 準じゅん 故こ 銅どう 象しょう,ぞう 団だん 句く 婦ふ 技ぎ 術じゅつ 授じゅ 中ちゅう 潔けつ 白はく 防ぼう 住じゅう 居きょ 述じゅつ 財ざい 複ふく 写しゃ 件けん 職しょく 応おう 祖そ 先せん 夢む 火か 災さい 績せき 資し 久きゅう 武ぶ 士し 酸さん 素そ 講こう 採さい 集しゅう 旧きゅう 式しき 墓ぼ 易えき,い 費ひ 精せい 神しん,じん 勢せい 許きょ 破は 永えい 限げん 築ちく 幹かん 境きょう 雑ざつ 条じょう 謝しゃ 飼し 招しょう 桜おう 編へん 逆ぎゃく 得とく 厚こう 妻さい 寄き 余よ 脈みゃく 囲い 貸たい 効こう 枝し 険けん 布ふ 貧ひん,びん 耕こう 綿めん 殺さつ 務む 提てい 検けん 乏ぼう 主しゅ 税ぜい 可か 輸ゆ 態たい 貿ぼう 歴れき 史し 議ぎ 堂どう 待たい 博はく 航こう 空くう 演えん 鉱こう 校こう 舎しゃ 新しん 護ご 接せつ 状じょう 損そん 往おう 復ふく 者しゃ 政せい 転てん 肥ひ 育いく 停てい 止し 喜き 温おん 禁きん 雪せつ 世せ,せい 紀き 顔がん 進しん 雨う 土ど,と 左さ 貝ばい 青せい 夕せき 口こう,く 耳じ 川せん 石せき 休きゅう 頭とう,ず 池ち 思し 考こう 絵かい,え 東とう 計けい 細さい 工こう,く 曜よう 親しん 外がい,げ 紙し 強きょう,ごう 家か,け 色しょく,しき 兄けい,きょう 弟てい,だい 晴せい 楽がく,らく 間かん,けん 秋しゅう 鳥ちょう 父ふ 母ぼ 言げん,ごん 元げん,がん 刀とう 歌か 算さん 室しつ 聞ぶん,もん 公こう 鳴めい 黄おう,こう 汽き 船せん 図ず,と 理り 科か 魚ぎょ 市し 悪あく 氷ひょう 炭たん 曲きょく 庭てい 部ぶ 仕し 勝しょう 予よ 具ぐ 登とう,と 医い 波は 君くん 他た 油ゆ 屋おく 飲いん 実じつ 乗じょう 返へん 鼻び 着ちゃく 拾しゅう 坂はん 悲ひ 酒しゅ 歯し 次じ 列れつ 勉べん 海かい 岸がん 打だ 球きゅう 祭さい 遊ゆう 表ひょう 太たい 陽よう 級きゅう 始し 葉よう 文ぶん,もん 章しょう 四し 階かい 農のう 駅えき 話わ 局きょく 決けつ 短たん 起き 万まん 筆ひつ 深しん 相そう 談だん 界かい 帳ちょう 息そく 族ぞく 真しん 荷か 豆とう 美び 終しゅう 代だい 使し 宮きゅう 幸こう 館かん 笛てき 根こん 送そう 暑しょ 暗あん 港こう 昭しょう 和わ 由ゆう,ゆ 等とう 速そく 軽けい 役やく 社しゃ 植しょく 央おう 皮ひ 早そう 湯とう 洋よう 助じょ 寒かん 昔せき";
+    let jaIdx = null, jaIdxSize = -1;
+    function jaSplit(w) {   // 「お」+「祭」+「り」のように、前のかな・漢字・後ろのかなに分ける
+        const m = String(w).trim().match(/^([ぁ-ゟ]*)(.*?)([ぁ-ゟ]*)$/);
+        return m ? { pre: m[1], core: m[2], post: m[3] } : { pre: "", core: String(w), post: "" };
+    }
+    function jaVariants(rd, first, last) {   // 連濁（はし→ばし）・促音（てつ→てっ）
+        const v = new Set([rd]);
+        if (!first && JA_DAKU[rd[0]]) v.add(JA_DAKU[rd[0]] + rd.slice(1));
+        if (!first && "はひふへほ".includes(rd[0])) v.add("ぱぴぷぺぽ"["はひふへほ".indexOf(rd[0])] + rd.slice(1));
+        if (!last && rd.length >= 2 && "つくちき".includes(rd.slice(-1))) v.add(rd.slice(0, -1) + "っ");
+        return [...v];
+    }
+    function buildJaIndex() {
+        const words = [];
+        Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(q => { if (q.lang === "ja" && q.type === "en_to_ja") words.push([String(q.question).trim(), String(q.correctText).trim()]); }));
+        if (jaIdx && jaIdxSize === words.length) return jaIdx;
+        const read = {}, sure = {};          // 漢字1字 → 読みの集合（sure：音読みの表と1字の言葉からわかる、確かな読み）
+        const add = (c, r, ok) => { if (!r) return; (read[c] = read[c] || new Set()).add(r); if (ok) (sure[c] = sure[c] || new Set()).add(r); };
+        const items = [], valid = new Set(), stemsByChar = {};
+        JA_ON.split(" ").forEach(t => { const c = t[0], rs = t.slice(1); if (rs) rs.split(",").forEach(r => add(c, r, true)); });
+        words.forEach(([w, r]) => {
+            const s = jaSplit(w);
+            if (!s.core || /[ぁ-ヿ]/.test(s.core)) { valid.add(w + "|" + r); return; }
+            let st = r;
+            if (s.pre && st.startsWith(s.pre)) st = st.slice(s.pre.length);
+            if (s.post && st.endsWith(s.post)) st = st.slice(0, st.length - s.post.length);
+            const it = { w, r, s, stem: st, seg: null };
+            items.push(it); valid.add(w + "|" + r);
+            if (s.core.length === 1) { add(s.core, st, true); it.seg = [st]; }
+        });
+        // 熟語の読みを1字ずつに分ける（わかっている字から順に。わからない字が1つだけなら残りがその字の読み）
+        const segOf = (it) => {
+            const cs = [...it.s.core], n = cs.length, sols = [];
+            const rec = (i, pos, acc, unk) => {
+                if (sols.length > 2) return;
+                if (i === n) { if (pos === it.stem.length) sols.push(acc.slice()); return; }
+                const known = read[cs[i]], before = sols.length;
+                let hit = false;
+                if (known) for (const base of known) for (const v of jaVariants(base, i === 0, i === n - 1)) {
+                    if (it.stem.startsWith(v, pos)) { hit = true; acc.push(v); rec(i + 1, pos + v.length, acc, unk); acc.pop(); }
+                }
+                if ((!known || (!hit && sols.length === before)) && !unk) for (let L = 1; L <= 4 && pos + L <= it.stem.length; L++) { acc.push(it.stem.slice(pos, pos + L)); rec(i + 1, pos + L, acc, true); acc.pop(); }
+            };
+            rec(0, 0, [], false);
+            return sols.length === 1 ? sols[0] : null;
+        };
+        for (let pass = 0; pass < 5; pass++) {
+            let grew = false;
+            items.forEach(it => {
+                if (it.seg || it.s.core.length < 2) return;
+                const sg = segOf(it); if (!sg) return;
+                it.seg = sg;
+                [...it.s.core].forEach((c, i) => { if (!read[c] || ![...read[c]].some(b => jaVariants(b, i === 0, i === it.s.core.length - 1).includes(sg[i]))) { add(c, sg[i]); grew = true; } });
+            });
+            if (!grew) break;
+        }
+        const byRead = {};      // 読み → その読みを持つ漢字
+        Object.keys(read).forEach(c => read[c].forEach(r => { (byRead[r] = byRead[r] || new Set()).add(c); }));
+        const kanjiAll = Object.keys(read);
+        items.forEach(it => [...it.s.core].forEach(c => { (stemsByChar[c] = stemsByChar[c] || []).push(it); }));
+        jaIdx = { read, sure, byRead, kanjiAll, valid, items, stemsByChar };
+        jaIdxSize = words.length;
+        return jaIdx;
+    }
+    // 読みの「まちがえやすい形」：濁点・小さい字・のばす音・つまる音
+    function jaReadingTwists(st) {
+        const out = new Set(), weak = new Set(), ch = [...st];
+        ch.forEach((c, i) => {
+            const rep = (x) => out.add(ch.slice(0, i).join("") + x + ch.slice(i + 1).join(""));
+            if (JA_DAKU[c]) rep(JA_DAKU[c]);
+            if (JA_UNDAKU[c]) rep(JA_UNDAKU[c]);
+            if (JA_SMALL[c]) rep(JA_SMALL[c]);
+            if (JA_BIG[c] && i > 0 && "きしちにひみりぎじびぴ".includes(ch[i - 1])) rep(JA_BIG[c]);
+            if (c === "う" && i > 0 && "おこそとのほもよろごぞどぼぽょ".includes(ch[i - 1])) rep("");            // のばす音をとる（びょういん→びょいん）
+            if (c === "い" && i > 0 && "えけせてねへめれげぜでべぺ".includes(ch[i - 1])) rep("");
+            if (c === "っ") rep("");                                                                    // つまる音をとる
+            if (c === "ん" && ch.length >= 3) rep("");                                                  // はねる音をとる
+        });
+        for (let i = 0; i < ch.length - 1; i++) {   // のばす音・つまる音を足す
+            if ("おこそとのほもよろごぞどぼょ".includes(ch[i]) && ch[i + 1] !== "う") out.add(ch.slice(0, i + 1).join("") + "う" + ch.slice(i + 1).join(""));
+            if ("かきくけこさしすせそたちつてとぱぴぷぺぽ".includes(ch[i + 1]) && ch[i] !== "っ" && ch[i] !== "ん") out.add(ch.slice(0, i + 1).join("") + "っ" + ch.slice(i + 1).join(""));
+            if (ch[i] !== "ん" && ch[i + 1] !== "ん" && !JA_SMALL[ch[i + 1]] && !JA_SMALL[ch[i]] && !"ゃゅょ".includes(ch[i + 1])) weak.add(ch.slice(0, i + 1).join("") + "ん" + ch.slice(i + 1).join(""));   // はねる音を足す（あとまわし）
+        }
+        out.delete(st); weak.delete(st);
+        jaReadingTwists.weak = [...weak].filter(t => !out.has(t));
+        return [...out];
+    }
+    function jaShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    // quiz.type: en_to_ja（漢字→読み：選択肢はひらがな）／ ja_to_en（読み→漢字：選択肢は漢字）
+    function makeJaDummies(quiz) {
+        const X = buildJaIndex();
+        const word = quiz.type === "en_to_ja" ? String(quiz.question).trim() : String(quiz.correctText).trim();
+        const reading = quiz.type === "en_to_ja" ? String(quiz.correctText).trim() : String(quiz.question).trim();
+        const it = X.items.find(x => x.w === word && x.r === reading);
+        if (!it) return null;
+        const { pre, core, post } = it.s, cs = [...core];
+        const picked = [], seen = new Set([quiz.correctText]);
+        const take = (arr, n) => { for (const t of jaShuffle(arr.slice())) { if (picked.length >= 3 || n <= 0) break; if (!t || seen.has(t)) continue; seen.add(t); picked.push(t); n--; } };
+        if (quiz.type === "en_to_ja") {
+            // ① その字のほかの読み（生水 → せいみず）
+            const alt = [];
+            if (it.seg) cs.forEach((c, i) => (X.sure[c] ? [...X.sure[c]] : []).forEach(r => {
+                if (jaVariants(r, i === 0, i === cs.length - 1).includes(it.seg[i])) return;
+                const sg = it.seg.slice(); sg[i] = r; alt.push(pre + sg.join("") + post);
+            }));
+            const okAlt = alt.filter(t => !X.valid.has(word + "|" + t));
+            // ② まちがえやすい形（びょういん → びょいん・ひょういん）
+            const tw = jaReadingTwists(it.stem).map(t => pre + t + post), twWeak = jaReadingTwists.weak.map(t => pre + t + post);
+            // ③ 同じ送りがな・同じ長さのほかの言葉の読み
+            const sim = X.items.filter(x => x !== it && x.s.post === post && x.s.core.length === cs.length && Math.abs(x.stem.length - it.stem.length) <= 1).map(x => x.r);
+            take(okAlt, 1); take(tw, 2); take(okAlt, 3); take(tw, 3); take(twWeak, 3); take(sim, 3);
+            take(X.items.filter(x => x !== it && x.s.post === post).map(x => x.r), 3);
+            take(X.items.filter(x => x !== it && Math.abs(x.r.length - reading.length) <= 1).map(x => x.r), 3);
+        } else {
+            // ① 同じ読みの別の漢字に1字だけかえる（研究所 → 研究書）
+            const homo = [], swap = [];
+            cs.forEach((c, i) => {
+                const segR = it.seg ? it.seg[i] : null;
+                const sameR = new Set();
+                if (segR) (X.read[c] ? [...X.read[c]] : [segR]).forEach(b => { if (jaVariants(b, i === 0, i === cs.length - 1).includes(segR)) (X.byRead[b] || []).forEach(k => sameR.add(k)); });
+                sameR.forEach(k => { if (k !== c) homo.push(pre + cs.map((x, j) => j === i ? k : x).join("") + post); });
+                // ② 同じ字を使う別の言葉にある漢字（係員 → 係院）
+                (X.stemsByChar[c] || []).forEach(o => [...o.s.core].forEach(k => { if (k !== c && !cs.includes(k)) swap.push(pre + cs.map((x, j) => j === i ? k : x).join("") + post); }));
+            });
+            const notReal = t => !X.items.some(x => x.w === t && x.r === reading);   // 同じ読みで本当にある言葉（暖かい／温かい）はださない
+            // ③ 送りがなのまちがい（定める → 定る・定さめる）
+            const oku = [];
+            if (post && it.stem.length >= 1) {
+                oku.push(pre + core + it.stem.slice(-1) + post);
+                if (post.length >= 2) oku.push(pre + core + post.slice(1));
+            }
+            take(homo.filter(notReal), 2);
+            take(oku.filter(notReal), 1);
+            take(swap.filter(notReal), 3);
+            take(homo.filter(notReal), 3);
+            if (picked.length < 3) { const pos = Math.floor(Math.random() * cs.length);
+                take(X.kanjiAll.filter(k => !cs.includes(k)).map(k => pre + cs.map((x, j) => j === pos ? k : x).join("") + post).filter(notReal), 3); }
+        }
+        return picked.length >= 3 ? picked.slice(0, 3) : null;
+    }
     // 4択の選択肢を作る（英単語は同じ頭文字・同じ種類から）
     function buildRaidChoices(quiz, pool) {
         if (quiz.type === "en_to_ja" || quiz.type === "ja_to_en") {
             const same = Array.from(new Set(pool.filter(q => q.type === quiz.type && q.section === quiz.section).map(q => q.correctText))).filter(t => t !== quiz.correctText);
             const others = Array.from(new Set(pool.filter(q => q.type === quiz.type).map(q => q.correctText))).filter(t => t !== quiz.correctText && !same.includes(t));
             const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-            const dummies = [...shuffle(same), ...shuffle(others)].slice(0, 3);
+            const jd = quiz.lang === "ja" ? makeJaDummies(quiz) : null;   // 🎒 漢字：まぎらわしい誤答
+            const dummies = jd || [...shuffle(same), ...shuffle(others)].slice(0, 3);
             while (dummies.length < 3) dummies.push("---");
             const choices = shuffle([quiz.correctText, ...dummies]);
             quiz.choices = choices; quiz.correct = choices.indexOf(quiz.correctText);
@@ -6420,7 +6575,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         // 👹 一定時間ごとのボスの攻撃
         if (Date.now() >= rb.nextBossAttackAt) {
             rb.nextBossAttackAt += raidBossInterval();
-            const dmg = RAID_BOSS_ATTACK_BASE + RAID_BOSS_ATTACK_GROW * rb.bossAttacks;
+            const dmg = RAID_BOSS_ATTACK_BASE + (eqSp("armor", "kokuyou") ? 0 : RAID_BOSS_ATTACK_GROW * rb.bossAttacks);   // 🎍 初春の黒鎧：強くならない
             rb.bossAttacks++;
             const stage = document.getElementById('rb-boss-stage');
             stage.classList.remove('attack'); void stage.offsetWidth; stage.classList.add('attack');
@@ -6518,7 +6673,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             return;
         }
         rb.answering = false;
-        localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS));
+        localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS / (omamoriOn() ? 2 : 1)));   // 🧧 迎春のお守り：5分
         // 復活の時刻に満タンになるように記録（0から10分で100回復）
         localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: 0, at: Date.now() }));
         schedulePlayerSync();
@@ -6845,7 +7000,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         x_ur_acc:    { slot: "acc",    rarity: "UR",  bossOnly: true, gachaLim: "xmas", pct: 100,              name: "星降るリース",         emoji: "🎄", desc: "クリティカル率 +30%" },
         x_ssr_sword: { slot: "weapon", rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 110, sp: "jingle",  name: "ジングルベルの剣",     emoji: "🔔", desc: "正解するたび20%の確率でベルが鳴る：ダメージ×2" },
         x_ssr_armor: { slot: "armor",  rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 30,  sp: "xregen",  name: "ジングルベルの鎧",     emoji: "🛡️", desc: "5秒ごとにHP+3" },
-        x_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 40,               name: "雪星のオーナメント",   emoji: "⭐", desc: "速攻ボーナス +30" }
+        x_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "xmas", pct: 40,               name: "雪星のオーナメント",   emoji: "⭐", desc: "速攻ボーナス +30" },
+        // 🎍 お正月限定（2027/1/1〜）
+        n_ur_sword:  { slot: "weapon", rarity: "UR",  bossOnly: true, gachaLim: "newyear", pct: 130, sp: "shouto",  name: "賀正の祥刀",     emoji: "🗡️", desc: "ボスのHPが半分以上残っているとき ダメージ×1.5（半分より下でも×1.2）" },
+        n_ur_armor:  { slot: "armor",  rarity: "UR",  bossOnly: true, gachaLim: "newyear", pct: 35,  sp: "kenran",  name: "賀正の絢爛鎧",   emoji: "🛡️", desc: "自分のHPが80以上のとき ダメージ×1.3" },
+        n_ur_acc:    { slot: "acc",    rarity: "UR",  bossOnly: true, gachaLim: "newyear", pct: 100,               name: "瑞祥の髪飾り",   emoji: "🎍", desc: "超会心（×10）の確率 1% → 6%" },
+        n_ssr_sword: { slot: "weapon", rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 110, sp: "hamaya",  name: "初詣の招弓",     emoji: "🏹", desc: "正解5回ごとに破魔矢：その攻撃のダメージ×2" },
+        n_ssr_armor: { slot: "armor",  rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 30,  sp: "kokuyou", name: "初春の黒鎧",     emoji: "🛡️", desc: "ボスの攻撃がだんだん強くならない（ずっと最初の強さ）" },
+        n_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 40,               name: "迎春のお守り",   emoji: "🧧", desc: "戦闘不能のお休みが10分→5分、撤退中のHP回復が2倍" }
     });
     Object.keys(RARE_BOSS_INFO).forEach(k => {
         const info = RARE_BOSS_INFO[k];
@@ -7995,31 +8157,40 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     // 🎰 ガチャ（単発：メダル1枚／10連：メダル10枚・SR以上1つ確定）
     const GACHA_TEN = 10;
-    // 🎄 期間限定ガチャ（日時は日本時間）。テスト：localStorage に quiz_force_xmas=1 を入れると期間外でも表示
+    // 🎁 期間限定ガチャ（日時は日本時間）。テスト：localStorage に quiz_force_lim=newyear（または quiz_force_xmas=1）を入れると期間外でも表示
+    //   新しい限定ガチャは、ここに1行足して、装備（gachaLim: "キー"）と TP_COST を足せば動く
     const LIM_GACHAS = {
-        xmas: { label: "🎄 クリスマス限定", start: "2026-12-15T00:00:00+09:00", spinEnd: "2026-12-25T23:59:59+09:00", exchangeEnd: "2026-12-31T23:59:59+09:00",
-                banner: "images/xmas_gacha_banner.webp" }
+        xmas:    { label: "🎄 クリスマス限定", icon: "🎄", name: "クリスマス", start: "2026-12-15T00:00:00+09:00", spinEnd: "2026-12-25T23:59:59+09:00", exchangeEnd: "2026-12-31T23:59:59+09:00",
+                   banner: "images/xmas_gacha_banner.webp" },
+        newyear: { label: "🎍 お正月限定",     icon: "🎍", name: "お正月",     start: "2027-01-01T00:00:00+09:00", spinEnd: "2027-01-11T23:59:59+09:00", exchangeEnd: "2027-01-17T23:59:59+09:00",
+                   banner: "images/newyear_gacha_banner.webp" }
     };
     const LIM_GACHA_SSR_SHARE = 0.5;                       // 限定ガチャでSSRが出たとき、限定SSRになる割合
-    const TP_COST = { normal: { UR: 100, SSR: 50 }, xmas: { UR: 40, SSR: 20 } };   // 🔺 トリプルポイント交換
+    const TP_COST = { normal: { UR: 100, SSR: 50 }, xmas: { UR: 40, SSR: 20 }, newyear: { UR: 40, SSR: 20 } };   // 🔺 トリプルポイント交換
     let gachaMode = "normal";
-    function limForced() { try { return localStorage.getItem('quiz_force_xmas') === '1' || /[?&]xmas=1/.test(location.search); } catch (e) { return false; } }
-    function limSpinOpen(key) { const g = LIM_GACHAS[key]; if (!g) return false; if (limForced()) return true; const t = Date.now(); return t >= Date.parse(g.start) && t <= Date.parse(g.spinEnd); }
-    function limTabOpen(key) { const g = LIM_GACHAS[key]; if (!g) return false; if (limForced()) return true; const t = Date.now(); return t >= Date.parse(g.start) && t <= Date.parse(g.exchangeEnd); }
+    function limForced(key) {
+        try { const f = localStorage.getItem('quiz_force_lim') || (localStorage.getItem('quiz_force_xmas') === '1' || /[?&]xmas=1/.test(location.search) ? "xmas" : "");
+              return !!f && f === key; } catch (e) { return false; }
+    }
+    function isLimMode(m) { return !!(m && m !== "normal" && LIM_GACHAS[m]); }
+    function curLim() { return Object.keys(LIM_GACHAS).find(k => limTabOpen(k)) || ""; }   // 今タブが出ている限定ガチャ（交換期間も含む）
+    function limSpinOpen(key) { const g = LIM_GACHAS[key]; if (!g) return false; if (limForced(key)) return true; const t = Date.now(); return t >= Date.parse(g.start) && t <= Date.parse(g.spinEnd); }
+    function limTabOpen(key) { const g = LIM_GACHAS[key]; if (!g) return false; if (limForced(key)) return true; const t = Date.now(); return t >= Date.parse(g.start) && t <= Date.parse(g.exchangeEnd); }
     function tpKey(mode, kind) { return `quiz_tp_${mode}_${kind}_${studentKey}`; }
     function tpEarned(mode) {
-        const x = parseInt(localStorage.getItem(tpKey("xmas", "earned")) || '0');
+        const num = k => parseInt(localStorage.getItem(k) || '0') || 0;
         if (mode === "normal") {   // 通常：これまでガチャに使ったメダル（＝引いた回数）から限定ガチャの分を引く。前に引いた分も入る
-            const spentMedals = parseInt(localStorage.getItem(`quiz_medal_spent_${studentKey}`) || '0');
-            const tn = parseInt(localStorage.getItem(`quiz_ticket_pulls_normal_${studentKey}`) || '0'), tx = parseInt(localStorage.getItem(`quiz_ticket_pulls_xmas_${studentKey}`) || '0');
-            return Math.max(0, Math.floor(spentMedals / GACHA_COST) - (x - tx) + tn);
+            const spentMedals = num(`quiz_medal_spent_${studentKey}`);
+            const tn = num(`quiz_ticket_pulls_normal_${studentKey}`);
+            const limMedalPulls = Object.keys(LIM_GACHAS).reduce((a, k) => a + num(tpKey(k, "earned")) - num(`quiz_ticket_pulls_${k}_${studentKey}`), 0);
+            return Math.max(0, Math.floor(spentMedals / GACHA_COST) - limMedalPulls + tn);
         }
-        return x;
+        return num(tpKey(mode, "earned"));
     }
     function getTP(mode) { return Math.max(0, tpEarned(mode) - (parseInt(localStorage.getItem(tpKey(mode, "spent")) || '0'))); }
     function addTP(mode, kind, n) { const k = tpKey(mode, kind); localStorage.setItem(k, String((parseInt(localStorage.getItem(k) || '0')) + n)); schedulePlayerSync(); }
     function setGachaMode(m) {
-        gachaMode = (m === "xmas" && limTabOpen("xmas")) ? "xmas" : "normal";
+        gachaMode = (isLimMode(m) && limTabOpen(m)) ? m : "normal";
         gsIds = []; gsIdx = 0;
         document.getElementById('gacha-results').style.display = 'none';
         renderGachaShowcase(); renderGacha();
@@ -8028,7 +8199,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (rb && !rb.ended && !rb.finishing && document.getElementById('raid-battle-screen').style.display === 'block') { alert("戦闘中はガチャを回せません。"); return; }
         try { checkMedalAwards(); } catch (e) {}
         document.getElementById('gacha-results').style.display = 'none';
-        gachaMode = (mode === "xmas" && limTabOpen("xmas")) ? "xmas" : (gachaMode === "xmas" && limTabOpen("xmas") ? "xmas" : "normal");
+        gachaMode = (isLimMode(mode) && limTabOpen(mode)) ? mode : (isLimMode(gachaMode) && limTabOpen(gachaMode) ? gachaMode : "normal");
         if (mode === "normal") gachaMode = "normal";
         gsIds = []; gsIdx = 0;
         renderGachaShowcase();
@@ -8043,10 +8214,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function renderGachaShowcase() {
         const box = document.getElementById('gacha-art'); if (!box) return;
         if (!gsIds.length) {
-            gsIds = gachaMode === "xmas"
-                ? Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].gachaLim === "xmas")          // 🎄 限定の6つ（UR→SSRの順）
+            gsIds = isLimMode(gachaMode)
+                ? Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].gachaLim === gachaMode)        // 🎁 限定の6つ（UR→SSRの順）
                 : Object.keys(EQUIP_MASTER).filter(id => EQUIP_MASTER[id].rarity === "UR" && !EQUIP_MASTER[id].bossOnly);   // ガチャで出るUR
-            if (gachaMode !== "xmas") for (let i = gsIds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [gsIds[i], gsIds[j]] = [gsIds[j], gsIds[i]]; }
+            if (!isLimMode(gachaMode)) for (let i = gsIds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [gsIds[i], gsIds[j]] = [gsIds[j], gsIds[i]]; }
         }
         drawGachaShowcase();
         if (!gsBound) {   // スワイプ
@@ -8085,33 +8256,34 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function renderGacha() {
         const n = getMedalCount();
-        const xm = gachaMode === "xmas", g = LIM_GACHAS.xmas;
-        const spinOk = !xm || limSpinOpen("xmas");
+        const xm = isLimMode(gachaMode), lk = xm ? gachaMode : curLim(), g = LIM_GACHAS[lk] || {};
+        const spinOk = !xm || limSpinOpen(gachaMode);
         document.getElementById('gacha-medals').innerText = `🏅 ${n}`;
         const t1 = ticketCount(1), t10 = ticketCount(10);
         document.getElementById('gacha-spin1').disabled = (n < GACHA_COST && !t1) || !spinOk;
         document.getElementById('gacha-spin10').disabled = (n < GACHA_COST * GACHA_TEN && !t10) || !spinOk;
         document.querySelector('#gacha-spin1 small').innerText = t1 ? `🎟 チケットで（のこり${t1}枚）` : "🏅 1枚";
         document.querySelector('#gacha-spin10 small').innerText = t10 ? `🎟 10連チケットで（のこり${t10}枚）` : "🏅 10枚・SR以上1つ確定";
-        document.getElementById('gacha-modal').classList.toggle('gacha-modal-xmas', xm);
+        const gm = document.getElementById('gacha-modal');
+        Object.keys(LIM_GACHAS).forEach(k => gm.classList.toggle('gacha-modal-' + k, xm && gachaMode === k));
         const tabs = document.getElementById('gacha-tabs');
-        if (limTabOpen("xmas")) {
+        if (lk) {
             tabs.style.display = 'flex';
-            tabs.innerHTML = `<button class="${xm ? '' : 'on'}" onclick="setGachaMode('normal')">通常ガチャ</button><button class="xmas${xm ? ' on' : ''}" onclick="setGachaMode('xmas')">${g.label}</button>`;
+            tabs.innerHTML = `<button class="${xm ? '' : 'on'}" onclick="setGachaMode('normal')">通常ガチャ</button><button class="${lk}${xm ? ' on' : ''}" onclick="setGachaMode('${lk}')">${g.label}</button>`;
         } else tabs.style.display = 'none';
         const per = document.getElementById('gacha-period');
         if (xm) {
             const fmt = s => { const d = new Date(Date.parse(s) + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
             per.style.display = '';
-            per.innerHTML = limSpinOpen("xmas") ? `開催期間：${fmt(g.start)}〜${fmt(g.spinEnd)} 23:59（ポイント交換は${fmt(g.exchangeEnd)}まで）`
+            per.innerHTML = limSpinOpen(gachaMode) ? `開催期間：${fmt(g.start)}〜${fmt(g.spinEnd)} 23:59（ポイント交換は${fmt(g.exchangeEnd)}まで）`
                                                  : `ガチャは終了しました。ポイント交換は${fmt(g.exchangeEnd)} 23:59まで`;
         } else per.style.display = 'none';
-        document.getElementById('gacha-show-label').innerText = xm ? "★ クリスマス限定装備が出るかも！ ★" : "★ UR 装備が出るかも！ ★";
+        document.getElementById('gacha-show-label').innerText = xm ? `★ ${g.name}限定装備が出るかも！ ★` : "★ UR 装備が出るかも！ ★";
         const t = EQUIP_DROP_TABLE.gacha;
         document.getElementById('gacha-table').innerHTML = `<tr><td><b>出るもの</b></td><td><b>確率</b></td></tr>` +
             EQUIP_RARITY_ORDER.map(r => {
-                if (xm && r === "UR") return `<tr><td>🎄 UR（限定の3つだけ）</td><td>${t[r]}%</td></tr>`;
-                if (xm && r === "SSR") return `<tr><td>SSR（うち半分が🎄限定SSR）</td><td>${t[r]}%（限定 ${t[r] * LIM_GACHA_SSR_SHARE}%）</td></tr>`;
+                if (xm && r === "UR") return `<tr><td>${g.icon} UR（限定の3つだけ）</td><td>${t[r]}%</td></tr>`;
+                if (xm && r === "SSR") return `<tr><td>SSR（うち半分が${g.icon}限定SSR）</td><td>${t[r]}%（限定 ${t[r] * LIM_GACHA_SSR_SHARE}%）</td></tr>`;
                 return `<tr><td>${r === "UR" ? "UR（アクセサリー）" : r}</td><td>${t[r]}%</td></tr>`;
             }).join("");
         renderTPExchange();
@@ -8125,14 +8297,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('gacha-note').innerHTML =
             `🏅 <b>メダルのもらい方</b>：今月の最高レートが<b>50上がるごと</b>に1枚（教科ごと）。シルバー・ゴールドなど<b>新しいランクに届くと+1枚</b>。<br>${next}<br>` +
             `🎁 10連は<b>SR以上が1つ確定</b>。🛟 宝箱と合わせて、あと${Math.max(1, EQUIP_PITY_LIMIT - pity)}回でSR以上確定<br>` +
-            (xm ? `🎄 限定ガチャの装備は<b>全教科</b>で使えます。期間が終わっても、手に入れた装備はずっと使えます。` :
+            (xm ? `${g.icon} 限定ガチャの装備は<b>全教科</b>で使えます。期間が終わっても、手に入れた装備はずっと使えます。` :
             `※ 限定アイテム・ボスの超レアは、ボスからしか出ません。メダルは月が変わっても消えません。`);
     }
     function spinGacha(times) {
         times = times === GACHA_TEN ? GACHA_TEN : 1;
         const useTicket = ticketCount(times) > 0;   // 🎟 チケットがあれば先に使う
         if (!useTicket && getMedalCount() < GACHA_COST * times) return;
-        const limKey = gachaMode === "xmas" ? "xmas" : "";
+        const limKey = isLimMode(gachaMode) ? gachaMode : "";
         if (limKey && !limSpinOpen(limKey)) return;
         if (useTicket) {
             addTicket(times, 1, true);
@@ -8190,8 +8362,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const box = document.getElementById('tp-box'); if (!box || box.style.display === 'none') return;
         const mode = gachaMode, pts = getTP(mode), cost = TP_COST[mode], inv = getEquipInv();
         const open = mode === "normal" || limTabOpen(mode);
-        box.innerHTML = `<div class="tp-head"><span><img src="images/${mode === "normal" ? "tp_gold" : "tp_blue"}.webp" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px;">トリプルポイント交換${mode === "xmas" ? "（🎄限定）" : ""}</span><span><b>${pts}</b> pt</span></div>
-            <div class="tp-sub">${mode === "xmas" ? "限定ガチャ" : "通常ガチャ"}を1回引くごとに1pt。好きな装備と交換できるよ（${mode === "xmas" ? "通常ガチャのポイントとは別" : "限定ガチャのポイントとは別"}）。持っている装備なら+1に強化。</div>
+        box.innerHTML = `<div class="tp-head"><span><img src="images/${mode === "normal" ? "tp_gold" : "tp_blue"}.webp" alt="" style="width:22px;height:22px;vertical-align:-5px;margin-right:4px;">トリプルポイント交換${isLimMode(mode) ? `（${LIM_GACHAS[mode].icon}限定）` : ""}</span><span><b>${pts}</b> pt</span></div>
+            <div class="tp-sub">${isLimMode(mode) ? "限定ガチャ" : "通常ガチャ"}を1回引くごとに1pt。好きな装備と交換できるよ（${isLimMode(mode) ? "通常ガチャのポイントとは別" : "限定ガチャのポイントとは別"}）。持っている装備なら+1に強化。</div>
             <div class="tp-filter">${[["all", "すべて"], ["UR", "UR"], ["SSR", "SSR"]].map(([k, l]) => `<button class="${tpFilter === k ? 'on' : ''}" onclick="setTPFilter('${k}')">${l}</button>`).join("")}</div>` +
             tpItems(mode).filter(gp => tpFilter === "all" || gp.r === tpFilter).map(gp => `<div class="tp-group">${gp.r}：${cost[gp.r]} pt</div>` + gp.ids.map(id => {
                 const m = EQUIP_MASTER[id], lv = inv[id], maxed = lv !== undefined && lv >= EQUIP_MAX_LEVEL;
@@ -8248,16 +8420,21 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!c || getTP(mode) < c) return;
         if (!confirm(`${c}pt を使って「${m.name}」と交換しますか？`)) return;
         addTP(mode, "spent", c);
-        const d = giveBossItem(id, mode === "xmas" ? "限定ポイント交換" : "ポイント交換");
+        const d = giveBossItem(id, isLimMode(mode) ? "限定ポイント交換" : "ポイント交換");
         renderGacha();
         if (d) { d.boss = false; d.gacha = true; showDropChest(d); }
     }
-    // 🎄 アプリを開いたときの告知（1日1回）
+    // 🎁 アプリを開いたときの告知（開催中の限定ガチャ・1日1回）
+    let limPopupKey = "";
     function maybeShowXmasPopup() {
-        if (!studentKey || !limSpinOpen("xmas")) return;
-        const k = `quiz_xmas_popup_${studentKey}`, today = new Date().toLocaleDateString("ja-JP");
-        if (localStorage.getItem(k) === today && !limForced()) return;
+        const key = Object.keys(LIM_GACHAS).find(k => limSpinOpen(k));
+        if (!studentKey || !key) return;
+        const k = `quiz_${key}_popup_${studentKey}`, today = new Date().toLocaleDateString("ja-JP");
+        if (localStorage.getItem(k) === today && !limForced(key)) return;
         localStorage.setItem(k, today);
+        limPopupKey = key;
+        const img = document.getElementById('xmas-popup-img');
+        img.src = LIM_GACHAS[key].banner; img.alt = LIM_GACHAS[key].name + "限定ガチャ開催！";
         document.getElementById('xmas-popup').style.display = 'flex';
     }
     function closeXmasPopup() { document.getElementById('xmas-popup').style.display = 'none'; }
@@ -8319,6 +8496,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         let forceCrit = false;   // 🎄 聖夜の聖鎧：ボスの攻撃を受けた次の正解は確定クリティカル（予習問題では使わず取っておく）
         if (rb.counter && !q._preview) { rb.counter = false; if (eqSp("armor", "sanctus")) { forceCrit = true; dmg *= 2; tags.push("反撃×2"); } }
         if (eqSp("weapon", "jingle") && Math.random() < 0.2) { dmg *= 2; tags.push("ベル×2🔔"); }
+        if (eqSp("weapon", "shouto")) { const hi = raidState.hp >= raidState.maxHp * 0.5; dmg *= hi ? 1.5 : 1.2; tags.push(`祥刀×${hi ? 1.5 : 1.2}`); }
+        if (eqSp("weapon", "hamaya")) { rb.arrows = (rb.arrows || 0) + 1; if (rb.arrows % 5 === 0) { dmg *= 2; tags.push("破魔矢×2🏹"); } }
+        if (eqSp("armor", "kenran") && rb.myHp >= 80) { dmg *= 1.3; tags.push("絢爛×1.3"); }
         // 🛡️ 装備
         const pp = Math.round(eqPowerPct(qs));
         if (pp) { dmg *= 1 + pp / 100; tags.push(`装備+${pp}%`); }
@@ -8340,8 +8520,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const base = Math.round(dmg);
         let crit = "";
         const r = q._preview ? 1 : Math.random();   // 📘 予習問題はクリティカルなし
-        if (r < 0.01) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
-        else if (forceCrit || r < 0.01 + critRate) { dmg *= 3; crit = "crit"; tags.push(forceCrit ? "反撃クリティカル×3" : "クリティカル×3"); }
+        const superRate = eq.ur === "n_ur_acc" ? 0.06 : 0.01;   // 🎍 瑞祥の髪飾り
+        if (r < superRate) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
+        else if (forceCrit || r < superRate + critRate) { dmg *= 3; crit = "crit"; tags.push(forceCrit ? "反撃クリティカル×3" : "クリティカル×3"); }
         return { dmg: Math.min(RAID_HIT_CAP, Math.round(dmg)), crit, tags, base, counter: forceCrit && crit === "crit" };
     }
 
@@ -8383,7 +8564,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 }, 40);
             }
             // 効いた倍率のバッジ（大きいものだけ）
-            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習|聖夜|反撃|ベル|あふれ/.test(t)).slice(0, 4);
+            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習|聖夜|反撃|ベル|あふれ|祥刀|破魔矢|絢爛/.test(t)).slice(0, 4);
             if ((big || crit) && badges.length) {
                 const bx = document.createElement('div'); bx.className = 'dmg-badges';
                 bx.innerHTML = badges.map((t, i) => `<span style="animation-delay:${0.12 * i}s">${t}</span>`).join("");
@@ -8705,7 +8886,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     <!-- 🎄 期間限定ガチャの告知 -->
     <div id="xmas-popup" onclick="if(event.target===this) closeXmasPopup()">
         <div class="xp-wrap">
-            <img src="images/xmas_gacha_banner.webp" alt="クリスマスガチャ開催！" onclick="closeXmasPopup(); openGacha('xmas')">
+            <img id="xmas-popup-img" src="" alt="限定ガチャ開催！" onclick="closeXmasPopup(); openGacha(limPopupKey)">
             <button class="xp-close" onclick="closeXmasPopup()" aria-label="閉じる">×</button>
             <div class="xp-tap">タップしてガチャへ ▶</div>
         </div>
