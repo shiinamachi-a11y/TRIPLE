@@ -1574,7 +1574,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/11 漢字の選択肢</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/12 判定の修正</div>
         </div>
     </div>
 
@@ -3854,9 +3854,10 @@ if (validTickets.length > 0) {
                     [dummyPool[i], dummyPool[j]] = [dummyPool[j], dummyPool[i]]; 
                 }
                 let dummies = dummyPool.slice(0, 3);
-                if (quiz.lang === "ja") { const jd = makeJaDummies(quiz); if (jd) dummies = jd; }   // 🎒 漢字：まぎらわしい誤答
+                if (quiz.lang === "ja") { const jd = makeJaDummies(quiz); if (jd) dummies = jd; else { const ng = jaAlsoCorrect(quiz); dummies = dummies.filter(t => !ng.has(String(t).trim())); } }   // 🎒 漢字：まぎらわしい誤答
                 if (dummies.length < 3) {
-                    let backupPool = Array.from(new Set(quizData.filter(q => q.type === quiz.type).map(q => q.correctText))).filter(txt => txt !== quiz.correctText && !dummies.includes(txt));
+                    const ngJa = quiz.lang === "ja" ? jaAlsoCorrect(quiz) : new Set();
+                    let backupPool = Array.from(new Set(quizData.filter(q => q.type === quiz.type).map(q => q.correctText))).filter(txt => txt !== quiz.correctText && !dummies.includes(txt) && !ngJa.has(String(txt).trim()));
                     for (let i = backupPool.length - 1; i > 0; i--) { 
                         const j = Math.floor(Math.random() * (i + 1)); 
                         [backupPool[i], backupPool[j]] = [backupPool[j], backupPool[i]]; 
@@ -5413,6 +5414,12 @@ if (validTickets.length > 0) {
         for (const a of answers) {
             const forms = [a, a.replace(/[~～〜]/g, "").replace(/\s+/g, " ").trim(), a.replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim()];
             if (forms.includes(inp)) return { result: "perfect", isCorrect: true };
+            if (/\d/.test(a)) {   // 数と単位：1013 hPa ＝ 1013hPa ＝ 1013
+                const ns = v => v.replace(/\s+/g, "").replace(/,/g, "");
+                if (ns(a) === ns(inp) || ns(a) === ns(inp).replace(/^約/, "")) return { result: "perfect", isCorrect: true };
+                const m = ns(a).match(/^(約)?([\d]+)([a-z%°℃]+)$/);
+                if (m && ns(inp).replace(/^約/, "") === m[2]) return { result: "ok", isCorrect: true };
+            }
         }
         for (const a of answers) {
             if (a.length >= 4 && fzEditDistance(inp, a) === 1) return { result: "close", isCorrect: false };
@@ -6375,6 +6382,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         return [...out];
     }
     function jaShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    // 同じ読みの別の言葉（電灯／伝統）や、同じ漢字の別の読みは、どちらも正解になるので誤答にしない
+    function jaAlsoCorrect(quiz) {
+        const out = new Set(), q = String(quiz.question).trim(), c = String(quiz.correctText).trim();
+        Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(x => {
+            if (x.lang !== "ja" || x.type !== quiz.type) return;
+            if (String(x.question).trim() === q && String(x.correctText).trim() !== c) out.add(String(x.correctText).trim());
+        }));
+        return out;
+    }
     // quiz.type: en_to_ja（漢字→読み：選択肢はひらがな）／ ja_to_en（読み→漢字：選択肢は漢字）
     function makeJaDummies(quiz) {
         const X = buildJaIndex();
@@ -6383,7 +6399,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const it = X.items.find(x => x.w === word && x.r === reading);
         if (!it) return null;
         const { pre, core, post } = it.s, cs = [...core];
-        const picked = [], seen = new Set([quiz.correctText]);
+        const picked = [], seen = new Set([quiz.correctText, ...jaAlsoCorrect(quiz)]);
         const take = (arr, n) => { for (const t of jaShuffle(arr.slice())) { if (picked.length >= 3 || n <= 0) break; if (!t || seen.has(t)) continue; seen.add(t); picked.push(t); n--; } };
         if (quiz.type === "en_to_ja") {
             // ① その字のほかの読み（生水 → せいみず）
@@ -6434,7 +6450,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             const others = Array.from(new Set(pool.filter(q => q.type === quiz.type).map(q => q.correctText))).filter(t => t !== quiz.correctText && !same.includes(t));
             const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
             const jd = quiz.lang === "ja" ? makeJaDummies(quiz) : null;   // 🎒 漢字：まぎらわしい誤答
-            const dummies = jd || [...shuffle(same), ...shuffle(others)].slice(0, 3);
+            const ngJa = quiz.lang === "ja" ? jaAlsoCorrect(quiz) : new Set();
+            const dummies = jd || [...shuffle(same), ...shuffle(others)].filter(t => !ngJa.has(String(t).trim())).slice(0, 3);
             while (dummies.length < 3) dummies.push("---");
             const choices = shuffle([quiz.correctText, ...dummies]);
             quiz.choices = choices; quiz.correct = choices.indexOf(quiz.correctText);
