@@ -1574,7 +1574,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/12 判定の修正</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/14 メダル重複の修正</div>
         </div>
     </div>
 
@@ -2853,6 +2853,17 @@ body {
     }
 
     // サーバーのデータと端末のデータを合わせて、端末に書き戻す
+    // 🏅 メダルの「もらった印」：月が新しいほう。同じ月なら項目ごとに大きいほう（古い印に戻ると、同じメダルをもう一度もらえてしまう）
+    function mergeMedalMark(serverRaw) {
+        let sv = {}, lc = {};
+        try { sv = JSON.parse(serverRaw || "{}") || {}; } catch (e) {}
+        try { lc = JSON.parse(localStorage.getItem(`quiz_medal_mark_${studentKey}`) || "{}") || {}; } catch (e) {}
+        let out;
+        if (!lc.month || (sv.month && sv.month > lc.month)) out = sv;
+        else if (!sv.month || sv.month < lc.month) out = lc;
+        else { out = Object.assign({}, lc); Object.keys(sv).forEach(f => { if (f !== "month") out[f] = Math.max(parseInt(lc[f]) || 0, parseInt(sv[f]) || 0); }); }
+        if (out && out.month) localStorage.setItem(`quiz_medal_mark_${studentKey}`, JSON.stringify(out));
+    }
     function mergePlayerData(server) {
         if (!server || typeof server !== "object" || !server.updatedAt) return;
         const localUpdatedAt = parseInt(localStorage.getItem(`quiz_player_updated_at_${studentKey}`) || '0');
@@ -2861,6 +2872,7 @@ body {
         // 新しいほうを採用
         Object.keys(server.values || {}).forEach(k => {
             if (!PLAYER_SCALAR_KEYS.includes(k)) return;
+            if (k === "quiz_medal_mark_") { mergeMedalMark(server.values[k]); return; }   // 🏅 メダルの「もらった印」は古い値に戻さない
             if (serverIsNewer || localStorage.getItem(k + studentKey) === null) {
                 localStorage.setItem(k + studentKey, server.values[k]);
             }
@@ -2920,7 +2932,7 @@ body {
     function sendPlayerDataToSpreadsheet() {
         if (!studentId || !studentKey) return;
         const data = collectPlayerData();
-        localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(data.updatedAt));
+        localStorage.setItem(`quiz_player_updated_at_${studentKey}`, String(Math.max(data.updatedAt, parseInt(localStorage.getItem(`quiz_player_updated_at_${studentKey}`) || '0') || 0)));
         const params = new URLSearchParams();
         params.append('action', 'update_player_data');
         params.append('studentId', studentId);
