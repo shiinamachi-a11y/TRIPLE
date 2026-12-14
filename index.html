@@ -1273,6 +1273,13 @@ body {
 .calc-head { display:flex; justify-content:space-between; color:#94a3b8; font-size:0.85rem; font-weight:bold; }
 .calc-bar { height:6px; background:#1e293b; border-radius:6px; overflow:hidden; margin:6px 0 14px; }
 .calc-bar span { display:block; height:100%; background:#10b981; transition:width 0.3s; }
+.calc-memo { margin:14px 0 6px; border:1px dashed rgba(148,163,184,0.5); border-radius:12px; background:rgba(255,255,255,0.03); overflow:hidden; }
+.calc-memo .memo-bar { display:flex; align-items:center; gap:6px; padding:6px 8px; font-size:0.8rem; color:#94a3b8; border-bottom:1px dashed rgba(148,163,184,0.3); }
+.calc-memo .memo-bar .sp { flex:1; }
+.calc-memo .memo-bar span, .calc-memo .memo-bar button { white-space:nowrap; }
+.calc-memo .memo-bar button { background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer; }
+.calc-memo .memo-bar button.on { background:#0ea5e9; border-color:#38bdf8; color:#fff; }
+.calc-memo canvas { display:block; width:100%; height:260px; touch-action:none; cursor:crosshair; }
 .calc-q { font-size:1.7rem; font-weight:900; margin:10px 0 18px; line-height:1.5; word-break:keep-all; }
 .calc-choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .calc-ch { padding:14px 6px; min-height:64px; border-radius:12px; border:2px solid #334155; background:#111827; color:#fff; font-size:1.35rem; font-weight:900; cursor:pointer; font-family:inherit; }
@@ -1574,7 +1581,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/14 メダル重複の修正</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/14 筆算メモ</div>
         </div>
     </div>
 
@@ -3215,7 +3222,7 @@ body {
     function startLearningMode() {
         hideAllScreens();
         document.getElementById('subject-screen').style.display = 'block';
-        try { document.getElementById('subj-btn-calc').style.display = (isElem() && currentMode === 'test') ? '' : 'none'; } catch (e) {}
+        try { document.getElementById('subj-btn-calc').style.display = isElem() ? '' : 'none'; } catch (e) {}   // 算数は対戦モードからでも開ける
         updateAllStudentBadges();
     }
 
@@ -7834,8 +7841,45 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             <div class="calc-q">${q.q}</div>
             <div class="calc-choices">${q.choices.map((c, k) => `<button class="calc-ch" id="cc${k}" onclick="answerCalc(${k})">${c}</button>`).join("")}</div>
             <div id="calc-sol" class="calc-sol"></div>
+            <div class="calc-memo"><div class="memo-bar"><span>✏️ 筆算メモ</span><span class="sp"></span><button id="memo-pen" class="on" onclick="memoTool('pen')">ペン</button><button id="memo-eraser" onclick="memoTool('eraser')">消す</button><button onclick="memoUndo()">↶</button><button onclick="memoClear()">全消し</button></div><canvas id="calc-canvas"></canvas></div>
             <button class="btn back-btn" onclick="if(confirm('やめてもどりますか？')) renderCalcUnits()">やめる</button>`;
+        setupCalcMemo();
     }
+    // ✏️ 筆算メモ：指・タッチペン・マウスで書ける（問題ごとにまっさら）
+    let memo = null;
+    function setupCalcMemo() {
+        const cv = document.getElementById('calc-canvas'); if (!cv) return;
+        const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        memo = { cv, ctx, tool: memo ? memo.tool : "pen", strokes: [], cur: null, penSeen: memo ? memo.penSeen : false };
+        memoTool(memo.tool);
+        const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+        cv.onpointerdown = e => {
+            if (e.pointerType === "pen") memo.penSeen = true;
+            if (memo.penSeen && e.pointerType === "touch") return;   // タッチペンを使っているときは、手のひらのタッチは無視
+            e.preventDefault(); cv.setPointerCapture(e.pointerId);
+            memo.cur = { tool: memo.tool, pts: [pos(e)] }; memo.strokes.push(memo.cur); memoDraw();
+        };
+        cv.onpointermove = e => { if (!memo.cur) return; e.preventDefault(); memo.cur.pts.push(pos(e)); memoDraw(); };
+        cv.onpointerup = cv.onpointercancel = () => { memo.cur = null; };
+    }
+    function memoDraw() {
+        if (!memo) return;
+        const { ctx, cv } = memo;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        memo.strokes.forEach(st => {
+            ctx.globalCompositeOperation = st.tool === "eraser" ? "destination-out" : "source-over";
+            ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = st.tool === "eraser" ? 22 : 2.6;
+            ctx.beginPath(); st.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+            if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] + 0.1, st.pts[0][1]);
+            ctx.stroke();
+        });
+        ctx.globalCompositeOperation = "source-over";
+    }
+    function memoTool(t) { if (!memo) return; memo.tool = t; ['pen', 'eraser'].forEach(x => { const b = document.getElementById('memo-' + x); if (b) b.classList.toggle('on', x === t); }); }
+    function memoUndo() { if (memo) { memo.strokes.pop(); memoDraw(); } }
+    function memoClear() { if (memo) { memo.strokes = []; memoDraw(); } }
     function answerCalc(k) {
         const r = calcRun, q = r.list[r.i];
         if (r.answers[r.i] !== undefined) return;
