@@ -2762,7 +2762,7 @@ body {
         const n = fresh.reduce((a, x) => a + x.n, 0);
         setTimeout(() => {
             const t = document.createElement('div'); t.className = 'medal-toast'; t.style.width = 'min(86vw, 330px)';
-            t.innerHTML = `🏅 がんばりボーナス！メダル+${n}枚<br><small style="color:#e2e8f0;">${fresh.slice(0, 3).map(x => x.reason).join("<br>")}${fresh.length > 3 ? `<br>ほか${fresh.length - 3}件` : ""}</small>`;
+            t.innerHTML = `${n >= 0 ? `🏅 がんばりボーナス！メダル+${n}枚` : `🏅 先生がメダルを調整しました（${n}枚）`}<br><small style="color:#e2e8f0;">${fresh.slice(0, 3).map(x => x.reason).join("<br>")}${fresh.length > 3 ? `<br>ほか${fresh.length - 3}件` : ""}</small>`;
             document.body.appendChild(t); setTimeout(() => t.remove(), 4200);
             t.style.animationDuration = "4.2s";
         }, 2500);
