@@ -1273,6 +1273,59 @@ body {
 .calc-head { display:flex; justify-content:space-between; color:#94a3b8; font-size:0.85rem; font-weight:bold; }
 .calc-bar { height:6px; background:#1e293b; border-radius:6px; overflow:hidden; margin:6px 0 14px; }
 .calc-bar span { display:block; height:100%; background:#10b981; transition:width 0.3s; }
+.nd-loading { text-align:center; color:#94a3b8; padding:30px 0; }
+.nd-sum { display:flex; gap:8px; margin:12px 0; }
+.nd-sum div { flex:1; text-align:center; background:#0b1222; border:1px solid #1e293b; border-radius:10px; padding:6px 0; font-weight:800; font-size:0.8rem; }
+.nd-sum div b { display:block; font-size:1.2rem; }
+.nd-sum .ok { color:#4ade80; } .nd-sum .ng { color:#f87171; } .nd-sum .no { color:#64748b; }
+.nd-range { display:block; margin:6px 0 12px; font-weight:800; font-size:0.9rem; color:#cbd5e1; }
+.nd-range select { margin-left:6px; padding:8px 10px; border-radius:10px; background:#0b1222; color:#f8fafc; border:1px solid #38bdf8; font-size:0.95rem; font-weight:700; }
+.btn.nd-go { display:block; width:100%; margin:8px 0; background:linear-gradient(135deg,#c2410c,#f59e0b); border:none; color:#fff; font-weight:900; }
+.btn.nd-go small { display:block; font-size:0.75rem; font-weight:700; opacity:.9; }
+.btn.nd-go.ng { background:linear-gradient(135deg,#991b1b,#ef4444); } .btn.nd-go.tl { background:linear-gradient(135deg,#1e3a8a,#3b82f6); }
+.btn.nd-go:disabled { opacity:.4; }
+.nd-q { font-size:1.3rem; font-weight:900; line-height:1.55; margin:12px 0 14px; }
+.nd-lbl { font-size:0.78rem; color:#94a3b8; font-weight:800; margin:10px 0 6px; }
+.nd-era { width:100%; height:50px; border-radius:14px; background:#0b1222; border:2px solid #38bdf8; color:#f8fafc; font-size:1.15rem; font-weight:900; padding:0 12px; }
+.nd-year { display:flex; align-items:center; gap:8px; font-size:1.2rem; font-weight:900; }
+.nd-box { min-width:140px; height:50px; border-radius:14px; background:#0b1222; border:2px solid #38bdf8; display:flex; align-items:center; justify-content:center; font-size:1.7rem; letter-spacing:4px; }
+.nd-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+.nd-pad button { height:50px; border-radius:12px; background:#1e293b; border:1px solid #334155; color:#f8fafc; font-size:1.3rem; font-weight:800; cursor:pointer; }
+.nd-pad button.ok { background:linear-gradient(135deg,#0284c7,#0ea5e9); border-color:#38bdf8; font-size:1.05rem; }
+.nd-pad button.del { font-size:0.9rem; color:#94a3b8; }
+.nd-pad button:disabled { opacity:.5; }
+.nd-res { border-radius:16px; padding:12px 14px; margin:6px 0 10px; }
+.nd-res.ok { background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.5); }
+.nd-res.ng { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.5); }
+.nd-res .big { font-size:1.3rem; font-weight:900; } .nd-res.ok .big { color:#4ade80; } .nd-res.ng .big { color:#f87171; }
+.nd-res .you { font-size:0.85rem; color:#cbd5e1; margin-top:4px; }
+.nd-res .cor { font-size:1.1rem; font-weight:900; margin-top:6px; } .nd-res .cor span { color:#fbbf24; }
+.nd-res .near { font-size:0.8rem; color:#fca5a5; margin-top:4px; }
+.nd-res .exp { font-size:0.85rem; line-height:1.6; color:#cbd5e1; margin-top:8px; }
+.nd-chips { display:flex; gap:6px; flex-wrap:wrap; }
+.nd-chips button { font-size:0.8rem; font-weight:800; padding:6px 12px; border-radius:999px; background:#1e293b; border:1px solid #334155; color:#94a3b8; cursor:pointer; }
+.nd-chips button.on { background:rgba(56,189,248,.18); border-color:#38bdf8; color:#7dd3fc; }
+.nd-chips button.on.ng { background:rgba(239,68,68,.18); border-color:#ef4444; color:#fca5a5; }
+.nd-tl { margin:4px 0 12px; text-align:left; }
+.nd-pop { text-align:left; }
+.nd-era-g { display:flex; margin:4px 0; }
+.nd-era-g .band { width:34px; flex-shrink:0; writing-mode:vertical-rl; text-orientation:upright; font-size:0.78rem; font-weight:900; display:flex; align-items:center; justify-content:center; letter-spacing:2px; color:#0f172a; border-radius:6px; }
+.nd-era-g .ev { flex:1; padding-left:10px; border-left:2px solid #334155; margin-left:8px; }
+.nd-e { display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:10px; margin:3px 0; font-size:0.85rem; position:relative; cursor:pointer; }
+.nd-e::before { content:""; position:absolute; left:-15px; width:10px; height:10px; border-radius:50%; background:#475569; border:2px solid #0f172a; }
+.nd-e .y { font-weight:900; width:44px; flex-shrink:0; } .nd-e .t { flex:1; font-weight:700; } .nd-e .m { font-size:0.72rem; font-weight:900; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+.nd-e.ok .m { background:rgba(34,197,94,.15); color:#4ade80; } .nd-e.ok::before { background:#22c55e; }
+.nd-e.ng { background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.45); } .nd-e.ng::before { background:#ef4444; box-shadow:0 0 8px #ef4444; }
+.nd-e.ng .m { background:#ef4444; color:#fff; } .nd-e.ng .y { color:#fca5a5; }
+.nd-e.no { opacity:.6; } .nd-e.no .m { background:#1e293b; color:#64748b; }
+.nd-pop-bg { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:9998; }
+.nd-pop { position:fixed; left:12px; right:12px; bottom:16px; max-width:520px; margin:0 auto; z-index:9999; background:#111c33; border:1px solid #38bdf8; border-radius:16px; padding:14px; box-shadow:0 -6px 30px rgba(0,0,0,.6); }
+.nd-pop.ng { border-color:#ef4444; }
+.nd-pop .h { font-weight:900; font-size:1rem; } .nd-pop .sub { font-size:0.78rem; color:#fca5a5; margin-top:4px; } .nd-pop .l { font-size:0.85rem; color:#cbd5e1; margin-top:8px; line-height:1.6; }
+.nd-pop .b { display:flex; gap:8px; margin-top:10px; } .nd-pop .b button { flex:1; padding:10px 0; border-radius:10px; border:none; font-weight:900; color:#fff; background:linear-gradient(135deg,#f59e0b,#ea580c); cursor:pointer; }
+.nd-pop .b button.g { background:#1e293b; color:#94a3b8; }
+.all-clear-guide { margin:0 0 14px; padding:12px 14px; border-radius:14px; background:linear-gradient(135deg, rgba(234,179,8,.18), rgba(249,115,22,.12)); border:1px solid rgba(250,204,21,.55); font-size:0.88rem; line-height:1.6; color:#fde68a; }
+.all-clear-guide small { color:#fcd34d; opacity:.85; }
 .calc-memo { margin:14px 0 6px; border:1px dashed rgba(148,163,184,0.5); border-radius:12px; background:rgba(255,255,255,0.03); overflow:hidden; }
 .calc-memo .memo-bar { display:flex; align-items:center; gap:6px; padding:6px 8px; font-size:0.8rem; color:#94a3b8; border-bottom:1px dashed rgba(148,163,184,0.3); }
 .calc-memo .memo-bar .sp { flex:1; }
@@ -1581,7 +1634,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/14 筆算メモ</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/15 年代あて</div>
         </div>
     </div>
 
@@ -1640,6 +1693,10 @@ body {
         <h2>🧮 算数（計算）</h2>
         <div id="calc-body"></div>
     </div>
+    <div id="nendai-screen" class="screen" style="display: none;">
+        <h2>📜 年代あて</h2>
+        <div id="nendai-body"></div>
+    </div>
     <div id="subject-screen" class="screen" style="display: none;">
         <div id="student-badge-container-1" class="student-badge"></div>
         <div class="flex-center">
@@ -1650,6 +1707,7 @@ body {
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 1px solid #3b82f6;" onclick="selectSubject('social')">社会</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%); border: 1px solid #d97706;" onclick="selectSubject('english')"><span class="subj-name-english">英語</span> 🔤</button>
                 <button id="subj-btn-calc" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #064e3b 0%, #059669 100%); border: 1px solid #10b981;" onclick="openCalcScreen()">算数（計算） 🧮</button>
+                <button id="subj-btn-nendai" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #7c2d12 0%, #c2410c 100%); border: 1px solid #f97316;" onclick="openNendaiScreen()">年代あて（社会・歴史） 📜</button>
                 <button class="btn back-btn" onclick="backToMainMenu()">戻る</button>
             </div>
         </div>
@@ -2206,7 +2264,7 @@ body {
     let allStudentsList = []; let allQuizData = {}; let quizData = [];         
     let selectedSubject = ""; let selectedGrade = ""; let selectedSectionName = ""; let elemSecGrade = 0; let elemFullQuizData = null; 
     let currentSectionAllQuestions = []; let filteredQuizData = []; 
-    let currentQuestionIndex = 0; let score = 0; let wrongQuestionsList = []; 
+    let currentQuestionIndex = 0; let score = 0; let wrongQuestionsList = []; let roundInputQs = 0, roundChoiceQs = 0;   // 記述モードで記述／4択で出した数
     let currentCombo = 0; let maxCombo = 0;      
     let dailySummaryData = {}; let currentRateTab = "science"; 
     let dailyRateChangeScience = 0; let dailyRateChangeSocial = 0; let dailyRateChangeEnglish = 0;
@@ -2219,6 +2277,16 @@ body {
         try { answerStyle = localStorage.getItem('quiz_answer_style_' + studentKey) === "input" ? "input" : "choice"; } catch (e) {}   // 再読み込みしても同じ解き方で続ける
         return answerStyle === "input";
     }
+    // ✍️ 記述にするのは短い答えだけ（用語・数など）。文の答えは記述モードでも4択で出す
+    const INPUT_MAX_LEN = 10;
+    function correctTextOf(q) { return (q.type === "en_to_ja" || q.type === "ja_to_en") ? q.correctText : (Array.isArray(q.choices) ? q.choices[q.correct] : ""); }
+    function inputOkFor(q) {
+        if (currentMode === "term_test") return true;
+        const t = String(correctTextOf(q) || "").replace(/[（(][^）)]*[）)]/g, "").replace(/[〔［\[][^〕］\]]*[〕］\]]/g, "").replace(/\s/g, "");
+        if (!t || /[。、，,]/.test(t)) return false;
+        return [...t].length <= INPUT_MAX_LEN;
+    }
+    function isInputQ(q) { return isInputAnswer() && !!q && inputOkFor(q); }
     function setAnswerStyle(v) { answerStyle = v === "input" ? "input" : "choice"; try { localStorage.setItem('quiz_answer_style_' + studentKey, answerStyle); } catch (e) {} renderSectionScreen(); }
 
     let isCurrentSectionPerfect = false; 
@@ -2286,7 +2354,11 @@ body {
         const p = getSectionProgress(sectionName);
         alert(`🔒 「${sectionName}」はまだ対戦できないよ。\n\nテストで達成率を${BATTLE_UNLOCK_RATE}%以上にすると解放されます。\n（今 ${p.accuracy}%・あと ${p.needToUnlock} 問クリア）`);
     }
-    const PERFORMANCE_WEIGHTS = { 'unseen': 100, 'wrong': 60, 'slow_correct': 20, 'fast_correct': 1 };
+    const PERFORMANCE_WEIGHTS = { 'unseen': 100, 'wrong': 60, 'review': 40, 'slow_correct': 20, 'fast_correct': 1 };
+    // 🔁 復習の期限：正解してから21日たった問題は「要復習」。レートの判定（マスター済みかどうか）だけに使う
+    //    分野の100％達成・称号は「一度でも正解したか」で判定するので、取ったものは消えない
+    const REVIEW_DAYS = 21, REVIEW_START = Date.parse("2026-12-16T00:00:00+09:00");   // それより前の正解は、この日から数える
+    function needsReview(st) { return !!(st && st.status && st.status.includes('correct') && Date.now() - Math.max(st.ca || 0, REVIEW_START) > REVIEW_DAYS * 86400000); }
     let questionStartTime = 0;
     let roundTotalTimeMs = 0;
 
@@ -2559,6 +2631,26 @@ body {
         }, 1200);
     }
     // 🏅 ごほうびのメダル（デイリー・連続達成・ボス討伐）
+    // 💯 B：分野を初めて100％にしたら、その分野1つにつきメダル+1（1回きり。期限で要復習になっても100％達成のまま）
+    function checkPerfectSectionMedals() {
+        if (!studentKey) return 0;
+        const keys = ["science_1", "science_2", "science_3", "science_nyushi", "social_geography", "social_history", "social_civics", "social_nyushi",
+            "english_word_1", "english_word_2", "english_word_3", "english_word_4", "english_word_5", "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5"];
+        const secMap = {};
+        keys.forEach(k => (allQuizData[k] || []).forEach(q => { if (q.section) (secMap[q.section] = secMap[q.section] || []).push(q); }));
+        if (!Object.keys(secMap).length) return 0;
+        const stats = JSON.parse(localStorage.getItem(`quiz_perf_stats_${studentKey}`) || '{}');
+        let got = []; try { got = JSON.parse(localStorage.getItem(`quiz_perfect_medal_${studentKey}`) || "[]"); } catch (e) {}
+        const fresh = Object.keys(secMap).filter(sec => !got.includes(sec) && secMap[sec].every(q => stats[qKey(q)] && stats[qKey(q)].status?.includes('correct')));
+        if (!fresh.length) return 0;
+        localStorage.setItem(`quiz_perfect_medal_${studentKey}`, JSON.stringify([...got, ...fresh]));
+        addMedals(fresh.length);
+        const t = document.createElement('div');
+        t.style.cssText = "position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;padding:14px 20px;border-radius:16px;font-weight:900;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:86vw;line-height:1.6";
+        t.innerHTML = `💯 分野100％達成ボーナス！ メダル+${fresh.length}枚<br><small style="font-weight:700">${fresh.slice(0, 3).map(x => isElem() ? elemSecLabel(x) : x).join("・")}${fresh.length > 3 ? ` ほか${fresh.length - 3}分野` : ""}</small>`;
+        document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
+        return fresh.length;
+    }
     function addMedals(n) { const k = `quiz_medal_earned_${studentKey}`; localStorage.setItem(k, String(parseInt(localStorage.getItem(k) || '0') + n)); schedulePlayerSync(); try { updateMedalBadge(); } catch (e) {} }
     // 🎟 ガチャチケット（1回券・10連券）※今は配っていない（メダルで配る）
     function ticketCount(kind) { return Math.max(0, parseInt(localStorage.getItem(`quiz_ticket${kind}_earned_${studentKey}`) || '0') - parseInt(localStorage.getItem(`quiz_ticket${kind}_spent_${studentKey}`) || '0')); }
@@ -2819,7 +2911,7 @@ body {
     const PLAYER_SCALAR_KEYS = [   // 新しいほうを採用
         "quiz_selected_title_", "quiz_current_combo_", "quiz_max_combo_",
         "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
-        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_", "quiz_calc_rate_", "quiz_daily_streak_",
+        "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_", "quiz_calc_rate_", "quiz_daily_streak_", "quiz_perfect_medal_", "quiz_nendai_",
         "quiz_battle_date_", "quiz_battle_count_",
         "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
         "quiz_raid_down_until_", "quiz_raid_hp_",
@@ -2880,6 +2972,10 @@ body {
         Object.keys(server.values || {}).forEach(k => {
             if (!PLAYER_SCALAR_KEYS.includes(k)) return;
             if (k === "quiz_medal_mark_") { mergeMedalMark(server.values[k]); return; }   // 🏅 メダルの「もらった印」は古い値に戻さない
+            if (k === "quiz_perfect_medal_") {   // 💯 メダルをもらった分野は、両方を合わせる（消さない）
+                let a = [], b = []; try { a = JSON.parse(server.values[k] || "[]"); } catch (e) {} try { b = JSON.parse(localStorage.getItem(`quiz_perfect_medal_${studentKey}`) || "[]"); } catch (e) {}
+                localStorage.setItem(`quiz_perfect_medal_${studentKey}`, JSON.stringify([...new Set([...b, ...a])])); return;
+            }
             if (serverIsNewer || localStorage.getItem(k + studentKey) === null) {
                 localStorage.setItem(k + studentKey, server.values[k]);
             }
@@ -3222,7 +3318,8 @@ body {
     function startLearningMode() {
         hideAllScreens();
         document.getElementById('subject-screen').style.display = 'block';
-        try { document.getElementById('subj-btn-calc').style.display = isElem() ? '' : 'none'; } catch (e) {}   // 算数は対戦モードからでも開ける
+        try { document.getElementById('subj-btn-calc').style.display = isElem() ? '' : 'none'; } catch (e) {}
+        try { const g = (myGradeInfo() || {}).n; document.getElementById('subj-btn-nendai').style.display = (!isElem() || !g || g >= 5) ? '' : 'none'; } catch (e) {}   // 📜 年代あて（小5以上・中学）   // 算数は対戦モードからでも開ける
         updateAllStudentBadges();
     }
 
@@ -3363,7 +3460,7 @@ body {
         }
     }   
         function showMainScreen() {
-        loadAllQuizData();
+        Promise.resolve(loadAllQuizData()).then(() => setTimeout(() => { try { checkPerfectSectionMedals(); } catch (e) {} }, 4000));   // 💯 これまでに100％にした分野の分も
         setTimeout(() => { try { reportEquip(null); } catch (e) {} }, 8000);   // 先生用の「装備状況」を更新
         setTimeout(() => { try { checkMedalAwards(); updateMedalBadge(); } catch (e) {} }, 3000);
     }
@@ -3586,9 +3683,15 @@ body {
             const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
             const total = quizData.filter(q => q.section === sec).length;
             const cleared = quizData.filter(q => q.section === sec && stats[qKey(q)] && stats[qKey(q)].status?.includes('correct')).length;
+            const review = quizData.filter(q => q.section === sec && needsReview(stats[qKey(q)])).length;
             const accuracy = total > 0 ? Math.round((cleared / total) * 100) : 0;
-            return { name: sec, total, cleared, accuracy };
+            return { name: sec, total, cleared, accuracy, review };
         });
+        if (currentMode === "test" && sectionStats.length > 0 && sectionStats.every(x => x.accuracy === 100) && selectedGrade !== "nyushi") {   // 🎉 C：全部100％の子への案内
+            const bn = document.createElement('div'); bn.className = "all-clear-guide";
+            bn.innerHTML = `🎉 <b>この範囲の分野をすべて100％達成！</b><br>入試チャレンジや次の学年の予習なら、ふつうにレートが上がるよ。<br><small>21日たった問題は「要復習」になって、解き直すとまたレートが上がりやすくなるよ。</small>`;
+            container.appendChild(bn);
+        }
         sectionStats.forEach(stat => {
             const card = document.createElement('div'); card.className = "section-card";
             const isLockedForBattle = (currentMode === "battle" && stat.accuracy < BATTLE_UNLOCK_RATE);
@@ -3596,6 +3699,7 @@ body {
             else if (isLockedForBattle) { card.classList.add('title-card-locked'); card.onclick = () => showBattleLockedAlert(stat.name); }
             else { card.onclick = () => prepareModeFlow(stat.name); }
             let badgeColor = getGaugeColor(stat.accuracy); let statusText = "🚨 弱点 (要対策)"; if (stat.accuracy > 90) statusText = "👑 完璧！"; else if (stat.accuracy > 70) statusText = "🍏 克服！"; else if (stat.accuracy > 30) statusText = "⚠️ あと少し";
+            if (stat.accuracy === 100 && stat.review > 0) statusText = `💯 達成（要復習${stat.review}問）`;
             if (isLockedForBattle) { const need = Math.max(0, Math.ceil(stat.total * BATTLE_UNLOCK_RATE / 100) - stat.cleared); statusText = `🔒 あと${need}問で解放`; badgeColor = "#64748b"; }
             card.innerHTML = `<div class="section-card-title"><span>${isElem() ? elemSecLabel(stat.name) : stat.name}</span><span class="section-status-badge" style="background-color: ${badgeColor};">${statusText}</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${stat.accuracy}%; background-color: ${badgeColor};"></div></div><div class="section-card-footer"><span>クリア問数: <b>${stat.cleared}</b> / ${stat.total} 問</span><span>クリア率: <b>${stat.accuracy}%</b></span></div>`;
             container.appendChild(card);
@@ -3826,12 +3930,12 @@ if (validTickets.length > 0) {
         const stats = JSON.parse(localStorage.getItem(`quiz_perf_stats_${studentKey}` ) || '{}');
         
         let totalInSec = currentSectionAllQuestions.length;
-        let clearedCountInSection = currentSectionAllQuestions.filter(q => stats[qKey(q)] && stats[qKey(q)].status?.includes('correct')).length;
-        isCurrentSectionPerfect = (totalInSec > 0 && clearedCountInSection === totalInSec);
+        let clearedCountInSection = currentSectionAllQuestions.filter(q => stats[qKey(q)] && stats[qKey(q)].status?.includes('correct') && !needsReview(stats[qKey(q)])).length;
+        isCurrentSectionPerfect = (totalInSec > 0 && clearedCountInSection === totalInSec);   // 要復習が1問でもあれば、ふつうのレート
 
         let weightedPool = currentSectionAllQuestions.map(q => {
             const itemStat = stats[qKey(q)] || { status: 'unseen' };
-            const weight = PERFORMANCE_WEIGHTS[itemStat.status] || PERFORMANCE_WEIGHTS['unseen'];
+            const weight = needsReview(itemStat) ? PERFORMANCE_WEIGHTS.review : (PERFORMANCE_WEIGHTS[itemStat.status] || PERFORMANCE_WEIGHTS['unseen']);   // 要復習は出やすく
             return { questionData: q, weight: weight };
         });
 
@@ -3904,7 +4008,7 @@ if (validTickets.length > 0) {
         });
 
         hideAllScreens(); document.getElementById('quiz-screen').style.display = 'block';
-        currentQuestionIndex = 0; score = 0; wrongQuestionsList = []; roundTotalTimeMs = 0; currentPlayerRoundLogs = [];
+        currentQuestionIndex = 0; score = 0; wrongQuestionsList = []; roundTotalTimeMs = 0; currentPlayerRoundLogs = []; roundInputQs = 0; roundChoiceQs = 0;
         
         isReviewMode = false;
         reviewQuizData = [];
@@ -3993,8 +4097,9 @@ if (validTickets.length > 0) {
             document.getElementById('vs-live-panel').style.display = 'none'; 
             document.getElementById('quiz-abort-btn').style.display = 'none'; 
         }
-        // 定期テスト対策（記述モード）・ふつうのテストの記述と、4択のUI切替
-        if (isInputAnswer()) {
+        // 定期テスト対策（記述モード）・ふつうのテストの記述と、4択のUI切替（長い答えは記述モードでも4択）
+        const _qNow = isReviewMode ? reviewQuizData[reviewQuestionIndex] : filteredQuizData[currentQuestionIndex];
+        if (isInputQ(_qNow)) {
             document.getElementById('answers').style.display = 'none';
             document.getElementById('term-input-container').style.display = 'block';
             const termInput = document.getElementById('term-input-text');
@@ -4034,6 +4139,7 @@ if (validTickets.length > 0) {
 
         if (!isReviewMode) {
             currentPlayerRoundLogs.push({ isCorrect: isCorrect, timeMs: answerTimeMs });
+            if (isInputAnswer() && currentMode === "test") { if (isInputQ(currentQuiz)) roundInputQs++; else roundChoiceQs++; }
 
             const qSection = currentQuiz.section || "その他";
             let qGrade = ""; if (selectedGrade === "nyushi") { qGrade = selectedSubject === "science" ? "理入試" : "社入試"; } else if (selectedSubject === "science" || selectedSubject === "english") { qGrade = `${selectedSubject === "science" ? "理" : "英"}${selectedGrade || "共通"}`; } else { qGrade = (selectedGrade === "geography") ? "地理" : (selectedGrade === "history" ? "歴史" : "公民"); }
@@ -4059,7 +4165,7 @@ if (validTickets.length > 0) {
                 dailySummaryData[summaryKey].correct++;
                 currentStatus = (answerTimeMs <= (inp ? TERM_FAST_THRESHOLD : FAST_ANSWER_THRESHOLD)) ? 'fast_correct' : 'slow_correct';
                 if (answerTimeMs < stats[qKey(currentQuiz)].best_time) { stats[qKey(currentQuiz)].best_time = answerTimeMs; }
-                stats[qKey(currentQuiz)].status = currentStatus;
+                stats[qKey(currentQuiz)].status = currentStatus; stats[qKey(currentQuiz)].ca = Date.now();
 
                 // ⚙️ ウィークリーミッション③: 「週にクイズで70問正解する」を自動計算
                 // ⚙️ ウィークリーミッション④: 「20コンボ」の自動計算
@@ -4318,7 +4424,9 @@ if (validTickets.length > 0) {
                     totalRateChange = baseRateChange;
                 }
             } else {
-                const baseRateChange = isInputAnswer() ? inputRateBase(score) : score - 5;
+                // 記述モードで4択になった問題は、その割合だけ4択のレートで計算
+                const nAll = roundInputQs + roundChoiceQs;
+                const baseRateChange = !isInputAnswer() ? score - 5 : (nAll > 0 && roundChoiceQs > 0 ? Math.round((roundInputQs * inputRateBase(score) + roundChoiceQs * (score - 5)) / nAll) : inputRateBase(score));
                 comboBonus = maxCombo >= 30 ? 6 : (maxCombo >= 5 ? Math.floor(maxCombo / 5) : 0);
                 uniqueSectionsCount = Object.keys(dailySummaryData).length;
                 fieldBonus = uniqueSectionsCount > 1 ? Math.min(uniqueSectionsCount - 1, 5) : 0; 
@@ -4371,6 +4479,7 @@ if (validTickets.length > 0) {
 
         let totalCount = currentSectionAllQuestions.length; 
         let clearedCount = currentSectionAllQuestions.filter(q => perfStats[qKey(q)] && perfStats[qKey(q)].status?.includes('correct')).length;
+        setTimeout(() => { try { checkPerfectSectionMedals(); } catch (e) {} }, 1200);
 
         if (maxCombo >= 5) unlockTitle("combo_5");
         if (maxCombo >= 10) unlockTitle("combo_10");
@@ -5551,6 +5660,7 @@ if (validTickets.length > 0) {
             return;
         }
 
+        if (!isCorrect && !isReviewMode) logInputWrong(currentQuiz, userVal, correctStr, judge, "定期テスト対策");
         // 🔄 復習タイム：記録やスコアは変えず、結果だけ表示する
         if (isReviewMode) {
             const nextBtn = document.getElementById('next-btn');
@@ -5602,7 +5712,7 @@ if (validTickets.length > 0) {
             saveTermCombo();
 
             dailySummaryData[summaryKey].correct++;
-            stats[qKey(currentQuiz)].status = (answerTimeMs <= TERM_FAST_THRESHOLD) ? 'fast_correct' : 'slow_correct';
+            stats[qKey(currentQuiz)].status = (answerTimeMs <= TERM_FAST_THRESHOLD) ? 'fast_correct' : 'slow_correct'; stats[qKey(currentQuiz)].ca = Date.now();
             if (answerTimeMs < stats[qKey(currentQuiz)].best_time) { stats[qKey(currentQuiz)].best_time = answerTimeMs; }
         } else {
             let wrongLabel = "❌ 不正解...";
@@ -5634,6 +5744,17 @@ if (validTickets.length > 0) {
     }
     // ✍️ 記述のレート：4割で±0。上がるときは1.5倍、下がるときは半分（10問正解+9／5問+2／0問−2）。4択は score−5（+5〜−5）
     function inputRateBase(score) { const b = score - 4; return b > 0 ? Math.round(b * 1.5) : Math.round(b * 0.5); }
+    // 📝 エ：記述で×になった答えをサーバーの「記述ログ」に残す（判定の調整用）
+    function logInputWrong(q, userVal, correctStr, judge, where) {
+        try {
+            if (!userVal || !studentKey) return;
+            const params = new URLSearchParams();
+            params.append('action', 'input_log'); params.append('studentId', String(studentKey).split('_')[0]); params.append('name', String(studentKey).split('_').slice(1).join('_'));
+            params.append('subject', q._raidSubject || selectedSubject || ""); params.append('section', q.section || ""); params.append('question', String(q.question || "").slice(0, 300));
+            params.append('correct', String(correctStr || "").slice(0, 200)); params.append('answer', String(userVal).slice(0, 200)); params.append('judge', (judge && judge.result) || ""); params.append('where', where || "");
+            fetch(GAS_WEB_APP_URL, { method: 'POST', body: params }).catch(() => {});
+        } catch (e) {}
+    }
     // ✍️ ふつうのテストを記述で解く：判定だけここでして、記録・コンボ・ミッションは4択と同じ checkAnswer に渡す
     function checkInputInTest() {
         const currentQuiz = isReviewMode ? reviewQuizData[reviewQuestionIndex] : filteredQuizData[currentQuestionIndex];
@@ -5650,6 +5771,7 @@ if (validTickets.length > 0) {
             return;
         }
         termInput.disabled = true; document.getElementById('term-submit-btn').disabled = true;
+        if (!judge.isCorrect && !isReviewMode) logInputWrong(currentQuiz, userVal, correctStr, judge, "テスト（記述）");
         const wrongIdx = [0, 1, 2, 3].find(i => i !== currentQuiz.correct);
         checkAnswer(judge.isCorrect ? currentQuiz.correct : wrongIdx, { userVal, judge, correctStr });
     }
@@ -6738,6 +6860,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             inp.select(); return;
         }
         inp.disabled = true; document.getElementById('rb-input-btn').disabled = true;
+        if (!judge.isCorrect) logInputWrong(q, inp.value.trim(), raidCorrectText(q), judge, "ボス戦");
         raidResolve(judge.isCorrect, judge);
     }
 
@@ -6767,7 +6890,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             const heal = Math.round(ringVal("heal")) + (eqSp("weapon", "kyumei") ? 4 : 0);
             if (heal > 0 && rb.myHp < RAID_MY_MAX_HP) { rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + heal); raidLog(`💚 HP+${heal}`, "info"); }
             const fast = answerMs <= (rb.mode === "input" ? TERM_FAST_THRESHOLD : FAST_ANSWER_THRESHOLD);
-            stats[k].status = fast ? 'fast_correct' : 'slow_correct';
+            stats[k].status = fast ? 'fast_correct' : 'slow_correct'; stats[k].ca = Date.now();
             if (answerMs < stats[k].best_time) stats[k].best_time = answerMs;
         } else {
             stats[k].wrong_count++; stats[k].status = 'wrong';
@@ -7806,6 +7929,150 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const o = getCalcRateObj(), info = getCalcRankInfo(o);
         return `<div class="calc-rate"><div class="cr-l"><small>🧮 算数レート（今月）</small><br><b>${o.rate}</b> ${rankChipHtml(info)}</div>
             <button class="calc-rank-btn" onclick="openCalcRanking()">🏆 ランキング</button></div>`;
+    }
+    // ========================================================
+    // 📜 年代あて：出来事の「時代」と「年（西暦）」を両方答える（両方合って正解）
+    //   データは「年代」シート（学校／出来事／年／時代／解説）。時代が「平安・鎌倉」ならどちらでも正解
+    // ========================================================
+    const NENDAI_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6RAVBjmqZyuxiuKluc_EJfUpWlAyIt213A_YnTUTo-YHG2skF0ZyvbO11Qc1JLVNjwzVgR9vCo7_e/pub?gid=1071263286&single=true&output=tsv";
+    const NENDAI_ERAS = ["旧石器", "縄文", "弥生", "古墳", "飛鳥", "奈良", "平安", "鎌倉", "室町", "安土桃山", "江戸", "明治", "大正", "昭和", "平成", "令和"];
+    const NENDAI_COLOR = { 旧石器: "#a8a29e", 縄文: "#d6d3d1", 弥生: "#fcd34d", 古墳: "#fdba74", 飛鳥: "#86efac", 奈良: "#5eead4", 平安: "#fda4af", 鎌倉: "#fbbf24", 室町: "#a3e635",
+        安土桃山: "#f472b6", 江戸: "#93c5fd", 明治: "#c4b5fd", 大正: "#f9a8d4", 昭和: "#fca5a5", 平成: "#67e8f9", 令和: "#bef264" };
+    let nendaiAll = null, nendaiRun = null, nendaiFilter = "all", nendaiRange = "all";
+    function nendaiSchool() { return isElem() ? "小" : "中"; }
+    function nendaiId(e) { return e.school + "|" + e.year + "|" + e.event; }
+    function nendaiStats() { try { return JSON.parse(localStorage.getItem(`quiz_nendai_${studentKey}`) || "{}") || {}; } catch (e) { return {}; } }
+    function nendaiSave(st) { localStorage.setItem(`quiz_nendai_${studentKey}`, JSON.stringify(st)); try { schedulePlayerSync(); } catch (e) {} }
+    function nendaiEraOf(e) { return e.eras[0]; }
+    async function nendaiLoad() {
+        if (nendaiAll) return nendaiAll;
+        let txt = "";
+        try { const r = await fetch(NENDAI_URL + "&t=" + Date.now()); txt = await r.text(); localStorage.setItem('quiz_nendai_cache', txt); }
+        catch (e) { txt = localStorage.getItem('quiz_nendai_cache') || ""; }
+        const rows = txt.split(/\r?\n/).map(l => l.split("\t"));
+        nendaiAll = rows.map(c => ({ school: String(c[0] || "").trim(), event: String(c[1] || "").trim(), year: parseInt(String(c[2] || "").normalize("NFKC").replace(/[^\d]/g, ""), 10),
+                                     eras: String(c[3] || "").normalize("NFKC").replace(/時代/g, "").split(/[・,、\/／]/).map(x => x.trim()).filter(Boolean), exp: String(c[4] || "").trim() }))
+            .filter(e => (e.school === "小" || e.school === "中") && e.event && e.year > 0 && e.eras.length && e.eras.every(x => NENDAI_ERAS.includes(x)));
+        return nendaiAll;
+    }
+    function nendaiMine() { const s = nendaiSchool(); return (nendaiAll || []).filter(e => e.school === s).sort((a, b) => a.year - b.year); }
+    async function openNendaiScreen() {
+        hideAllScreens();
+        document.getElementById('nendai-screen').style.display = 'block'; window.scrollTo(0, 0);
+        document.getElementById('nendai-body').innerHTML = `<div class="nd-loading">年表を読みこみ中…</div>`;
+        await nendaiLoad();
+        renderNendaiHome();
+    }
+    function nendaiCounts(list) {
+        const st = nendaiStats(); let ok = 0, ng = 0, no = 0;
+        list.forEach(e => { const s = st[nendaiId(e)]; if (!s) no++; else if (s.last === "ok") ok++; else ng++; });
+        return { ok, ng, no };
+    }
+    function nendaiInRange(e) { return nendaiRange === "all" || e.eras.includes(nendaiRange); }
+    function renderNendaiHome() {
+        const mine = nendaiMine(), c = nendaiCounts(mine);
+        const eras = NENDAI_ERAS.filter(er => mine.some(e => e.eras.includes(er)));
+        const inR = mine.filter(nendaiInRange), cr = nendaiCounts(inR);
+        document.getElementById('nendai-body').innerHTML = mine.length ? `
+            <div class="section-screen-desc">出来事の<b>時代</b>と<b>年（西暦）</b>を答えよう。両方合って正解！（${nendaiSchool() === "小" ? "小学部" : "中学部"}の年表・${mine.length}問）</div>
+            <div class="nd-sum"><div class="ok">⭕ 正解<b>${c.ok}</b></div><div class="ng">❌ まちがい<b>${c.ng}</b></div><div class="no">未回答<b>${c.no}</b></div></div>
+            <label class="nd-range">範囲：<select onchange="nendaiRange=this.value; renderNendaiHome()"><option value="all">すべての時代</option>${eras.map(er => `<option value="${er}" ${nendaiRange === er ? "selected" : ""}>${er}時代</option>`).join("")}</select></label>
+            <button class="btn nd-go" onclick="startNendai('mix')">📜 10問チャレンジ<small>${nendaiRange === "all" ? "全範囲" : nendaiRange + "時代"}から（${inR.length}問）</small></button>
+            <button class="btn nd-go ng" onclick="startNendai('wrong')" ${cr.ng ? "" : "disabled"}>❌ まちがえた問題だけ<small>${cr.ng}問</small></button>
+            <button class="btn nd-go tl" onclick="renderNendaiTimeline()">🗓 年表で確認する</button>
+            <button class="btn back-btn" onclick="startLearningMode()">教科えらびへ</button>`
+            : `<div class="nd-loading">年表のデータがまだありません。</div><button class="btn back-btn" onclick="startLearningMode()">教科えらびへ</button>`;
+    }
+    function startNendai(kind, onlyId) {
+        const st = nendaiStats();
+        let pool = nendaiMine().filter(nendaiInRange);
+        if (kind === "wrong") pool = pool.filter(e => st[nendaiId(e)] && st[nendaiId(e)].last === "ng");
+        if (kind === "one") pool = [nendaiMine()[onlyId]].filter(Boolean);
+        if (!pool.length) { alert("出せる問題がありません"); return; }
+        // まだ解いていない・まちがえたものを先に
+        const w = e => { const s = st[nendaiId(e)]; return !s ? 3 : (s.last === "ng" ? 4 : 1); };
+        pool = pool.map(e => ({ e, k: Math.random() * w(e) })).sort((a, b) => b.k - a.k).map(x => x.e).slice(0, 10);
+        nendaiRun = { list: pool, i: 0, ok: 0, res: [], back: kind === "one" ? "timeline" : "home" };
+        showNendaiQ();
+    }
+    function showNendaiQ() {
+        const r = nendaiRun, e = r.list[r.i];
+        r.input = ""; r.done = false;
+        const eras = NENDAI_ERAS.filter(x => x !== "旧石器");
+        document.getElementById('nendai-body').innerHTML = `
+            <div class="calc-head"><span>📜 年代あて</span><span>${r.i + 1} / ${r.list.length}</span></div>
+            <div class="calc-bar"><span style="width:${r.i / r.list.length * 100}%"></span></div>
+            <div class="nd-q">${escapeHtml(e.event)}</div>
+            <div class="nd-lbl">① 時代</div>
+            <select id="nd-era" class="nd-era"><option value="">時代をえらぶ ▼</option>${eras.map(x => `<option value="${x}">${x}時代</option>`).join("")}</select>
+            <div class="nd-lbl">② 年（西暦）</div>
+            <div class="nd-year"><span id="nd-yv" class="nd-box">　</span><span>年</span></div>
+            <div class="nd-pad">${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(n => `<button onclick="nendaiKey('${n}')">${n}</button>`).join("")}<button class="del" onclick="nendaiKey('del')">⌫ けす</button><button onclick="nendaiKey('0')">0</button><button class="ok" onclick="answerNendai()">答える</button></div>
+            <div id="nd-res"></div>
+            <button class="btn back-btn" onclick="if(confirm('やめてもどりますか？')) renderNendaiHome()">やめる</button>`;
+    }
+    function nendaiKey(k) {
+        const r = nendaiRun; if (!r || r.done) return;
+        if (k === "del") r.input = r.input.slice(0, -1); else if (r.input.length < 4 && !(r.input === "" && k === "0")) r.input += k;
+        document.getElementById('nd-yv').textContent = r.input || "　";
+    }
+    function answerNendai() {
+        const r = nendaiRun, e = r.list[r.i]; if (!r || r.done) return;
+        const era = document.getElementById('nd-era').value, y = parseInt(r.input, 10);
+        if (!era) { alert("時代をえらんでね"); return; }
+        if (!y) { alert("年を入力してね"); return; }
+        r.done = true;
+        const eraOk = e.eras.includes(era), yearOk = y === e.year, ok = eraOk && yearOk;
+        if (ok) r.ok++;
+        r.res.push({ e, ok, era, y });
+        const st = nendaiStats(), id = nendaiId(e), s = st[id] || { ok: 0, ng: 0 };
+        if (ok) s.ok++; else { s.ng++; s.lastAns = `${era}・${y}年`; }
+        s.last = ok ? "ok" : "ng"; s.at = Date.now(); st[id] = s; nendaiSave(st);
+        if (navigator.vibrate) navigator.vibrate(ok ? 15 : [40, 40, 40]);
+        const diff = y - e.year, near = nendaiMine().filter(x => x.year === y && x !== e);
+        const eraTxt = e.eras.map(x => x + "時代").join("・");
+        document.querySelectorAll('.nd-pad button, #nd-era').forEach(b => b.disabled = true);
+        document.getElementById('nd-res').innerHTML = `<div class="nd-res ${ok ? "ok" : "ng"}">
+            <div class="big">${ok ? "⭕ 正解！" : "❌ ざんねん"}</div>
+            ${ok ? "" : `<div class="you">時代：${era}時代 ${eraOk ? "⭕" : "❌"}　／　年：${y}年 ${yearOk ? "⭕" : "❌"}</div>`}
+            <div class="cor">正解：<span>${eraTxt}・${e.year}年</span></div>
+            ${!ok && !yearOk ? `<div class="near">${Math.abs(diff) <= 10 ? "おしい！ " : ""}${Math.abs(diff)}年${diff > 0 ? "おそい" : "はやい"}。${near.length ? `${y}年は「${escapeHtml(near[0].event)}」` : ""}</div>` : ""}
+            ${e.exp ? `<div class="exp">🧠 ${escapeHtml(e.exp)}</div>` : ""}
+            </div><button class="btn calc-next" onclick="nextNendai()">${r.i + 1 >= r.list.length ? "結果を見る" : "次へ"}</button>`;
+    }
+    function nextNendai() { const r = nendaiRun; r.i++; if (r.i >= r.list.length) finishNendai(); else showNendaiQ(); }
+    function finishNendai() {
+        const r = nendaiRun, wrong = r.res.filter(x => !x.ok);
+        document.getElementById('nendai-body').innerHTML = `<div class="calc-result"><div class="cr-score">${r.ok} <small>/ ${r.list.length}</small></div>${r.ok === r.list.length ? '<div class="cr-best">💯 全問正解！</div>' : ""}</div>
+            ${wrong.length ? `<div class="cs-title" style="margin-top:12px;">まちがえた問題</div>${wrong.map(x => `<div class="calc-review"><div class="crv-q">${escapeHtml(x.e.event)}</div><div>正解：<b>${x.e.eras.join("・")}時代・${x.e.year}年</b>（あなた：${x.era}時代・${x.y}年）</div></div>`).join("")}` : ""}
+            ${r.back === "timeline" ? `<button class="btn nd-go tl" onclick="renderNendaiTimeline()">🗓 年表にもどる</button>` : `<button class="btn calc-mix" onclick="startNendai('mix')">もう一度</button><button class="btn nd-go tl" onclick="renderNendaiTimeline()">🗓 年表で確認する</button>`}
+            <button class="btn back-btn" onclick="renderNendaiHome()">年代あてのトップへ</button>`;
+    }
+    function renderNendaiTimeline() {
+        const mine = nendaiMine(), st = nendaiStats(), c = nendaiCounts(mine);
+        const show = e => { const s = st[nendaiId(e)]; return nendaiFilter === "all" || (nendaiFilter === "ng" && s && s.last === "ng") || (nendaiFilter === "no" && !s); };
+        const groups = [];
+        mine.forEach(e => { const er = nendaiEraOf(e); let g = groups[groups.length - 1]; if (!g || g.era !== er) { g = { era: er, list: [] }; groups.push(g); } g.list.push(e); });
+        const row = e => { const id = nendaiId(e), s = st[id]; const cls = !s ? "no" : (s.last === "ok" ? "ok" : "ng");
+            const mark = !s ? "ー" : (s.last === "ok" ? "⭕" : `❌ ${s.ng}回`);
+            return `<div class="nd-e ${cls}" onclick="nendaiDetail(${mine.indexOf(e)})"><span class="y">${e.year}</span><span class="t">${escapeHtml(e.event)}</span><span class="m">${mark}</span></div>`; };
+        const body = groups.map(g => { const l = g.list.filter(show); if (!l.length) return "";
+            return `<div class="nd-era-g"><div class="band" style="background:${NENDAI_COLOR[g.era] || "#94a3b8"}">${g.era}</div><div class="ev">${l.map(row).join("")}</div></div>`; }).join("");
+        document.getElementById('nendai-body').innerHTML = `
+            <div class="nd-chips">${[["all", "すべて"], ["ng", "❌ まちがえたもの"], ["no", "未回答"]].map(([k, t]) => `<button class="${nendaiFilter === k ? "on " + k : ""}" onclick="nendaiFilter='${k}'; renderNendaiTimeline()">${t}</button>`).join("")}</div>
+            <div class="nd-sum"><div class="ok">⭕ 正解<b>${c.ok}</b></div><div class="ng">❌ まちがい<b>${c.ng}</b></div><div class="no">未回答<b>${c.no}</b></div></div>
+            <div class="nd-tl">${body || `<div class="nd-loading">${nendaiFilter === "ng" ? "まちがえた問題はありません 🎉" : "ありません"}</div>`}</div>
+            <div id="nd-pop"></div>
+            <button class="btn back-btn" onclick="renderNendaiHome()">年代あてのトップへ</button>`;
+    }
+    function nendaiDetail(idx) {
+        const e = nendaiMine()[idx]; if (!e) return; const id = nendaiId(e);
+        const s = nendaiStats()[id];
+        document.getElementById('nd-pop').innerHTML = `<div class="nd-pop-bg" onclick="document.getElementById('nd-pop').innerHTML=''"></div><div class="nd-pop ${s && s.last === "ng" ? "ng" : ""}">
+            <div class="h">${e.year}年 ${escapeHtml(e.event)}</div>
+            <div class="sub">${e.eras.join("・")}時代${s ? `　⭕${s.ok}回・❌${s.ng}回${s.lastAns && s.last === "ng" ? `（直近：${escapeHtml(s.lastAns)}と回答）` : ""}` : "　まだ解いていない"}</div>
+            ${e.exp ? `<div class="l">${escapeHtml(e.exp)}</div>` : ""}
+            <div class="b"><button onclick="startNendai('one', ${idx})">この問題をとく</button><button class="g" onclick="document.getElementById('nd-pop').innerHTML=''">とじる</button></div></div>`;
     }
     function openCalcScreen() {
         hideAllScreens();
