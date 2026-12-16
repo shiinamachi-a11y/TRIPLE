@@ -1324,6 +1324,7 @@ body {
 .nd-pop .h { font-weight:900; font-size:1rem; } .nd-pop .sub { font-size:0.78rem; color:#fca5a5; margin-top:4px; } .nd-pop .l { font-size:0.85rem; color:#cbd5e1; margin-top:8px; line-height:1.6; }
 .nd-pop .b { display:flex; gap:8px; margin-top:10px; } .nd-pop .b button { flex:1; padding:10px 0; border-radius:10px; border:none; font-weight:900; color:#fff; background:linear-gradient(135deg,#f59e0b,#ea580c); cursor:pointer; }
 .nd-pop .b button.g { background:#1e293b; color:#94a3b8; }
+.input-choice-note { margin:6px 0 8px; padding:6px 10px; border-radius:10px; font-size:0.8rem; font-weight:800; color:#fde68a; background:rgba(234,179,8,.12); border:1px dashed rgba(250,204,21,.5); text-align:center; }
 .all-clear-guide { margin:0 0 14px; padding:12px 14px; border-radius:14px; background:linear-gradient(135deg, rgba(234,179,8,.18), rgba(249,115,22,.12)); border:1px solid rgba(250,204,21,.55); font-size:0.88rem; line-height:1.6; color:#fde68a; }
 .all-clear-guide small { color:#fcd34d; opacity:.85; }
 .calc-memo { margin:14px 0 6px; border:1px dashed rgba(148,163,184,0.5); border-radius:12px; background:rgba(255,255,255,0.03); overflow:hidden; }
@@ -1435,6 +1436,9 @@ body {
 .gacha-tabs { display:flex; gap:6px; margin:10px 0 6px; }
 .gacha-tabs button { flex:1; padding:8px 4px; border-radius:10px; border:2px solid #475569; background:#1e293b; color:#cbd5e1; font-weight:900; font-size:0.9rem; cursor:pointer; font-family:inherit; }
 .gacha-tabs button.on { border-color:#facc15; color:#1e1b4b; background:linear-gradient(135deg,#fde68a,#f59e0b); }
+.gacha-tabs button.valentine.on { color:#fff; background:linear-gradient(135deg,#be185d,#7c2d12); border-color:#f9a8d4; box-shadow:0 0 12px rgba(244,114,182,0.6); }
+.gacha-modal-valentine .gacha-inner { background:radial-gradient(ellipse at 50% 0%, rgba(236,72,153,0.4), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(120,53,15,0.45), transparent 60%); }
+#xmas-popup.hot .xp-close, #xmas-popup.hot .xp-tap { display:none; }
 .gacha-tabs button.newyear.on { color:#fff7d6; background:linear-gradient(135deg,#b91c1c,#d97706); border-color:#fde047; box-shadow:0 0 12px rgba(250,204,21,0.6); }
 .gacha-modal-newyear .gacha-inner { background:radial-gradient(ellipse at 50% 0%, rgba(220,38,38,0.4), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(234,179,8,0.35), transparent 60%); }
 .gacha-tabs button.xmas.on { color:#fff; background:linear-gradient(135deg,#dc2626,#15803d); border-color:#fde047; box-shadow:0 0 12px rgba(250,204,21,0.6); }
@@ -1634,7 +1638,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/15 年代あて</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/16 記述の4択表示</div>
         </div>
     </div>
 
@@ -2282,6 +2286,7 @@ body {
     function correctTextOf(q) { return (q.type === "en_to_ja" || q.type === "ja_to_en") ? q.correctText : (Array.isArray(q.choices) ? q.choices[q.correct] : ""); }
     function inputOkFor(q) {
         if (currentMode === "term_test") return true;
+        if (q.type === "en_to_ja" || q.type === "ja_to_en") return true;   // 単語・漢字は「、」で区切った別の答えも判定できるので、いつも記述
         const t = String(correctTextOf(q) || "").replace(/[（(][^）)]*[）)]/g, "").replace(/[〔［\[][^〕］\]]*[〕］\]]/g, "").replace(/\s/g, "");
         if (!t || /[。、，,]/.test(t)) return false;
         return [...t].length <= INPUT_MAX_LEN;
@@ -2920,8 +2925,8 @@ body {
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
         "quiz_total_wins_", "quiz_total_answered_", "quiz_total_correct_", "quiz_daily_clear_count_",
         "quiz_medal_earned_", "quiz_medal_spent_",
-        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_", "quiz_tp_newyear_earned_", "quiz_tp_newyear_spent_",
-        "quiz_bronze_earned_", "quiz_bronze_spent_", "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_", "quiz_ticket_pulls_newyear_"
+        "quiz_tp_normal_earned_", "quiz_tp_normal_spent_", "quiz_tp_xmas_earned_", "quiz_tp_xmas_spent_", "quiz_tp_newyear_earned_", "quiz_tp_newyear_spent_", "quiz_tp_valentine_earned_", "quiz_tp_valentine_spent_",
+        "quiz_bronze_earned_", "quiz_bronze_spent_", "quiz_ticket1_earned_", "quiz_ticket1_spent_", "quiz_ticket10_earned_", "quiz_ticket10_spent_", "quiz_ticket_pulls_normal_", "quiz_ticket_pulls_xmas_", "quiz_ticket_pulls_newyear_", "quiz_ticket_pulls_valentine_"
     ];
     let playerSyncTimer = null;
 
@@ -4112,6 +4117,11 @@ if (validTickets.length > 0) {
             document.getElementById('answers').style.display = 'block';
             document.getElementById('term-input-container').style.display = 'none';
         }
+        // ✍️ 記述モードなのに4択になる問題には、その理由を出す
+        let _note = document.getElementById('input-choice-note');
+        if (!_note) { _note = document.createElement('div'); _note.id = 'input-choice-note'; _note.className = 'input-choice-note'; const ans = document.getElementById('answers'); ans.parentNode.insertBefore(_note, ans); }
+        _note.style.display = (isInputAnswer() && currentMode !== "term_test" && _qNow && !isInputQ(_qNow)) ? 'block' : 'none';
+        _note.textContent = "📝 この問題は答えが長いので、記述モードでも4択で答えよう";
 
         document.getElementById('question').innerText = currentQuiz.question;
         const buttons = document.querySelectorAll('#answers .ans-btn');
@@ -7166,6 +7176,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         n_ur_acc:    { slot: "acc",    rarity: "UR",  bossOnly: true, gachaLim: "newyear", pct: 100,               name: "瑞祥の髪飾り",   emoji: "🎍", desc: "超会心（×10）の確率 1% → 6%" },
         n_ssr_sword: { slot: "weapon", rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 110, sp: "hamaya",  name: "初詣の招弓",     emoji: "🏹", desc: "正解5回ごとに破魔矢：その攻撃のダメージ×2" },
         n_ssr_armor: { slot: "armor",  rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 30,  sp: "kokuyou", name: "初春の黒鎧",     emoji: "🛡️", desc: "ボスの攻撃がだんだん強くならない（ずっと最初の強さ）" },
+        // 💝 バレンタイン限定（2027/2/1〜）※名前は仮・効果は後日
+        v_ur_sword:  { slot: "weapon", rarity: "UR",  bossOnly: true, gachaLim: "valentine", pct: 130, name: "ショコラハートの杖",   emoji: "🪄", desc: "（効果は準備中）" },
+        v_ur_armor:  { slot: "armor",  rarity: "UR",  bossOnly: true, gachaLim: "valentine", pct: 35,  name: "ショコラのドレス",     emoji: "👗", desc: "（効果は準備中）" },
+        v_ur_acc:    { slot: "acc",    rarity: "UR",  bossOnly: true, gachaLim: "valentine", pct: 100, name: "とろけるショコラハット", emoji: "🎩", desc: "（効果は準備中）" },
+        v_ssr_sword: { slot: "weapon", rarity: "SSR", bossOnly: true, gachaLim: "valentine", pct: 110, name: "ハートの騎士剣",       emoji: "🗡️", desc: "（効果は準備中）" },
+        v_ssr_armor: { slot: "armor",  rarity: "SSR", bossOnly: true, gachaLim: "valentine", pct: 30,  name: "ショコラナイトの外套", emoji: "🛡️", desc: "（効果は準備中）" },
+        v_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "valentine", pct: 40,  name: "ハートのベレー帽",     emoji: "💝", desc: "（効果は準備中）" },
         n_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 40,               name: "迎春のお守り",   emoji: "🧧", desc: "戦闘不能のお休みが10分→5分、撤退中のHP回復が2倍" }
     });
     Object.keys(RARE_BOSS_INFO).forEach(k => {
@@ -8503,10 +8520,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         xmas:    { label: "🎄 クリスマス限定", icon: "🎄", name: "クリスマス", start: "2026-12-15T00:00:00+09:00", spinEnd: "2026-12-25T23:59:59+09:00", exchangeEnd: "2026-12-31T23:59:59+09:00",
                    banner: "images/xmas_gacha_banner.webp" },
         newyear: { label: "🎍 お正月限定",     icon: "🎍", name: "お正月",     start: "2027-01-01T00:00:00+09:00", spinEnd: "2027-01-11T23:59:59+09:00", exchangeEnd: "2027-01-17T23:59:59+09:00",
-                   banner: "images/newyear_gacha_banner.webp" }
+                   banner: "images/newyear_gacha_banner.webp" },
+        // 💝 バレンタイン：ポップアップの絵の中の「×」と「ガチャへ」だけが押せる（hot：画像の中の位置を割合で [左, 上, 右, 下]）
+        valentine: { label: "💝 バレンタイン限定", icon: "💝", name: "バレンタイン", start: "2027-02-01T00:00:00+09:00", spinEnd: "2027-02-14T23:59:59+09:00", exchangeEnd: "2027-02-21T23:59:59+09:00",
+                   banner: "images/valentine_gacha_banner.webp", hot: { close: [0.84, 0.0, 1.0, 0.14], go: [0.46, 0.83, 0.97, 0.96] } }
     };
     const LIM_GACHA_SSR_SHARE = 0.5;                       // 限定ガチャでSSRが出たとき、限定SSRになる割合
-    const TP_COST = { normal: { UR: 100, SSR: 50 }, xmas: { UR: 40, SSR: 20 }, newyear: { UR: 40, SSR: 20 } };   // 🔺 トリプルポイント交換
+    const TP_COST = { normal: { UR: 100, SSR: 50 }, xmas: { UR: 40, SSR: 20 }, newyear: { UR: 40, SSR: 20 }, valentine: { UR: 40, SSR: 20 } };   // 🔺 トリプルポイント交換
     let gachaMode = "normal";
     function limForced(key) {
         try { const f = localStorage.getItem('quiz_force_lim') || (localStorage.getItem('quiz_force_xmas') === '1' || /[?&]xmas=1/.test(location.search) ? "xmas" : "");
@@ -8775,7 +8795,17 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         limPopupKey = key;
         const img = document.getElementById('xmas-popup-img');
         img.src = LIM_GACHAS[key].banner; img.alt = LIM_GACHAS[key].name + "限定ガチャ開催！";
+        document.getElementById('xmas-popup').classList.toggle('hot', !!LIM_GACHAS[key].hot);
         document.getElementById('xmas-popup').style.display = 'flex';
+    }
+    // 絵の中にボタンがある告知（hot）は、その場所だけ反応。ないものは、どこを押してもガチャへ
+    function limPopupTap(ev) {
+        const g = LIM_GACHAS[limPopupKey] || {};
+        if (!g.hot) { closeXmasPopup(); openGacha(limPopupKey); return; }
+        const r = ev.currentTarget.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+        const inBox = b => b && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
+        if (inBox(g.hot.close)) closeXmasPopup();
+        else if (inBox(g.hot.go)) { closeXmasPopup(); openGacha(limPopupKey); }
     }
     function closeXmasPopup() { document.getElementById('xmas-popup').style.display = 'none'; }
     let gachaTenLast = [];
@@ -9226,7 +9256,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     <!-- 🎄 期間限定ガチャの告知 -->
     <div id="xmas-popup" onclick="if(event.target===this) closeXmasPopup()">
         <div class="xp-wrap">
-            <img id="xmas-popup-img" src="" alt="限定ガチャ開催！" onclick="closeXmasPopup(); openGacha(limPopupKey)">
+            <img id="xmas-popup-img" src="" alt="限定ガチャ開催！" onclick="limPopupTap(event)">
             <button class="xp-close" onclick="closeXmasPopup()" aria-label="閉じる">×</button>
             <div class="xp-tap">タップしてガチャへ ▶</div>
         </div>
