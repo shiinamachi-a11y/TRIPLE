@@ -1638,7 +1638,7 @@ body {
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/16 装備の同期</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/17 戦闘不能30分</div>
         </div>
     </div>
 
@@ -2976,7 +2976,11 @@ body {
         // 新しいほうを採用
         Object.keys(server.values || {}).forEach(k => {
             if (!PLAYER_SCALAR_KEYS.includes(k)) return;
-            if (k === "quiz_medal_mark_") { mergeMedalMark(server.values[k]); return; }   // 🏅 メダルの「もらった印」は古い値に戻さない
+            if (k === "quiz_medal_mark_") { mergeMedalMark(server.values[k]); return; }
+            if (k === "quiz_raid_down_until_") {   // 😵 休みは長いほう（別の端末に替えても休みはそのまま）
+                const sv = parseInt(server.values[k]) || 0, lc = parseInt(localStorage.getItem(`quiz_raid_down_until_${studentKey}`) || '0') || 0;
+                if (sv > lc) localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(sv)); return;
+            }   // 🏅 メダルの「もらった印」は古い値に戻さない
             if (k === "quiz_perfect_medal_") {   // 💯 メダルをもらった分野は、両方を合わせる（消さない）
                 let a = [], b = []; try { a = JSON.parse(server.values[k] || "[]"); } catch (e) {} try { b = JSON.parse(localStorage.getItem(`quiz_perfect_medal_${studentKey}`) || "[]"); } catch (e) {}
                 localStorage.setItem(`quiz_perfect_medal_${studentKey}`, JSON.stringify([...new Set([...b, ...a])])); return;
@@ -6321,7 +6325,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     const RAID_DRAIN_INTERVAL = { choice: 5000, input: 10000 };
     // 理科・社会は問題文が長く読む時間がかかるので、ボスの攻撃とHPの減りをゆっくりにする
     const RAID_SUBJECT_PACE = { english: 1, science: 22 / 15, social: 22 / 15 };   // 英語15秒・理社22秒ごとに攻撃
-    const RAID_DOWN_MS = 10 * 60 * 1000;
+    const RAID_DOWN_MS = 30 * 60 * 1000;   // 戦闘不能の休み：30分（12/17：10分→30分）
     const RAID_HP_REGEN_PER_MIN = 10;          // 撤退しても自分のHPは持ち越し。1分で10回復（10分で満タン）
     // 👹 ボスの定期攻撃：答える速さに関係なく、一定時間ごとに攻撃してくる（だんだん強くなる）
     const RAID_BOSS_ATTACK_INTERVAL = 15000;   // 15秒ごと
@@ -6849,11 +6853,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             return;
         }
         rb.answering = false;
-        localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS / (omamoriOn() ? 2 : 1)));   // 🧧 迎春のお守り：5分
-        // 復活の時刻に満タンになるように記録（0から10分で100回復）
+        localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS / (omamoriOn() ? 2 : 1)));   // 🧧 迎春のお守り：半分（15分）
+        // HPは0から1分で10回復（10分で満タン）。休みが終わるころには満タン
         localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: 0, at: Date.now() }));
         schedulePlayerSync();
-        raidLog("😵 戦闘不能… 10分間は戦えない", "hurt");
+        raidLog(`😵 戦闘不能… ${Math.round(RAID_DOWN_MS / (omamoriOn() ? 2 : 1) / 60000)}分間は戦えない`, "hurt");
         finishRaidBattle(true);
     }
 
@@ -6950,7 +6954,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                <tr><td>迷っている間（4択は5秒・入力は10秒ごと）</td><td>−3</td></tr>
                <tr><td>間違えたとき</td><td>−20</td></tr>
                <tr><td>ボスの攻撃（15秒ごと・だんだん強く）</td><td>−8〜</td></tr></table>
-             <div class="rh-p">HPが0になると<b>10分間休憩</b>。HPは1分で10回復します。いつでも<b>撤退</b>できて、何回でも挑戦OK！</div>`,
+             <div class="rh-p">HPが0になると<b>30分間休憩</b>。HPは1分で10回復します。いつでも<b>撤退</b>できて、何回でも挑戦OK！</div>`,
             `<div class="rh-h">💥 ダメージを上げるコツ</div>
              <table class="rh-table">
                <tr><td>⚡ 速く答える</td><td>+50</td></tr>
@@ -7191,7 +7195,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         v_ssr_sword: { slot: "weapon", rarity: "SSR", bossOnly: true, gachaLim: "valentine", pct: 110, name: "ハートの騎士剣",       emoji: "🗡️", desc: "（効果は準備中）" },
         v_ssr_armor: { slot: "armor",  rarity: "SSR", bossOnly: true, gachaLim: "valentine", pct: 30,  name: "ショコラナイトの外套", emoji: "🛡️", desc: "（効果は準備中）" },
         v_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "valentine", pct: 40,  name: "ハートのベレー帽",     emoji: "💝", desc: "（効果は準備中）" },
-        n_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 40,               name: "迎春のお守り",   emoji: "🧧", desc: "戦闘不能のお休みが10分→5分、撤退中のHP回復が2倍" }
+        n_ssr_acc:   { slot: "acc",    rarity: "SSR", bossOnly: true, gachaLim: "newyear", pct: 40,               name: "迎春のお守り",   emoji: "🧧", desc: "戦闘不能のお休みが半分（30分→15分）、撤退中のHP回復が2倍" }
     });
     Object.keys(RARE_BOSS_INFO).forEach(k => {
         const info = RARE_BOSS_INFO[k];
