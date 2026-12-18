@@ -1132,6 +1132,7 @@ body {
 @keyframes frameGlow { 0%,100% { box-shadow:0 0 14px var(--rc,#fff), 0 0 30px var(--rc,#fff), inset 0 0 14px var(--rc,#fff); } 50% { box-shadow:0 0 26px var(--rc,#fff), 0 0 60px var(--rc,#fff), inset 0 0 22px var(--rc,#fff); } }
 .dp-item-icon { width:118px; height:118px; display:flex; align-items:center; justify-content:center; font-size:90px; }
 .dp-item-icon img { width:100%; height:100%; object-fit:contain; image-rendering:auto; border-radius:14px; }
+.drop-popup { cursor:pointer; }
 .dp-hint { color:#fde047; font-weight:bold; margin-top:4px; animation: rareGlow 1.2s ease-in-out infinite; }
 .dp-tap { width:120px; height:auto; display:block; margin:0 auto; animation: tapPulse 0.9s ease-in-out infinite; pointer-events:none; }
 @keyframes tapPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.12); } }
@@ -1562,6 +1563,7 @@ body.trial #cmd-friend-matching, body.trial #cmd-show-ranking, body.trial #my-ra
 #trial-tag { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:70; background:linear-gradient(135deg,#f59e0b,#ef4444); color:#fff; font-weight:900; font-size:.78rem;
   padding:4px 12px; border-radius:999px; box-shadow:0 2px 10px rgba(0,0,0,.4); pointer-events:none; white-space:nowrap; display:none; }
 body.trial #trial-tag { display:block; }
+.trial-only { display:none; } body.trial .trial-only { display:inline; }
 body.trial { padding-top:30px; }
 body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
 .trial-ov { position:fixed; inset:0; z-index:200; background:rgba(2,6,23,.92); display:flex; align-items:center; justify-content:center; padding:18px; overflow-y:auto; }
@@ -1664,7 +1666,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/18 体験版</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/18 どこでもタップb</div>
         </div>
     </div>
 
@@ -1847,6 +1849,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 <div id="matching-status-area" style="display: none; margin-top: 25px;">
                     <div class="loading" id="matching-status-text">対戦相手を探索中...</div>
                     <div class="progress-bar-bg" style="margin-top: 10px;"><div id="matching-progress-fill" class="progress-bar-fill" style="background-color: #a78bfa; width: 0%;"></div></div>
+                    <button id="friend-cancel-btn" class="btn back-btn" style="display:none; margin-top:14px;" onclick="cancelFriendMatching()">さがすのをやめる</button>
                 </div>
 
                 <div id="matched-rival-card" class="score-box" style="display: none; background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.3); text-align: center; margin-top: 20px;">
@@ -2065,8 +2068,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
 
     <!-- レート・ランキング画面 -->
     <div id="rate-screen" class="screen" style="display: none;">
-        <h2>レート・ランキング 🏆</h2>
-        <div class="section-screen-desc" style="background: rgba(30, 41, 59, 0.4); border-left-color: #eab308; color: #cbd5e1; margin-bottom: 15px;">
+        <h2><span class="trial-hide">レート・ランキング 🏆</span><span class="trial-only">レート 🏆</span></h2>
+        <div class="section-screen-desc trial-hide" style="background: rgba(30, 41, 59, 0.4); border-left-color: #eab308; color: #cbd5e1; margin-bottom: 15px;">
             🏆 <b>目指せランキング１位！</b> 今の努力がリアルタイムで形になる！ライバルたちを全員ぶち抜いて、今月の絶対王者の座を掴み取れ！天下無双の学力を証明しよう！天辺で待ってるぞ！🔥
         </div>
         <div id="rate-subject-selector-view">
@@ -2218,15 +2221,15 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     //   ・番号 000（小学生）／111（中学生）＋下の氏名でログイン → 学年をえらぶ
     //   ・データはこの端末の中だけ。サーバーには「体験版ログ」の1行（番号・学年・ログイン/終了）以外は何も送らない
     //   ・ランキング・ボス戦・お知らせ・誤字報告・友達対戦・入試チャレンジはなし。対戦はCPU（ゴースト）のみ
-    //   ・レート1550到達 か テスト・対戦あわせて5回 で終了 → 入塾案内（資料請求）を出す
+    //   ・レート1550到達 か テスト・対戦あわせて7回 で終了 → 入塾案内（資料請求）を出す
     //   ・この端末で1回終わったら、次からは終了画面だけが出る（先生用：氏名に「タイケンリセット」で解除）
     const TRIAL_ACCOUNTS = { "000": { name: "タイケン", level: "elem" }, "111": { name: "タイケン", level: "jhs" } };
     const TRIAL_RESET_NAME = "タイケンリセット";
-    const TRIAL_RATE_GOAL = 1550, TRIAL_PLAY_GOAL = 5, TRIAL_START_MEDALS = 5;
+    const TRIAL_RATE_GOAL = 1550, TRIAL_PLAY_GOAL = 7, TRIAL_START_MEDALS = 5;
     const TRIAL_REQUEST_URL = "https://www.ena.co.jp/request_form/";
     const TRIAL_DONE_KEY = "quiz_trial_done";          // localStorage：この端末で体験版を終えた
     const TRIAL_SESSION_KEY = "quiz_trial_session";    // sessionStorage：再読み込みしても続きから
-    let isTrial = false, trialEndArmed = false;
+    let isTrial = false, trialEndArmed = false, trialNoResume = false;
     const trialNorm = s => String(s || "").normalize("NFKC").replace(/\s+/g, "");
     function trialAccountOf(id) { return TRIAL_ACCOUNTS[trialNorm(id)] || null; }
 
@@ -2318,7 +2321,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     // 再読み込み（テストのあとなど）のときは、ログインし直さずに続きから
     function trialResumeIfAny() {
         let ss = null; try { ss = JSON.parse(sessionStorage.getItem(TRIAL_SESSION_KEY) || "null"); } catch (e) {}
-        if (!ss || !trialAccountOf(ss.no)) return false;
+        if (!ss || !trialAccountOf(ss.no) || trialNoResume || studentKey) return false;
         if (localStorage.getItem(TRIAL_DONE_KEY)) { showTrialEnd(true); return true; }
         trialBegin(ss.no, ss.grade, false);
         return true;
@@ -2543,6 +2546,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         return { total, cleared, accuracy, needToUnlock };
     }
     function isBattleUnlocked(sectionName) {
+        if (isTrial && sectionName !== "全範囲" && !/^定期テスト対策/.test(sectionName || "")) return true;   // 🎟️ 体験版は最初から対戦できる
         return getSectionProgress(sectionName).accuracy >= BATTLE_UNLOCK_RATE;
     }
     function showBattleLockedAlert(sectionName) {
@@ -3324,6 +3328,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         try {
             const session = JSON.parse(saved);
             
+            if (session.currentMode === "battle" && isTrial) { clearSuspendedSession(); return false; }   // 🎟️ 体験版は途中で切れた対戦のペナルティなし
             if (session.currentMode === "battle") {
                 let myRate = parseInt(localStorage.getItem(`quiz_rate_${session.selectedSubject}_${studentKey}`) || '1500');
                 const penalty = Math.min(20, myRate);
@@ -3543,7 +3548,9 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             return; 
         }
         if (tryTrialLogin(idInput, nameInput)) return;   // 🎟️ 体験版（000／111）
-        isTrial = false; document.body.classList.remove('trial');
+        if (isTrial) { studentKey = ""; studentId = ""; studentName = ""; }   // 体験版のあとにふつうの生徒が入るとき、体験版の番号を残さない
+        isTrial = false; document.body.classList.remove('trial'); trialNoResume = true;
+        try { sessionStorage.removeItem(TRIAL_SESSION_KEY); } catch (e) {}
         
         loginBtn.disabled = true; 
         loginBtn.innerText = "認証中...";
@@ -3818,6 +3825,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     }
     
     function backToSectionSelect() { 
+        if (currentMode === "term_test") { showTermTestSectionScreen(); return; }   // 定期テスト対策のあとは、分野のチェック画面へ
+        if (!quizData.length) { startLearningMode(); return; }   // 再開したテストのあとなど、分野の一覧がないときは教科えらびへ
         hideAllScreens();
         renderSectionScreen();
         document.getElementById('section-screen').style.display = 'block';
@@ -3878,7 +3887,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             if (isElem() && elemSecGrade) titleEl.innerText = (elemSecGrade === 9 ? "入試チャレンジ " : `${elemSecGrade}年生の分野 `) + (currentMode === "battle" ? "⚔️" : "📊");
             if (currentMode === "battle") {
                 const info = document.createElement('div'); info.className = "section-screen-desc";
-                info.innerHTML = `🔒 テストで達成率を<b>${BATTLE_UNLOCK_RATE}%以上</b>にした分野で対戦できるよ！`;
+                info.innerHTML = isTrial ? `⚔️ 体験版は、どの分野でもすぐに対戦できるよ！` : `🔒 テストで達成率を<b>${BATTLE_UNLOCK_RATE}%以上</b>にした分野で対戦できるよ！`;
                 container.appendChild(info);
             }
             if (currentMode === "test") {   // ✍️ 解き方の切り替え
@@ -3908,7 +3917,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         }
         sectionStats.forEach(stat => {
             const card = document.createElement('div'); card.className = "section-card";
-            const isLockedForBattle = (currentMode === "battle" && stat.accuracy < BATTLE_UNLOCK_RATE);
+            const isLockedForBattle = (currentMode === "battle" && stat.accuracy < BATTLE_UNLOCK_RATE && !(isTrial && isBattleUnlocked(stat.name)));
             if (currentMode === "report") { const isEnglish = (selectedSubject === 'english'); card.onclick = () => showWrongQuestionsDetail(`${selectedSubject}_${selectedGrade}`, stat.name, isEnglish, selectedGrade); }
             else if (isLockedForBattle) { card.classList.add('title-card-locked'); card.onclick = () => showBattleLockedAlert(stat.name); }
             else { card.onclick = () => prepareModeFlow(stat.name); }
@@ -4050,6 +4059,7 @@ if (validTickets.length > 0) {
         const progressFill = document.getElementById('matching-progress-fill');
         
         statusArea.style.display = 'block';
+        document.getElementById('friend-cancel-btn').style.display = 'block';
         statusTxt.innerText = "🤝 友達からの接続を探索中 (有効時間: 30秒)...";
         progressFill.style.width = "0%";
 
@@ -4069,6 +4079,7 @@ if (validTickets.length > 0) {
             fetch(url)
             .then(res => res.json())
             .then(data => {
+                if (!friendPollTimer) return;   // 「やめる」を押したあとに返ってきた答えは使わない
                 if (data.status === "MATCHED") {
                     clearInterval(friendPollTimer);
                     friendPollTimer = null;
@@ -4106,9 +4117,20 @@ if (validTickets.length > 0) {
         friendPollTimer = setInterval(doPoll, 2000); // 2秒おきにGASに確認
     }
 
+    // 🤝 友達さがしを途中でやめる（30秒待たなくていい）
+    function cancelFriendMatching() {
+        if (friendPollTimer) { clearInterval(friendPollTimer); friendPollTimer = null; }
+        isFriendBattleMode = false; currentRoomId = "";
+        document.getElementById('matching-status-area').style.display = 'none';
+        document.getElementById('friend-cancel-btn').style.display = 'none';
+        document.getElementById('cmd-start-matching').style.display = 'block';
+        if (!isTrial) document.getElementById('cmd-friend-matching').style.display = 'block';
+        document.getElementById('battle-match-back-btn').style.display = 'block';
+    }
     // 💡 通常対戦ボタンを押したときは友達モードをOFFにする
     function triggerMatchingSequence() {
         isFriendBattleMode = false;
+        const fcb = document.getElementById('friend-cancel-btn'); if (fcb) fcb.style.display = 'none';
         currentRoomId = "";
         // （既存のtriggerMatchingSequence処理のまま）
         document.getElementById('cmd-start-matching').style.display = 'none';
@@ -4153,6 +4175,11 @@ if (validTickets.length > 0) {
             return { questionData: q, weight: weight };
         });
 
+        if (currentMode === "term_test" && /^定期テスト対策/.test(section || "")) { retryTermTest(); return; }   // 定期テスト対策は分野をえらび直さずにもう一度
+        if (!currentSectionAllQuestions.length) {   // 出せる問題がない（データが変わったときなど）→ 落ちないように分野えらびへ
+            alert("この分野の問題が見つかりませんでした。分野をえらび直してね。");
+            hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return;
+        }
         filteredQuizData = []; const targetCount = Math.min(10, weightedPool.length);
         for (let i = 0; i < targetCount; i++) {
             let totalWeight = weightedPool.reduce((sum, item) => sum + item.weight, 0);
@@ -4492,6 +4519,11 @@ if (validTickets.length > 0) {
     }
 
     function abortQuiz() {
+        if (isTrial) {   // 🎟️ 体験版は続きの保存をしないで、トップへもどる
+            if (!confirm("テストを中止して、トップにもどりますか？")) return;
+            clearSuspendedSession(); isMainMenuBlocked = false;
+            hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return;
+        }
         if (confirm("テストを中止しますか？\n（次回ログイン時は、この問題の回答前の状態から再開します）")) {
             const nextBtn = document.getElementById('next-btn');
             
@@ -4898,6 +4930,9 @@ if (validTickets.length > 0) {
         updateAllStudentBadges();
     }
     function retrySameSection() {
+        if (currentMode === "term_test") { retryTermTest(); return; }
+        if (!quizData.length) { startLearningMode(); return; }   // 再開したテストのあとなど、分野の一覧がないときは教科えらびへ
+        if (currentMode === "battle" && (selectedSectionName === "全範囲" || /^定期テスト対策/.test(selectedSectionName || ""))) { startLearningMode(); return; }   // 対戦にない分野名のときは分野えらびから
         if(selectedSectionName) { 
             if (currentMode === "battle") {
                 prepareModeFlow(selectedSectionName);
@@ -4969,7 +5004,7 @@ if (validTickets.length > 0) {
         document.getElementById('summary-screen').style.display = 'block';
     }
 
-    function backToSectionSelectFromSummary() { hideAllScreens(); if (selectedSubject === "english") { showEnglishSubScreen(); } else { renderSectionScreen(); document.getElementById('section-screen').style.display = 'block'; } }
+    function backToSectionSelectFromSummary() { hideAllScreens(); if (currentMode === "term_test") { showTermTestSectionScreen(); return; } if (!quizData.length && selectedSubject !== "english") { startLearningMode(); return; } if (selectedSubject === "english") { showEnglishSubScreen(); } else { renderSectionScreen(); document.getElementById('section-screen').style.display = 'block'; } }
     
     function toggleRateView(subView) {
         const mySec = document.getElementById('rate-my-section'); const rankSec = document.getElementById('rate-ranking-section'); const myBtn = document.getElementById('cmd-show-my-rate'); const rankBtn = document.getElementById('cmd-show-ranking');
@@ -5517,7 +5552,8 @@ if (validTickets.length > 0) {
     }
 
     function logoutStudent() {
-        if (confirm("ログアウトして生徒を切り替えますか？")) {
+        if (confirm(isTrial ? "体験版をやめて、ログイン画面にもどりますか？" : "ログアウトして生徒を切り替えますか？")) {
+            if (isTrial) { trialBackToLogin(); return; }   // 🎟️ 体験版はデータも消す（次のログインは最初から）
             localStorage.removeItem('quiz_saved_id');
             localStorage.removeItem('quiz_saved_name');
             localStorage.removeItem('quiz_saved_grade');
@@ -6095,6 +6131,14 @@ if (validTickets.length > 0) {
         startTermTestQuiz();
     }
 
+    // 🔄 定期テスト対策：さっきと同じ分野でもう一度
+    function retryTermTest() {
+        const secs = (selectedTermSections || []).slice();
+        showTermTestSectionScreen();
+        if (!secs.length) return;
+        document.querySelectorAll('.term-sec-cb').forEach(cb => cb.checked = secs.includes(cb.value));
+        confirmTermTestSections();
+    }
     function backToSubjectFromTermTest() {
         leaveTermMode();
         hideAllScreens();
@@ -7714,6 +7758,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             setTimeout(() => { if (currentDrop !== d) return; d.gstage = "opened"; el.classList.remove('gbusy'); el.classList.add('item-out'); dropStage = "closed"; }, 1100);
         });
     }
+    // 👆 宝箱の画面は、どこをタップしても開く（ボタンや装備の説明のところはのぞく）
+    function dropPopupTap(e) {
+        if (e && e.target && e.target.closest && e.target.closest('button, a, input, select, .dp-info')) return;
+        openDropChest();
+    }
     function openDropChest() {
         if (dropStage !== "closed" || !currentDrop) return;
         if (currentDrop.gacha) { gachaTap(); return; }
@@ -8323,13 +8372,18 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function startCalc(id) {
         if (trialGuard()) return;
+        if (id !== 'mix' && !(CALC_UNITS[calcGrade] || []).some(x => x.id === id)) {   // 学年タブを切りかえたあとの「もう一度」は、その単元の学年にもどす
+            const g = Object.keys(CALC_UNITS).find(k => CALC_UNITS[k].some(x => x.id === id));
+            if (g) calcGrade = Number(g);
+        }
         const units = CALC_UNITS[calcGrade];
         const list = [];
         for (let i = 0; i < 10; i++) {
-            const u = id === 'mix' ? units[Math.floor(Math.random() * units.length)] : units.find(x => x.id === id);
+            const u = id === 'mix' ? units[Math.floor(Math.random() * units.length)] : (units.find(x => x.id === id) || Object.values(CALC_UNITS).flat().find(x => x.id === id));
+            if (!u) { renderCalcUnits(); return; }   // 学年タブを切りかえたあとなど、単元が見つからないとき
             const q = makeCalcQuestion(u); if (q) list.push(q);
         }
-        calcRun = { grade: calcGrade, id: id === 'mix' ? `mix${calcGrade}` : id, name: id === 'mix' ? `${calcGrade}年生ミックス` : units.find(x => x.id === id).name, list, i: 0, ok: 0, t0: Date.now(), answers: [] };
+        calcRun = { grade: calcGrade, id: id === 'mix' ? `mix${calcGrade}` : id, name: id === 'mix' ? `${calcGrade}年生ミックス` : ((units.find(x => x.id === id) || Object.values(CALC_UNITS).flat().find(x => x.id === id) || {}).name || ""), list, i: 0, ok: 0, t0: Date.now(), answers: [] };
         showCalcQ();
     }
     function showCalcQ() {
@@ -9367,10 +9421,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }</script>
 
     <!-- 🎁 宝箱のポップアップ（称号のあとに出る） -->
-    <div id="drop-chest-popup" class="drop-popup" style="display:none;">
-        <div class="dp-scene" id="dp-scene" onclick="openDropChest()"><img id="dp-scene-bg" class="dp-scene-bg" alt=""><img id="dp-scene-fg" class="dp-scene-fg" alt=""></div>
+    <div id="drop-chest-popup" class="drop-popup" style="display:none;" onclick="dropPopupTap(event)">
+        <div class="dp-scene" id="dp-scene"><img id="dp-scene-bg" class="dp-scene-bg" alt=""><img id="dp-scene-fg" class="dp-scene-fg" alt=""></div>
         <div class="dp-title" id="dp-title">🎁 宝箱を手に入れた！</div>
-        <div class="dp-stage" id="dp-stage" onclick="openDropChest()">
+        <div class="dp-stage" id="dp-stage">
             <div class="drop-beam"></div>
             <img id="dp-chest" class="dp-chest" src="images/chest_closed.webp" alt="宝箱" onerror="this.style.display='none'; document.getElementById('dp-chest-fb').style.display='block';">
             <div id="dp-chest-fb" class="dp-chest-fb">🎁</div>
