@@ -940,6 +940,72 @@ body {
 @keyframes raidShake { 0%{transform:translate(0,0)} 20%{transform:translate(-8px,4px)} 40%{transform:translate(7px,-5px)} 60%{transform:translate(-5px,3px)} 80%{transform:translate(4px,-2px)} 100%{transform:translate(0,0)} }
 @keyframes raidFadeOut { to { opacity:0; } }
 
+
+/* 🐧 ミニボス：メニューのコマンド（ボス戦の下に出る） */
+#mini-command { display:none; width:100%; margin:10px 0 0; padding:11px; border:2px solid #22d3ee; border-radius:10px;
+  background:linear-gradient(135deg,#312e81 0%,#6d28d9 50%,#312e81 100%); color:#fff; font-weight:900; font-size:0.92rem; letter-spacing:1px; cursor:pointer;
+  box-shadow:0 0 16px rgba(34,211,238,0.5); animation: miniCmdGlow 1.6s ease-in-out infinite; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+#mini-command small { display:block; font-size:0.72rem; font-weight:bold; opacity:0.92; margin-top:2px; letter-spacing:0; }
+#mini-command.done { border-color:#64748b; background:linear-gradient(135deg,#1e293b,#334155); box-shadow:none; animation:none; }
+@keyframes miniCmdGlow { 0%,100% { box-shadow:0 0 8px rgba(34,211,238,0.4); } 50% { box-shadow:0 0 22px rgba(34,211,238,0.9), 0 0 30px rgba(167,139,250,0.5); } }
+/* 🐧 ミニボス登場の演出（ボス戦とは別：むらさき×水色、分身が3つに分かれる） */
+#mini-alert { position:fixed; inset:0; z-index:20001; display:none; align-items:center; justify-content:center; flex-direction:column; overflow:hidden; cursor:pointer;
+  background:radial-gradient(circle at center, #4c1d95 0%, #1e1b4b 55%, #020617 100%); }
+#mini-alert.show { display:flex; animation: miniFadeOut 0.35s ease-in 2.2s forwards; }
+#mini-alert .ma-ring { position:absolute; width:260px; height:260px; border-radius:50%; border:3px solid rgba(34,211,238,0.9); box-shadow:0 0 30px #22d3ee, inset 0 0 30px #a78bfa;
+  animation: miniRing 0.9s ease-out both; }
+#mini-alert .ma-ring.r2 { animation-delay:0.25s; border-color:rgba(167,139,250,0.9); }
+#mini-alert .ma-boss { position:relative; width:200px; height:200px; }
+#mini-alert .ma-boss img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; border:3px solid #22d3ee; box-shadow:0 0 24px #22d3ee; }
+#mini-alert .ma-boss img.g1, #mini-alert .ma-boss img.g2 { opacity:0; filter:drop-shadow(0 0 10px #a78bfa) hue-rotate(200deg) brightness(1.3); }
+#mini-alert.show .ma-boss img.main { animation: miniPop 0.55s cubic-bezier(.2,1.6,.4,1) 0.15s both; }
+#mini-alert.show .ma-boss img.g1 { animation: miniSplitL 0.9s ease-out 0.55s both; }
+#mini-alert.show .ma-boss img.g2 { animation: miniSplitR 0.9s ease-out 0.55s both; }
+#mini-alert .ma-title { margin-top:18px; font-size:2rem; font-weight:900; letter-spacing:3px; color:#fff;
+  text-shadow:0 0 10px #22d3ee, 0 0 22px #a78bfa; animation: miniTitle 0.5s ease-out 0.7s both; }
+#mini-alert .ma-sub { margin-top:6px; font-size:1rem; font-weight:900; color:#a5f3fc; animation: miniTitle 0.5s ease-out 0.95s both; }
+#mini-alert .ma-tape { position:absolute; left:-10%; width:120%; padding:6px 0; background:repeating-linear-gradient(45deg,#22d3ee 0 18px,#0e7490 18px 36px);
+  color:#082f49; font-weight:900; letter-spacing:6px; text-align:center; font-size:0.9rem; white-space:nowrap; overflow:hidden; }
+#mini-alert .ma-tape.t1 { top:9%; transform:rotate(-4deg); animation: miniTapeL 2.4s linear both; }
+#mini-alert .ma-tape.t2 { bottom:9%; transform:rotate(-4deg); animation: miniTapeR 2.4s linear both; }
+@keyframes miniRing { 0% { transform:scale(0.2); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
+@keyframes miniPop { 0% { transform:scale(0) rotate(-30deg); opacity:0; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+@keyframes miniSplitL { 0% { transform:translateX(0) scale(1); opacity:0.8; } 100% { transform:translateX(-95px) scale(0.6); opacity:0.35; } }
+@keyframes miniSplitR { 0% { transform:translateX(0) scale(1); opacity:0.8; } 100% { transform:translateX(95px) scale(0.6); opacity:0.35; } }
+@keyframes miniTitle { 0% { transform:translateY(16px) scale(1.3); opacity:0; } 100% { transform:none; opacity:1; } }
+@keyframes miniTapeL { from { text-indent:0; } to { text-indent:-300px; } }
+@keyframes miniTapeR { from { text-indent:-300px; } to { text-indent:0; } }
+@keyframes miniFadeOut { to { opacity:0; } }
+/* 🐧 ミニボスの画面 */
+.mini-head { display:flex; justify-content:space-between; align-items:center; margin:4px 0 6px; font-weight:900; }
+.mini-badge { background:linear-gradient(135deg,#6d28d9,#0891b2); color:#fff; padding:3px 12px; border-radius:999px; font-size:0.85rem; white-space:nowrap; }
+#mini-time-text { color:#a5f3fc; font-size:0.85rem; }
+.boss-stage.mini-stage { border-color:#22d3ee !important; box-shadow:0 0 18px rgba(34,211,238,0.35) inset; }
+.boss-stage.mini-stage img { filter:drop-shadow(0 0 10px rgba(34,211,238,0.8)) saturate(0.85) hue-rotate(-25deg); transform:scale(0.82); }
+.mini-hp-bg .raid-hp-fill, #raid-battle-screen.mini-mode .raid-hp-fill { background:linear-gradient(90deg,#22d3ee,#a78bfa) !important; }
+#raid-battle-screen.mini-mode .boss-stage { border-color:#22d3ee !important; }
+#raid-battle-screen.mini-mode .raid-boss-name::before { content:"🐧 "; }
+.mini-info { background:rgba(30,27,75,0.55); border:1px solid #4c1d95; border-radius:10px; padding:8px 10px; font-size:0.85rem; line-height:1.7; color:#e0e7ff; margin:6px 0; }
+.mini-info b { color:#fde047; }
+.mini-times { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; }
+.mini-times div { background:#0f172a; border:1px solid #334155; border-radius:10px; padding:7px 4px; text-align:center; font-size:0.72rem; color:#94a3b8; font-weight:bold; }
+.mini-times b { display:block; font-size:1.05rem; color:#fff; margin-top:2px; }
+.mini-times div.now b { color:#22d3ee; }
+.mini-result { background:linear-gradient(135deg,rgba(109,40,217,0.35),rgba(8,145,178,0.35)); border:2px solid #22d3ee; border-radius:12px; padding:12px; margin:8px 0; text-align:center; }
+.mini-result .mr-time { font-size:2.2rem; font-weight:900; color:#fff; text-shadow:0 0 12px #22d3ee; letter-spacing:1px; }
+.mini-result .mr-diff { font-weight:900; margin-top:4px; }
+.mini-result .mr-diff.up { color:#4ade80; } .mini-result .mr-diff.down { color:#f87171; }
+/* 🆕 アップデートのお知らせ（読んだら消える） */
+#update-popup { position:fixed; inset:0; z-index:9000; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.85); padding:18px; }
+#update-popup .up-card { width:100%; max-width:400px; background:linear-gradient(160deg,#1e293b,#0f172a); border:2px solid #22d3ee; border-radius:16px; padding:18px 16px; color:#fff; }
+#update-popup h3 { margin:0 0 10px; font-size:1.15rem; text-align:center; }
+#update-popup ul { margin:0; padding-left:0; list-style:none; }
+#update-popup li { text-align:left; display:flex; gap:10px; align-items:flex-start; background:rgba(15,23,42,0.7); border:1px solid #334155; border-radius:10px; padding:9px 10px; margin:7px 0; font-size:0.88rem; line-height:1.55; color:#cbd5e1; }
+#update-popup li .ic { font-size:1.5rem; line-height:1; }
+#update-popup li b { color:#fff; }
+#update-popup button { width:100%; margin-top:12px; padding:12px; border:none; border-radius:12px; background:linear-gradient(135deg,#0891b2,#6d28d9); color:#fff; font-weight:900; font-size:1rem; cursor:pointer; }
+body.trial #mini-command, body.trial #update-popup { display:none !important; }
+
 /* ⚔️ レイド：メニューのコマンド */
 #raid-command { display:none; width:100%; margin:12px 0 0; padding:12px; border:2px solid #ef4444; border-radius:10px;
   background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 50%,#7f1d1d 100%); color:#fff; font-weight:900; font-size:0.95rem; letter-spacing:1px; cursor:pointer;
@@ -1604,6 +1670,15 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     </div>
 
     <!-- ⚔️ レイド：ボス出現アラート（2秒で自動で消える） -->
+    <div id="mini-alert" onclick="hideMiniAlert()">
+        <div class="ma-tape t1">⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡</div>
+        <div class="ma-ring"></div><div class="ma-ring r2"></div>
+        <div class="ma-boss"><img class="g1" src="" alt=""><img class="g2" src="" alt=""><img class="main" src="" alt="ミニボス"></div>
+        <div class="ma-title">分身が現れた！</div>
+        <div class="ma-sub">今日だけ・ひとりで挑め！</div>
+        <div class="ma-tape t2">⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡ MINI BOSS ⚡</div>
+    </div>
+    <div id="update-popup"><div class="up-card"><h3>🆕 アップデートのお知らせ</h3><ul id="update-list"></ul><button onclick="closeUpdatePopup()">OK！</button></div></div>
     <div id="raid-alert" onclick="hideRaidAlert()">
         <div class="ra-flash"></div>
         <div class="ra-stripe ra-top"><span>⚠ WARNING ⚠</span></div>
@@ -1666,7 +1741,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/18 どこでもタップb</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/19 ミニボス</div>
         </div>
     </div>
 
@@ -1697,7 +1772,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                         <span class="menu-card-bg-icon">📊</span>
                     </div>
                     <div class="menu-card gold-card" onclick="showRateScreen()">
-                        <span class="menu-item-title" style="color: #fbbf24;">🏆 レートをみる</span>
+                        <span class="menu-item-title" style="color: #fbbf24;">🏆 戦績をみる</span>
                         <span class="menu-card-bg-icon">🏆</span>
                     </div>
                 </div>
@@ -1712,6 +1787,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 </div>
                 <div id="raid-mvp" style="display:none;"></div>
                 <button id="raid-command" onclick="openRaidScreen()"><span id="raid-command-label">⚔️ ボス出現中！</span><small id="raid-command-sub">残り --</small></button>
+                <button id="mini-command" onclick="openMiniScreen()"><span id="mini-command-label">🐧 ミニボス出現中！</span><small id="mini-command-sub">今日だけ</small></button>
             </div>
         </div>
         <!-- 💡 誤字報告は左下に維持、右下は次の新しいコマンド用に空けてあります -->
@@ -2068,22 +2144,23 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
 
     <!-- レート・ランキング画面 -->
     <div id="rate-screen" class="screen" style="display: none;">
-        <h2><span class="trial-hide">レート・ランキング 🏆</span><span class="trial-only">レート 🏆</span></h2>
+        <h2><span class="trial-hide">戦績 🏆</span><span class="trial-only">レート 🏆</span></h2>
         <div class="section-screen-desc trial-hide" style="background: rgba(30, 41, 59, 0.4); border-left-color: #eab308; color: #cbd5e1; margin-bottom: 15px;">
             🏆 <b>目指せランキング１位！</b> 今の努力がリアルタイムで形になる！ライバルたちを全員ぶち抜いて、今月の絶対王者の座を掴み取れ！天下無双の学力を証明しよう！天辺で待ってるぞ！🔥
         </div>
         <div id="rate-subject-selector-view">
             <p style="font-size: 0.95rem; color: #94a3b8; margin-bottom: 15px; font-weight: bold;">見たい教科を選んでね</p>
-            <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('science')">🌿 理科のレートを見る</button>
-            <button class="btn nav-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('social')">🗺️ 社会のレートを見る</button>
-            <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('english')">🔤 <span class="subj-name-english">英語</span>のレートを見る</button>
+            <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('science')">🌿 理科の戦績を見る</button>
+            <button class="btn nav-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('social')">🗺️ 社会の戦績を見る</button>
+            <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('english')">🔤 <span class="subj-name-english">英語</span>の戦績を見る</button>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%); margin-bottom: 12px; padding: 14px;" onclick="showRateHelp()">❓ レーティングシステムとは？</button>
             <button class="btn back-btn" onclick="backToMainMenu()">トップに戻る</button>
         </div>
         <div id="rate-detail-view" style="display: none;">
             <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                <button id="cmd-show-my-rate" class="btn nav-btn" style="margin: 0; flex: 1; font-weight: bold; font-size: 0.95rem; padding: 10px;" onclick="toggleRateView('my')">個人レートを確認</button>
-                <button id="cmd-show-ranking" class="btn nav-btn" style="margin: 0; flex: 1; font-weight: bold; font-size: 0.95rem; padding: 10px;" onclick="toggleRateView('ranking')">全体ランキングを見る</button>
+                <button id="cmd-show-my-rate" class="btn nav-btn" style="margin: 0; flex: 1; font-weight: bold; font-size: 0.88rem; padding: 10px 4px;" onclick="toggleRateView('my')">個人レート</button>
+                <button id="cmd-show-ranking" class="btn nav-btn" style="margin: 0; flex: 1; font-weight: bold; font-size: 0.88rem; padding: 10px 4px;" onclick="toggleRateView('ranking')">ランキング</button>
+                <button id="cmd-show-mini" class="btn nav-btn trial-hide" style="margin: 0; flex: 1; font-weight: bold; font-size: 0.88rem; padding: 10px 4px;" onclick="toggleRateView('mini')">⏱ 討伐タイム</button>
             </div>
             <div id="rate-my-section" class="score-box" style="text-align: center; background-color: rgba(30, 41, 59, 0.4); border: 1px solid #1e3a8a; margin-bottom: 15px;">
                 <div style="font-size: 0.95rem; color: #3b82f6; font-weight: bold;"><span id="my-rate-subject-label">理科</span>の現在レート</div>
@@ -2094,6 +2171,11 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 <div style="margin-top: 12px; background: #0f172a; padding: 8px; border-radius: 6px; border: 1px solid #1e293b; height: 180px; position: relative;">
                     <canvas id="rate-history-chart"></canvas>
                 </div>
+            </div>
+            <div id="rate-mini-section" style="display: none;">
+                <h3 style="text-align: left; margin: 15px 0 8px 0; color: #ffffff; font-size: 1.05rem; border-bottom: 2px solid #1e293b; padding-bottom: 3px;">⏱ ミニボス討伐タイム（<span id="mini-rank-subject-label">理科</span>）</h3>
+                <div id="mini-rank-head" style="font-size:0.85rem; color:#94a3b8; font-weight:bold; margin-bottom:6px;"></div>
+                <div id="mini-rank-list" class="report-container" style="max-height: 260px; background: #0f172a; padding: 5px; border-radius: 6px; border: 1px solid #1e293b;"></div>
             </div>
             <div id="rate-ranking-section" style="display: none;">
                 <h3 style="text-align: left; margin: 15px 0 8px 0; color: #ffffff; font-size: 1.05rem; border-bottom: 2px solid #1e293b; padding-bottom: 3px;">🏆 <span id="ranking-subject-label">理科</span>ランキング</h3>
@@ -2140,6 +2222,27 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     </div>
 
     <!-- ⚔️ レイド画面 -->
+    <!-- 🐧 ミニボスの画面 -->
+    <div id="mini-screen" class="screen" style="display: none;">
+        <div class="mini-head"><span class="mini-badge">🐧 ミニボス</span><span id="mini-time-text">今日24時まで</span></div>
+        <div id="mini-boss-stage" class="boss-stage mini-stage"><img id="mini-boss-img" src="" alt="ミニボス"></div>
+        <div class="raid-hp-bg mini-hp-bg"><div id="mini-hp-fill" class="raid-hp-fill" style="width:100%;"></div></div>
+        <div class="raid-meta"><span id="mini-boss-name" class="raid-boss-name">分身</span><span id="mini-hp-text">HP --</span></div>
+        <div id="mini-result-box"></div>
+        <div id="mini-note" class="raid-note"></div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn mini-start-btn" style="flex:1; margin:8px 0; background:linear-gradient(135deg,#5b21b6,#7c3aed);" onclick="startMiniBattle('choice')">⚔️ 4択で挑戦</button>
+            <button class="btn mini-start-btn" style="flex:1; margin:8px 0; background:linear-gradient(135deg,#0e7490,#0891b2);" onclick="startMiniBattle('input')">✍️ 入力で挑戦<br><small>ダメージ2.5倍</small></button>
+        </div>
+        <div class="mini-times" id="mini-times"></div>
+        <div id="mini-info" class="mini-info"></div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn equip-open-btn" style="flex:1;" onclick="openEquipModal()">🛡️ 装備を変更 <span class="equip-open-power"></span></button>
+            <button class="btn equip-open-btn" style="flex:1;" onclick="openMiniRanking()">⏱ 討伐タイム<br><small>ランキング</small></button>
+        </div>
+        <button class="btn back-btn" onclick="leaveMini()">戻る</button>
+    </div>
+
     <div id="raid-screen" class="screen" style="display: none;">
         <div class="raid-meta" style="margin-top:4px;"><span id="raid-boss-subject" style="color:#f87171;">出題：--</span><span id="raid-time-text">残り --</span></div>
         <div id="raid-boss-stage" class="boss-stage"><img id="raid-boss-img" src="" alt="ボス"></div>
@@ -2174,7 +2277,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         <div id="rb-finish-box" style="display:none;">
             <button class="btn" id="rb-again-btn" style="margin:6px 0; background:linear-gradient(135deg,#b91c1c,#ef4444);" onclick="startRaidBattle(rb ? rb.mode : 'choice')">⚔️ もう一度挑戦</button>
             <button class="btn equip-open-btn" style="margin:6px 0;" onclick="openEquipModal()">🛡️ 装備を変更 <span class="equip-open-power"></span></button>
-            <button class="btn back-btn" style="margin:6px 0;" onclick="openRaidScreen()">レイド画面に戻る</button>
+            <button class="btn back-btn" style="margin:6px 0;" id="rb-lobby-btn" onclick="rbKind === 'mini' ? openMiniScreen() : openRaidScreen()">レイド画面に戻る</button>
         </div>
         <div id="rb-answers">
             <button class="btn ans-btn" onclick="raidAnswerChoice(0)">1</button>
@@ -3113,7 +3216,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_", "quiz_calc_rate_", "quiz_daily_streak_", "quiz_perfect_medal_", "quiz_nendai_",
         "quiz_battle_date_", "quiz_battle_count_",
         "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
-        "quiz_raid_down_until_", "quiz_raid_hp_",
+        "quiz_raid_down_until_", "quiz_raid_hp_", "quiz_mini_down_until_",
         "quiz_equip_slots_", "quiz_equip_pity_", "quiz_medal_mark_"
     ];
     const PLAYER_COUNTER_KEYS = [  // 大きいほうを採用
@@ -3171,9 +3274,9 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         Object.keys(server.values || {}).forEach(k => {
             if (!PLAYER_SCALAR_KEYS.includes(k)) return;
             if (k === "quiz_medal_mark_") { mergeMedalMark(server.values[k]); return; }
-            if (k === "quiz_raid_down_until_") {   // 😵 休みは長いほう（別の端末に替えても休みはそのまま）
-                const sv = parseInt(server.values[k]) || 0, lc = parseInt(localStorage.getItem(`quiz_raid_down_until_${studentKey}`) || '0') || 0;
-                if (sv > lc) localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(sv)); return;
+            if (k === "quiz_raid_down_until_" || k === "quiz_mini_down_until_") {   // 😵 休みは長いほう（別の端末に替えても休みはそのまま）
+                const sv = parseInt(server.values[k]) || 0, lc = parseInt(localStorage.getItem(`${k}${studentKey}`) || '0') || 0;
+                if (sv > lc) localStorage.setItem(`${k}${studentKey}`, String(sv)); return;
             }   // 🏅 メダルの「もらった印」は古い値に戻さない
             if (k === "quiz_perfect_medal_") {   // 💯 メダルをもらった分野は、両方を合わせる（消さない）
                 let a = [], b = []; try { a = JSON.parse(server.values[k] || "[]"); } catch (e) {} try { b = JSON.parse(localStorage.getItem(`quiz_perfect_medal_${studentKey}`) || "[]"); } catch (e) {}
@@ -3547,6 +3650,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             alert("生徒番号と氏名を入力してください。"); 
             return; 
         }
+        leaveMiniMode();
         if (tryTrialLogin(idInput, nameInput)) return;   // 🎟️ 体験版（000／111）
         if (isTrial) { studentKey = ""; studentId = ""; studentName = ""; }   // 体験版のあとにふつうの生徒が入るとき、体験版の番号を残さない
         isTrial = false; document.body.classList.remove('trial'); trialNoResume = true;
@@ -3746,7 +3850,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             const resumed = checkAndResumeSession();
             if (!resumed) {
                 hideAllScreens(); 
-                document.getElementById('main-menu-screen').style.display = 'block';
+                leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block';
             }
             updateAllStudentBadges();
             stopLoadingTips();
@@ -3840,7 +3944,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         elemSecGrade = 0; elemFullQuizData = null;
         selectedGrade = grade; hideAllScreens(); const apiKey = `${selectedSubject}_${grade}`; const sourceData = allQuizData[apiKey] || []; quizData = [];
         sourceData.forEach(q => { quizData.push({ question: q.question, choices: [...q.choices], correct: q.correct, section: q.section, explanation: q.explanation }); });
-        if (quizData.length === 0) { alert("有効な問題データがありませんでした。"); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return; }
+        if (quizData.length === 0) { alert("有効な問題データがありませんでした。"); leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return; }
         renderSectionScreen(); document.getElementById('section-screen').style.display = 'block';
     }
 
@@ -4178,7 +4282,7 @@ if (validTickets.length > 0) {
         if (currentMode === "term_test" && /^定期テスト対策/.test(section || "")) { retryTermTest(); return; }   // 定期テスト対策は分野をえらび直さずにもう一度
         if (!currentSectionAllQuestions.length) {   // 出せる問題がない（データが変わったときなど）→ 落ちないように分野えらびへ
             alert("この分野の問題が見つかりませんでした。分野をえらび直してね。");
-            hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return;
+            hideAllScreens(); leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return;
         }
         filteredQuizData = []; const targetCount = Math.min(10, weightedPool.length);
         for (let i = 0; i < targetCount; i++) {
@@ -4522,7 +4626,7 @@ if (validTickets.length > 0) {
         if (isTrial) {   // 🎟️ 体験版は続きの保存をしないで、トップへもどる
             if (!confirm("テストを中止して、トップにもどりますか？")) return;
             clearSuspendedSession(); isMainMenuBlocked = false;
-            hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return;
+            hideAllScreens(); leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block'; updateAllStudentBadges(); return;
         }
         if (confirm("テストを中止しますか？\n（次回ログイン時は、この問題の回答前の状態から再開します）")) {
             const nextBtn = document.getElementById('next-btn');
@@ -5007,8 +5111,13 @@ if (validTickets.length > 0) {
     function backToSectionSelectFromSummary() { hideAllScreens(); if (currentMode === "term_test") { showTermTestSectionScreen(); return; } if (!quizData.length && selectedSubject !== "english") { startLearningMode(); return; } if (selectedSubject === "english") { showEnglishSubScreen(); } else { renderSectionScreen(); document.getElementById('section-screen').style.display = 'block'; } }
     
     function toggleRateView(subView) {
-        const mySec = document.getElementById('rate-my-section'); const rankSec = document.getElementById('rate-ranking-section'); const myBtn = document.getElementById('cmd-show-my-rate'); const rankBtn = document.getElementById('cmd-show-ranking');
-        if (subView === 'my') { mySec.style.display = 'block'; rankSec.style.display = 'none'; myBtn.style.backgroundColor = '#1d4ed8'; rankBtn.style.backgroundColor = '#334155'; } else { mySec.style.display = 'none'; rankSec.style.display = 'block'; myBtn.style.backgroundColor = '#334155'; rankBtn.style.backgroundColor = '#1d4ed8'; }
+        const secs = { my: 'rate-my-section', ranking: 'rate-ranking-section', mini: 'rate-mini-section' };
+        const btns = { my: 'cmd-show-my-rate', ranking: 'cmd-show-ranking', mini: 'cmd-show-mini' };
+        Object.keys(secs).forEach(k => {
+            document.getElementById(secs[k]).style.display = k === subView ? 'block' : 'none';
+            const b = document.getElementById(btns[k]); if (b) b.style.backgroundColor = k === subView ? '#1d4ed8' : '#334155';
+        });
+        if (subView === 'mini') loadMiniRanking(currentRateTab);
     }
     
     function tryFinishLearning() { hideAllScreens(); document.getElementById('confirm-screen').style.display = 'block'; }
@@ -5231,6 +5340,7 @@ if (validTickets.length > 0) {
     }
 
     function backToMainMenu() {
+        leaveMiniMode();
         if (isMainMenuBlocked) {
             clearSuspendedSession();
             location.reload(); 
@@ -5238,7 +5348,7 @@ if (validTickets.length > 0) {
         }
         hideAllScreens();
         currentMode = "test";
-        document.getElementById('main-menu-screen').style.display = 'block';
+        leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block';
         updateAllStudentBadges();
         updateRaidCommand();
         refreshRaidState();
@@ -6235,7 +6345,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     let raidSchedule = null;   // 📢 { nextRaid:"yyyy-MM-dd", rare:[{name,start,end}] }
     function applyRaidData(data) {
         if (data && data.schedule) raidSchedule = data.schedule;
-        raidState = data && data.state ? data.state : null;
+        setRaidStateFromServer(data && data.state ? data.state : null);
+        if (data && data.mini !== undefined) applyMiniData(data.mini);
         if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
         raidServerNight = !!(data && data.night);
         if (data && Array.isArray(data.myResults)) claimRaidRewards(data.myResults);
@@ -6243,14 +6354,15 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         updateRaidCommand();
     }
 
-    async function refreshRaidState() {
+    async function refreshRaidState(withMini) {
         if (isTrial) { updateRaidCommand(); return; }
         try {
-            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state&studentId=${encodeURIComponent(studentId || "")}`);
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_raid_state&studentId=${encodeURIComponent(studentId || "")}` + (withMini ? `&mini=1&studentName=${encodeURIComponent(studentName || "")}` : ""));
             if (!res.ok) return;
             const data = await res.json();
             if (data && data.schedule) raidSchedule = data.schedule;
-            raidState = data && data.state ? data.state : null;
+            setRaidStateFromServer(data && data.state ? data.state : null);
+            if (data && data.mini !== undefined) applyMiniData(data.mini);
             if (data && data.serverNow) raidServerOffset = data.serverNow - Date.now();
             raidServerNight = !!(data && data.night);
             if (data && Array.isArray(data.myResults)) claimRaidRewards(data.myResults);
@@ -6261,6 +6373,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     function updateRaidCommand() {
         try { updateEquipPowerLabels(); } catch (e) {}
+        if (rbKind === "mini") { updateMiniCommand(); return; }   // 🐧 ミニボスのあいだは raidState がミニボスなので触らない
         const cmd = document.getElementById('raid-command');
         const menu = document.getElementById('main-menu-screen');
         if (!cmd) return;
@@ -6276,6 +6389,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             cmd.style.display = 'none';
         }
         renderRaidMvp();
+        updateMiniCommand();
         updateNoticeDot();
     }
     // 📢 お知らせ：これからのボス戦・限定ガチャ・レアボス（日付はサーバーとアプリの設定から自動で作る）
@@ -6289,6 +6403,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         else if (raidSchedule && raidSchedule.nextRaid) { const t = Date.parse(raidSchedule.nextRaid + "T07:00:00+09:00");
             items.push({ t, ic: "⚔️", soon: t - now < 7 * 86400000, title: "次のボス戦", dt: `${md(t)} 朝7時ごろ出現`, sub: "どの教科のボスかは出てからのお楽しみ" }); }
         else items.push({ t: now + 7 * 86400000, ic: "⚔️", title: "次のボス戦", dt: "来週のどこか（月曜日に決まるよ）", sub: "決まったらここに日付が出ます" });
+        // 🐧 ミニボス（毎週 日曜・水曜）
+        if (!isTrial) {
+            if (isMiniActive()) items.push({ t: now, ic: "🐧", now: true, title: `ミニボス「${miniData.info.name}」`, dt: "今日24時まで", sub: `出題：${miniSubjectLabel(miniData.info)}。ひとりで戦って討伐タイムを競おう` });
+            else { const d = new Date(now + 9 * 3600000); let add = 1; while (![0, 3].includes((d.getUTCDay() + add) % 7)) add++;
+                const t = Date.parse(new Date(now + add * 86400000 + 9 * 3600000).toISOString().slice(0, 10) + "T06:00:00+09:00");
+                items.push({ t, ic: "🐧", soon: true, title: "次のミニボス", dt: `${md(t)} 6時〜24時`, sub: "毎週 日曜・水曜に出るよ（限定ボスの日はお休み）" }); }
+        }
         // 🎄 限定ガチャ
         Object.keys(LIM_GACHAS).forEach(k => { const g = LIM_GACHAS[k], s0 = Date.parse(g.start), e0 = Date.parse(g.spinEnd);
             if (e0 < now || s0 - now > NOTICE_AHEAD_MS) return;   // 📢 1週間前になったら出す
@@ -6355,23 +6476,26 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         } else {
             await refreshRaidState();
         }
-        if (isRaidActive() && !raidAlertShownThisLaunch) showRaidAlert();
+        const raidAlert = isRaidActive() && !raidAlertShownThisLaunch;
+        if (raidAlert) showRaidAlert();
+        if (isMiniActive() && !miniKilled() && !miniAlertShownThisLaunch) setTimeout(showMiniAlert, raidAlert ? 2300 : 200);   // 🐧 ボス戦の演出のあとに
+        setTimeout(maybeShowUpdatePopup, (raidAlert ? 2300 : 0) + (isMiniActive() && !miniKilled() ? 2900 : 600));
     }
 
     // ---------- レイド画面 ----------
     function isRaidNightLocal() { const h = new Date(raidNow()).getHours(); return h >= 23 || h < 6; }
     function omamoriOn() { try { const sl = getEquipSlots(); return sl.acc === "n_ssr_acc" && getEquipInv()["n_ssr_acc"] !== undefined; } catch (e) { return false; } }
-    function getRaidDownUntil() { return parseInt(localStorage.getItem(`quiz_raid_down_until_${studentKey}`) || '0'); }
+    function getRaidDownUntil() { return parseInt(localStorage.getItem(rbk("down_until")) || '0'); }
     // 自分のHP（挑戦をまたいで持ち越し、時間で回復）
     function getRaidMyHp() {
         let d = null;
-        try { d = JSON.parse(localStorage.getItem(`quiz_raid_hp_${studentKey}`) || "null"); } catch (e) {}
+        try { d = JSON.parse(localStorage.getItem(rbk("hp")) || "null"); } catch (e) {}
         if (!d) return 100;
         const regen = Math.floor((Date.now() - d.at) / 60000 * RAID_HP_REGEN_PER_MIN * (omamoriOn() ? 2 : 1));   // 🧧 迎春のお守り：回復2倍
         return Math.max(0, Math.min(100, d.hp + regen));
     }
     function saveRaidMyHp(hp) {
-        localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: Math.max(0, Math.min(100, hp)), at: Date.now() }));
+        localStorage.setItem(rbk("hp"), JSON.stringify({ hp: Math.max(0, Math.min(100, hp)), at: Date.now() }));
         schedulePlayerSync();
     }
     // 🔒 戦闘中のHP・ボスの攻撃タイマー・装備の残り回数をその場で保存（撤退やアプリを閉じてもリセットされない）
@@ -6379,8 +6503,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function saveRaidSession() {
         if (!rb || !raidState) return;
         try {
-            localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: Math.max(0, Math.min(100, rb.myHp)), at: Date.now() }));
-            localStorage.setItem(`quiz_raid_session_${studentKey}`, JSON.stringify({
+            localStorage.setItem(rbk("hp"), JSON.stringify({ hp: Math.max(0, Math.min(100, rb.myHp)), at: Date.now() }));
+            localStorage.setItem(rbk("session"), JSON.stringify({
                 raidId: raidState.id, at: Date.now(), nextBossAttackAt: rb.nextBossAttackAt, bossAttacks: rb.bossAttacks,
                 potionLeft: rb.potionLeft, phoenixUsed: rb.phoenixUsed, seiiUsed: rb.seiiUsed,
                 pendingMiss: !!(rb.answering && rb.current && !rb.current._preview)   // 答えている途中で閉じた
@@ -6389,7 +6513,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function loadRaidSession() {
         try {
-            const d = JSON.parse(localStorage.getItem(`quiz_raid_session_${studentKey}`) || "null");
+            const d = JSON.parse(localStorage.getItem(rbk("session")) || "null");
             if (!d || !raidState || d.raidId !== raidState.id || Date.now() - d.at > RAID_SESSION_KEEP_MS) return null;
             return d;
         } catch (e) { return null; }
@@ -6462,6 +6586,241 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function leaveRaid() { if (raidPollTimer) { clearInterval(raidPollTimer); raidPollTimer = null; } backToMainMenu(); }
 
+    // ==================== 🐧 ミニボス（ひとりで戦う・日曜と水曜の6時〜24時） ====================
+    //   ・サーバーが日付から教科とボスを決める（その日はみんな同じ）。HPは生徒ごと（ランクの火力倍率に合わせる）
+    //   ・HPはその日のあいだ残る。戦闘不能の休みは10分。倒したらメダル2枚（メダル配布シート経由で1回だけ）
+    //   ・戦いはボス戦の画面と仕組みをそのまま使う（rbKind = "mini" のあいだ raidState をミニボスに入れかえる）
+    const MINI_DOWN_MS = 10 * 60 * 1000;
+    let miniData = null;            // { info:{date,bossKey,name,subject,startAt,endAt,active}, me:{maxHp,hp,rank,killMs,killedAt,reward}, past:{lastWeek,best,prev} }
+    let rbKind = "raid";            // 戦っているのは "raid"（みんなのボス）か "mini"（ミニボス）か
+    let raidStateHold;              // ミニボスのあいだに届いた、みんなのボスの状態
+    let miniAlertShownThisLaunch = false;
+    function rbk(name) { return `quiz_${rbKind === "mini" ? "mini" : "raid"}_${name}_${studentKey}`; }
+    function setRaidStateFromServer(st) { if (rbKind === "mini") raidStateHold = st; else raidState = st; }
+    function isMiniActive() {
+        const i = miniData && miniData.info;
+        if (!i || isTrial) return false;
+        const now = raidNow();
+        return now >= i.startAt && now < i.endAt;
+    }
+    function miniKilled() { return !!(miniData && miniData.me && miniData.me.killedAt); }
+    function applyMiniData(m) {
+        if (!m) return;
+        const fighting = rb && !rb.ended && rbKind === "mini";
+        miniData = m;
+        if (rbKind === "mini" && !fighting) raidState = miniAsRaidState();
+        updateMiniCommand();
+    }
+    function fmtMs(ms) {
+        ms = Math.max(0, Math.round(ms || 0));
+        const m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000), ds = Math.floor((ms % 1000) / 100);
+        return m > 0 ? `${m}分${String(sec).padStart(2, "0")}秒` : `${sec}.${ds}秒`;
+    }
+    function miniSubjectLabel(i) { return (RAID_BOSS_VIEW[i.bossKey] || {}).subjectLabel || subjName(i.subject); }
+    function updateMiniCommand() {
+        const cmd = document.getElementById('mini-command'); if (!cmd) return;
+        if (!isMiniActive()) { cmd.style.display = 'none'; return; }
+        const i = miniData.info, me = miniData.me, done = miniKilled();
+        cmd.style.display = 'block';
+        cmd.classList.toggle('done', done);
+        document.getElementById('mini-command-label').innerText = done ? "🐧 ミニボス討伐済み！" : "🐧 ミニボス出現中！（今日だけ）";
+        let sub = `出題：${miniSubjectLabel(i)}／今日24時まで`;
+        if (done) sub = `討伐タイム ${fmtMs(me.killMs)}／ランキングを見てみよう`;
+        else if (me && me.hp < me.maxHp) sub += `／ボスの残りHP ${Math.max(1, Math.ceil(me.hp / me.maxHp * 100))}%`;
+        document.getElementById('mini-command-sub').innerText = sub;
+    }
+    function showMiniAlert() {
+        if (!isMiniActive() || miniKilled()) return;
+        const el = document.getElementById('mini-alert');
+        if (document.getElementById('main-menu-screen').style.display !== 'block') return;   // テスト中などには出さない
+        const img = (RAID_BOSS_VIEW[miniData.info.bossKey] || {}).img || "";
+        el.querySelectorAll('.ma-boss img').forEach(x => x.src = img);
+        el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+        miniAlertShownThisLaunch = true;
+        if (navigator.vibrate) navigator.vibrate([60, 60, 60, 60, 160]);
+        setTimeout(hideMiniAlert, 2600);
+    }
+    function hideMiniAlert() { document.getElementById('mini-alert').classList.remove('show'); }
+    function miniAsRaidState() {
+        const i = miniData && miniData.info, me = miniData && miniData.me;
+        if (!i || !me) return null;
+        return { id: "mini_" + i.date, mini: true, bossKey: i.bossKey, name: i.name, subject: i.subject, maxHp: me.maxHp, hp: me.hp,
+                 status: me.killedAt ? "defeated" : "active", endAt: i.endAt, schoolWeak: [], lastHitName: me.killedAt ? studentName : "" };
+    }
+    function enterMiniMode() {
+        if (rbKind !== "mini") { raidStateHold = raidState; rbKind = "mini"; }
+        raidState = miniAsRaidState();
+    }
+    function leaveMiniMode() {
+        if (rbKind !== "mini") return;
+        rbKind = "raid";
+        if (raidStateHold !== undefined) raidState = raidStateHold;
+        raidStateHold = undefined;
+    }
+    async function openMiniScreen() {
+        stopRaidBattleTimers();
+        if (raidPollTimer) { clearInterval(raidPollTimer); raidPollTimer = null; }
+        enterMiniMode();
+        hideAllScreens();
+        document.getElementById('mini-screen').style.display = 'block';
+        updateEquipPowerLabels();
+        renderMiniScreen();
+        await refreshRaidState(true);
+        if (document.getElementById('mini-screen').style.display === 'block') renderMiniScreen();
+    }
+    function leaveMini() { leaveMiniMode(); backToMainMenu(); }
+    function renderMiniScreen() {
+        const i = miniData && miniData.info, me = miniData && miniData.me, past = (miniData && miniData.past) || {};
+        const btns = document.querySelectorAll('.mini-start-btn');
+        const setBtns = ok => btns.forEach(b => { b.disabled = !ok; b.style.opacity = ok ? "1" : "0.45"; });
+        const note = document.getElementById('mini-note'), info = document.getElementById('mini-info');
+        document.getElementById('mini-result-box').innerHTML = "";
+        if (!i) {
+            document.getElementById('mini-boss-img').src = "";
+            document.getElementById('mini-boss-name').innerText = "ミニボス";
+            document.getElementById('mini-hp-text').innerText = "";
+            document.getElementById('mini-time-text').innerText = "";
+            note.innerText = "今日はミニボスの日ではありません（毎週 日曜・水曜の 6時〜24時）";
+            info.innerHTML = ""; document.getElementById('mini-times').innerHTML = miniTimesHtml(null, past);
+            setBtns(false); return;
+        }
+        document.getElementById('mini-boss-img').src = (RAID_BOSS_VIEW[i.bossKey] || {}).img || "";
+        document.getElementById('mini-boss-name').innerText = i.name;
+        const maxHp = me ? me.maxHp : 0, hp = me ? me.hp : 0;
+        const pct = maxHp ? Math.max(0, Math.min(100, hp / maxHp * 100)) : 100;
+        document.getElementById('mini-hp-fill').style.width = pct + "%";
+        document.getElementById('mini-hp-text').innerText = me ? `HP ${Number(hp).toLocaleString()} / ${Number(maxHp).toLocaleString()}` : "HP --";
+        const stage = document.getElementById('mini-boss-stage');
+        stage.classList.toggle('is-defeated', miniKilled());
+        stage.classList.toggle('lowhp', !miniKilled() && pct <= 20);
+        const now = raidNow();
+        document.getElementById('mini-time-text').innerText = isMiniActive() ? `今日24時まで（${formatRaidRemaining(i.endAt - now).replace("残り ", "あと")}）` : (now < i.startAt ? "朝6時に出現" : "今日はおしまい");
+        const down = getRaidDownUntil();
+        let ok = false;
+        if (!isMiniActive()) note.innerText = now < i.startAt ? "🌙 ミニボスは朝6時に現れるよ" : "ミニボスは帰ってしまった…（次は日曜か水曜）";
+        else if (!me) note.innerText = "読み込み中…";
+        else if (miniKilled()) note.innerText = "🎉 今日のミニボスは討伐済み！ 次のミニボスでタイムを縮めよう";
+        else if (down > Date.now()) note.innerText = `😵 戦闘不能… あと${Math.ceil((down - Date.now()) / 60000)}分で復活`;
+        else { ok = true; note.innerText = getRaidMyHp() < 100 ? `🧑 あなたのHP ${getRaidMyHp()} / 100（1分で${RAID_HP_REGEN_PER_MIN}回復）` : "ボスのHPは今日のあいだ残るよ。何回でも挑戦できる！"; }
+        setBtns(ok);
+        if (miniKilled()) document.getElementById('mini-result-box').innerHTML = miniResultHtml(me.killMs, past);
+        document.getElementById('mini-times').innerHTML = miniTimesHtml(me, past);
+        const rank = getMyRankInfo(i.subject);
+        info.innerHTML = `出題：<b>${miniSubjectLabel(i)}</b>（自分の学年までの範囲）<br>` +
+            `あなたの${subjName(i.subject)}ランク：${rankChipHtml(rank)} → ボスのHP <b>${maxHp ? Number(maxHp).toLocaleString() : "--"}</b><br>` +
+            `<small>ランクが高いほどボスのHPも多い。<b>装備が強いほど早く倒せる！</b><br>倒すと🏅メダル2枚（1日1回）。レートやボス戦のランキングは変わらないよ。</small>`;
+    }
+    function miniTimesHtml(me, past) {
+        const cur = me && me.killedAt ? fmtMs(me.killMs) : (me && me.hp < me.maxHp ? "挑戦中" : "--");
+        return `<div class="now">今回<b>${cur}</b></div><div>先週<b>${past.lastWeek ? fmtMs(past.lastWeek) : "--"}</b></div><div>自己ベスト<b>${past.best ? fmtMs(Math.min(past.best, me && me.killedAt ? me.killMs : Infinity)) : (me && me.killedAt ? fmtMs(me.killMs) : "--")}</b></div>`;
+    }
+    function miniResultHtml(ms, past) {
+        const ref = past.lastWeek ? { ms: past.lastWeek, label: "先週" } : (past.prev ? { ms: past.prev.ms, label: "前回" } : null);
+        let diff = `<div class="mr-diff">はじめての記録！ 次はもっと速く倒そう</div>`;
+        if (ref) {
+            const d = ref.ms - ms;
+            diff = d >= 0 ? `<div class="mr-diff up">${ref.label}（${fmtMs(ref.ms)}）より ${fmtMs(d)} 速い！ 強くなってる！</div>` : `<div class="mr-diff down">${ref.label}（${fmtMs(ref.ms)}）より ${fmtMs(-d)} おそかった…</div>`;
+        }
+        return `<div class="mini-result"><div style="font-weight:900; color:#a5f3fc;">⏱ 討伐タイム</div><div class="mr-time">${fmtMs(ms)}</div>${diff}</div>`;
+    }
+    function startMiniBattle(mode) {
+        if (!isMiniActive() || !miniData.me) { alert("ミニボスは今いないよ（日曜・水曜の6時〜24時）"); return; }
+        if (miniKilled()) { alert("今日のミニボスはもう倒したよ！"); return; }
+        enterMiniMode();
+        startRaidBattle(mode);
+    }
+    function miniSendHit(dmg, crit, base, kind) {
+        const i = miniData && miniData.info; if (!i || !rb) return;
+        raidState.hp = Math.max(0, raidState.hp - dmg); rb.miniPending++;
+        updateRaidBattleBossUI();
+        const myRb = rb;
+        const params = new URLSearchParams();
+        params.append('action', 'mini_hit'); params.append('date', i.date);
+        params.append('studentId', studentId); params.append('studentName', studentName);
+        params.append('base', String(base == null ? dmg : base)); params.append('crit', crit || ""); params.append('kind', kind || "");
+        params.append('ses', myRb.miniSes); params.append('el', String(Date.now() - myRb.startedAt));
+        fetch(GAS_WEB_APP_URL, { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(data => {
+                myRb.miniPending = Math.max(0, myRb.miniPending - 1);
+                if (!data || rbKind !== "mini" || !raidState || !raidState.mini) return;
+                const onKill = d => {
+                    if (miniData.me) { miniData.me.hp = 0; miniData.me.killedAt = Date.now(); miniData.me.killMs = d.killMs || 0; miniData.me.reward = d.reward || 0; }
+                    if (d.medalGrants) { try { applyMedalGrants(d.medalGrants); } catch (e) {} }
+                    raidState.hp = 0; raidState.status = "defeated"; raidState.lastHitName = studentName;
+                    if (rb === myRb) raidDefeated(true);
+                };
+                if (data.ok) {
+                    if (typeof data.dmg === "number" && data.dmg !== dmg) { myRb.total += data.dmg - dmg; if (crit && !data.crit) myRb.crits = Math.max(0, myRb.crits - 1); }
+                    if (miniData.me) miniData.me.hp = data.hp;
+                    if (data.defeated) { onKill(data); return; }
+                    if (!myRb.miniPending) raidState.hp = data.hp;
+                    if (rb === myRb) updateRaidBattleBossUI();
+                } else if (data.reason === "defeated") onKill(data);
+                else if (data.reason === "too_fast") { raidState.hp += dmg; myRb.total = Math.max(0, myRb.total - dmg); if (rb === myRb) updateRaidBattleBossUI(); }
+                else if (data.reason === "not_active") { if (miniData.info) miniData.info.endAt = Math.min(miniData.info.endAt, raidNow()); if (rb === myRb) raidEscaped(); }
+            })
+            .catch(e => { myRb.miniPending = Math.max(0, myRb.miniPending - 1); console.error("mini_hit error:", e); });
+    }
+    function miniAfterBattle(defeated) {
+        const box = document.getElementById('rb-finish-box');
+        let res = document.getElementById('rb-mini-result');
+        if (!res) { res = document.createElement('div'); res.id = 'rb-mini-result'; box.insertBefore(res, box.firstChild); }
+        res.innerHTML = defeated && miniData && miniData.me ? miniResultHtml(miniData.me.killMs, miniData.past || {}) + `<div style="text-align:center; font-weight:900; color:#fde047;">🏅 メダル ×${miniData.me.reward || 2}</div>` : "";
+        if (defeated) setTimeout(() => refreshRaidState(true), 1500);   // 自己ベストなどを読み直す
+    }
+    // ⏱ 討伐タイムランキング（戦績の画面）
+    function openMiniRanking() {
+        const subj = miniData && miniData.info ? miniData.info.subject : "science";
+        leaveMiniMode(); showRateScreen(); selectRateSubject(subj); toggleRateView('mini');
+    }
+    async function loadMiniRanking(subject) {
+        const head = document.getElementById('mini-rank-head'), list = document.getElementById('mini-rank-list');
+        document.getElementById('mini-rank-subject-label').innerText = subjName(subject);
+        head.innerText = ""; list.innerHTML = '<div style="padding:10px; color:#94a3b8;">読み込み中…</div>';
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=get_mini_ranking&subject=${subject}&level=${isElem() ? "小" : "中"}&studentId=${encodeURIComponent(studentId || "")}`);
+            const d = await res.json();
+            if (currentRateTab !== subject) return;
+            if (!d || !d.date || !(d.list || []).length) {
+                head.innerText = "";
+                list.innerHTML = `<div style="padding:12px; color:#94a3b8; line-height:1.7;">まだ記録がありません。<br>${subjName(subject)}のミニボス（日曜・水曜）を倒すと、ここにタイムがのるよ！</div>`;
+                return;
+            }
+            const W = "日月火水木金土", dt = new Date(d.date + "T00:00:00+09:00");
+            head.innerHTML = `${dt.getMonth() + 1}/${dt.getDate()}(${W[dt.getDay()]})のミニボス・${d.total}人が討伐` + (d.myRank ? `<br><span style="color:#fbbf24;">あなた：${d.myRank}位（${fmtMs(d.myMs)}）</span>` : "<br>あなたはこの日の記録なし");
+            const chip = k => { const t = RANK_TIERS.find(x => x.key === k); return k === "legend" ? "レジェンド" : (t ? t.name : ""); };
+            list.innerHTML = d.list.map((r, idx) => {
+                const n = idx + 1, medal = n === 1 ? "🥇 1位" : n === 2 ? "🥈 2位" : n === 3 ? "🥉 3位" : `${n}位`;
+                return `<div class="menu-item" style="display:flex; justify-content:space-between;${r.me ? " background:rgba(217,119,6,0.15); color:#fbbf24;" : ""}"><span>${medal} ${escapeHtml(r.name)} <small style="opacity:0.6">${chip(r.rank)}</small></span><span style="font-weight:bold;">${fmtMs(r.ms)}</span></div>`;
+            }).join("");
+        } catch (e) { list.innerHTML = '<div style="padding:10px; color:#f87171;">読み込めませんでした</div>'; }
+    }
+    // 🆕 アップデートのお知らせ（1回読んだら出ない）
+    const UPDATE_ID = "2026-12-19-mini";
+    const UPDATE_NOTES = [
+        ["🐧", "<b>ミニボス登場！</b><br>毎週 日曜・水曜の6時〜24時に「ボスの分身」が出るよ。ひとりで戦って、装備の強さを試そう！（倒すとメダル2枚）"],
+        ["⏱", "<b>「レートをみる」が「戦績をみる」に</b><br>ミニボスの討伐タイムのランキングも見られるよ。"],
+        ["👆", "<b>宝箱は画面のどこをタップしても開く</b>ようになったよ。"]
+    ];
+    let updatePopupTries = 0;
+    function maybeShowUpdatePopup() {
+        if (!studentKey || isTrial) return;
+        const k = `quiz_update_seen_${studentKey}`;
+        if (localStorage.getItem(k) === UPDATE_ID) return;
+        try { if (needTutorial()) { localStorage.setItem(k, UPDATE_ID); return; } } catch (e) {}   // はじめての子にはチュートリアルだけ
+        const busy = ['tut', 'xmas-popup', 'drop-chest-popup', 'title-popup', 'mission-clear-popup', 'raid-result-popup', 'notice-popup', 'item-zoom'].some(id => { const e = document.getElementById(id); return e && e.style.display && e.style.display !== 'none'; })
+            || document.getElementById('raid-alert').classList.contains('show') || document.getElementById('mini-alert').classList.contains('show')
+            || document.getElementById('main-menu-screen').style.display !== 'block';
+        if (busy) { if (++updatePopupTries < 30) setTimeout(maybeShowUpdatePopup, 2000); return; }
+        document.getElementById('update-list').innerHTML = UPDATE_NOTES.map(n => `<li><span class="ic">${n[0]}</span><span>${n[1]}</span></li>`).join("");
+        document.getElementById('update-popup').style.display = 'flex';
+    }
+    function closeUpdatePopup() {
+        document.getElementById('update-popup').style.display = 'none';
+        if (studentKey) localStorage.setItem(`quiz_update_seen_${studentKey}`, UPDATE_ID);
+    }
+
     // ---------- レイド報酬の受け取り ----------
     function claimRaidRewards(results) {
         if (!studentKey || !results.length) return;
@@ -6533,7 +6892,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     // 参加していなくても、討伐・逃亡を一度だけ知らせる
     function announceRaidEndIfNeeded() {
-        if (!raidState || !studentKey || raidState.status === "active" || raidState.status === "ended") return;
+        if (!raidState || raidState.mini || !studentKey || raidState.status === "active" || raidState.status === "ended") return;
         if (isRaidAnnounced(raidState.id)) return;
         markRaidAnnounced(raidState.id);
         if (raidState.myDmg > 0) return; // 参加者には報酬の知らせが出る
@@ -6875,8 +7234,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
 
     function startRaidBattle(mode) {
-        if (!isRaidActive()) { alert("レイドボスは去ってしまった…"); return; }
-        if (isRaidNightLocal() || raidServerNight) { alert("💤 ボスは眠っている…朝6時に目覚めるよ。"); return; }
+        if (rbKind === "mini") {   // 🐧 ミニボス
+            if (!isMiniActive() || !raidState || !raidState.mini) { alert("ミニボスは帰ってしまった…"); return; }
+            if (raidState.status === "defeated") { alert("今日のミニボスはもう倒したよ！"); return; }
+        } else {
+            if (!isRaidActive()) { alert("レイドボスは去ってしまった…"); return; }
+            if (isRaidNightLocal() || raidServerNight) { alert("💤 ボスは眠っている…朝6時に目覚めるよ。"); return; }
+        }
         if (getRaidDownUntil() > Date.now()) { alert("😵 戦闘不能中… もう少し休もう。"); return; }
         const startHp = getRaidMyHp();
         if (startHp <= 0) { alert("😵 HPが回復するまで休もう。"); return; }
@@ -6892,7 +7256,8 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                used: new Set(), current: null, count: 0,
                myHp: startHp, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false,
                nextBossAttackAt: Date.now() + RAID_BOSS_ATTACK_INTERVAL, bossAttacks: 0,
-               equip: getEquipBonus(), chain: 0, phoenixUsed: false, lastRegen: Date.now(), potionLeft: 3, seiiUsed: false };
+               equip: getEquipBonus(), chain: 0, phoenixUsed: false, lastRegen: Date.now(), potionLeft: 3, seiiUsed: false,
+               miniSes: Math.random().toString(36).slice(2, 10), startedAt: Date.now(), miniPending: 0 };
         rb.nextBossAttackAt = Date.now() + raidBossInterval();
         const ses = loadRaidSession();   // 🔒 10分以内の再挑戦は前回の続きから
         let pendingMiss = false;
@@ -6922,7 +7287,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         showRaidQuestion();
         stopRaidBattleTimers();
         rbTickTimer = setInterval(raidTick, 250);
-        if (!raidPollTimer) openRaidPollOnly();
+        document.getElementById('rb-lobby-btn').innerText = rbKind === "mini" ? "ミニボス画面に戻る" : "レイド画面に戻る";
+        document.getElementById('raid-battle-screen').classList.toggle('mini-mode', rbKind === "mini");
+        const mres = document.getElementById('rb-mini-result'); if (mres) mres.innerHTML = "";
+        if (!raidPollTimer && rbKind !== "mini") openRaidPollOnly();
     }
     function openRaidPollOnly() {
         raidPollTimer = setInterval(async () => {
@@ -7097,11 +7465,12 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             return;
         }
         rb.answering = false;
-        localStorage.setItem(`quiz_raid_down_until_${studentKey}`, String(Date.now() + RAID_DOWN_MS / (omamoriOn() ? 2 : 1)));   // 🧧 迎春のお守り：半分（15分）
+        const downMs = (rbKind === "mini" ? MINI_DOWN_MS : RAID_DOWN_MS) / (omamoriOn() ? 2 : 1);   // 🧧 迎春のお守り：半分 ／ 🐧 ミニボスは10分
+        localStorage.setItem(rbk("down_until"), String(Date.now() + downMs));
         // HPは0から1分で10回復（10分で満タン）。休みが終わるころには満タン
-        localStorage.setItem(`quiz_raid_hp_${studentKey}`, JSON.stringify({ hp: 0, at: Date.now() }));
+        localStorage.setItem(rbk("hp"), JSON.stringify({ hp: 0, at: Date.now() }));
         schedulePlayerSync();
-        raidLog(`😵 戦闘不能… ${Math.round(RAID_DOWN_MS / (omamoriOn() ? 2 : 1) / 60000)}分間は戦えない`, "hurt");
+        raidLog(`😵 戦闘不能… ${Math.round(downMs / 60000)}分間は戦えない`, "hurt");
         finishRaidBattle(true);
     }
 
@@ -8560,7 +8929,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function tutToTop() {
         tutStage = "fab";
-        hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block';
+        hideAllScreens(); leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block';
         window.scrollTo(0, 0);
         const fab = document.getElementById('gacha-fab');
         setTimeout(() => {
@@ -8602,7 +8971,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         try { schedulePlayerSync(); } catch (e) {}   // ほかの端末でも出ないように保存
         tutEl().style.display = 'none';
         try { closeGacha(); } catch (e) {}
-        hideAllScreens(); document.getElementById('main-menu-screen').style.display = 'block';
+        hideAllScreens(); leaveMiniMode(); document.getElementById('main-menu-screen').style.display = 'block';
         try { checkRaidOnLaunch(); } catch (e) {}
     }
     // 📜 URと超レアのフレーバーテキスト
@@ -9236,6 +9605,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
 
     function sendRaidHit(dmg, crit, base, kind) {
         if (!raidState) return;
+        if (rbKind === "mini") { miniSendHit(dmg, crit, base, kind); return; }   // 🐧 ミニボスは自分だけのHP
         // 画面はすぐ減らす（サーバーの結果が来たら合わせる）
         raidState.hp = Math.max(0, raidState.hp - dmg);
         updateRaidBattleBossUI();
@@ -9317,7 +9687,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (!rb || rb.ended) return;
         const wasAnswering = rb.answering;   // 答えている途中の問題は数えない
         if (!down) { rb.answering = false; saveRaidSession(); saveRaidMyHp(rb.myHp); }
-        if (down || defeated || escaped) localStorage.removeItem(`quiz_raid_session_${studentKey}`);
+        if (down || defeated || escaped) localStorage.removeItem(rbk("session"));
         rb.ended = true; rb.answering = false;
         stopRaidBattleTimers();
         updateEquipPowerLabels();
@@ -9334,6 +9704,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-question').scrollIntoView({ behavior: 'smooth', block: 'start' });
         sendPerfStatsToSpreadsheet();
         updateRaidMyUI();
+        if (rbKind === "mini") { miniAfterBattle(defeated); return; }   // 🐧 ミニボス：討伐タイムを出す
         setTimeout(() => { refreshRaidState().then(() => showNextRaidResult()); }, 1500);   // 討伐していれば報酬を受け取る
     }
 
