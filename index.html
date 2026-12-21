@@ -1006,6 +1006,45 @@ body {
 #update-popup button { width:100%; margin-top:12px; padding:12px; border:none; border-radius:12px; background:linear-gradient(135deg,#0891b2,#6d28d9); color:#fff; font-weight:900; font-size:1rem; cursor:pointer; }
 body.trial #mini-command, body.trial #update-popup { display:none !important; }
 
+
+/* 🔥 FEVER・コンボ（大きく見やすく） */
+#rb-fever-bar { display:none; position:relative; margin:4px 0 6px; padding:6px 10px 9px; border-radius:12px; text-align:center; overflow:hidden;
+  background:linear-gradient(90deg,#be185d,#f97316,#be185d); background-size:200% 100%; animation: feverBg 1s linear infinite;
+  border:2px solid #fde047; box-shadow:0 0 18px rgba(249,115,22,0.8); }
+#rb-fever-bar.on { display:block; }
+#rb-fever-bar .fv-title { font-size:1.45rem; font-weight:900; color:#fff; letter-spacing:2px; text-shadow:0 0 6px #000, 0 0 14px #fde047; animation: feverPulse 0.5s ease-in-out infinite; }
+#rb-fever-bar .fv-sub { font-size:0.8rem; font-weight:900; color:#fff7ed; }
+#rb-fever-bar .fv-gauge { position:absolute; left:0; bottom:0; height:5px; background:#fde047; box-shadow:0 0 8px #fde047; transition:width 0.25s linear; }
+@keyframes feverBg { from { background-position:0 0; } to { background-position:200% 0; } }
+@keyframes feverPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.07); } }
+#raid-battle-screen.fever { box-shadow: inset 0 0 0 3px #f97316, inset 0 0 40px rgba(249,115,22,0.55); animation: feverEdge 0.6s ease-in-out infinite alternate; }
+@keyframes feverEdge { from { box-shadow: inset 0 0 0 3px #f97316, inset 0 0 30px rgba(249,115,22,0.45); } to { box-shadow: inset 0 0 0 3px #fde047, inset 0 0 60px rgba(236,72,153,0.65); } }
+.fever-slam { position:fixed; left:0; right:0; top:34%; z-index:62; text-align:center; pointer-events:none; font-weight:900; color:#fff;
+  font-size:3.4rem; letter-spacing:4px; -webkit-text-stroke:2px #be185d; text-shadow:0 0 12px #f97316, 0 0 30px #fde047; animation: feverSlam 1.3s ease-out forwards; }
+.fever-slam small { display:block; font-size:1.1rem; letter-spacing:1px; -webkit-text-stroke:0; color:#fde047; text-shadow:0 0 6px #000; }
+@keyframes feverSlam { 0% { transform:scale(3); opacity:0; } 18% { transform:scale(0.9); opacity:1; } 28% { transform:scale(1.05); } 75% { transform:scale(1); opacity:1; } 100% { transform:scale(1.2); opacity:0; } }
+/* コンボのゲージ（10コンボで確定超会心） */
+#rb-combo-box { display:flex; align-items:center; gap:8px; margin:2px 0 4px; }
+#rb-combo-box .cb-num { min-width:86px; font-weight:900; font-size:1.25rem; color:#fde047; text-shadow:0 0 8px rgba(250,204,21,0.8); text-align:left; line-height:1; }
+#rb-combo-box .cb-num small { font-size:0.65rem; color:#fef3c7; letter-spacing:1px; }
+#rb-combo-box .cb-num.pop { animation: comboPop 0.3s ease-out; }
+@keyframes comboPop { 0% { transform:scale(1.5); } 100% { transform:scale(1); } }
+#rb-combo-box .cb-gauge { flex:1; height:12px; background:#0f172a; border:1px solid #a16207; border-radius:8px; overflow:hidden; position:relative; }
+#rb-combo-box .cb-gauge div { height:100%; background:linear-gradient(90deg,#f59e0b,#fde047); transition:width 0.25s; }
+#rb-combo-box .cb-gauge.full div { background:linear-gradient(90deg,#d946ef,#f0abfc); box-shadow:0 0 10px #f0abfc; }
+#rb-combo-box .cb-next { font-size:0.68rem; font-weight:900; color:#fcd34d; white-space:nowrap; }
+#rb-combo-box.zero .cb-num { color:#64748b; text-shadow:none; }
+/* 💥 ダメージの数字を大きく・ふちどり */
+.dmg-pop { font-size:2.6rem !important; -webkit-text-stroke:1.5px #7f1d1d; paint-order:stroke fill; top:68% !important; }
+.dmg-pop.big { font-size:3rem !important; -webkit-text-stroke:1.5px #7c2d12; }
+.dmg-pop.crit { font-size:3.5rem !important; -webkit-text-stroke:2px #713f12; top:88% !important; }
+.dmg-pop.super { font-size:4.3rem !important; -webkit-text-stroke:2px #701a75; top:92% !important; }
+.dmg-pop .dmg-label { font-size:0.42em; -webkit-text-stroke:0; }
+.dmg-pop.fever-hit .dmg-num { color:#fdba74; }
+.dmg-pop .dmg-sub { display:block; font-size:0.32em; letter-spacing:1px; -webkit-text-stroke:0; color:#fde047; text-shadow:0 0 4px #000, 0 0 8px #000; margin-top:2px; }
+.dmg-badges span { font-size:0.78rem !important; padding:2px 7px !important; }
+#rb-total { font-size:0.95rem; color:#fde047 !important; }
+
 /* ⚔️ レイド：メニューのコマンド */
 #raid-command { display:none; width:100%; margin:12px 0 0; padding:12px; border:2px solid #ef4444; border-radius:10px;
   background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 50%,#7f1d1d 100%); color:#fff; font-weight:900; font-size:0.95rem; letter-spacing:1px; cursor:pointer;
@@ -1741,7 +1780,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/19 ミニボス</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/21 FEVER表示</div>
         </div>
     </div>
 
@@ -2146,7 +2185,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     <div id="rate-screen" class="screen" style="display: none;">
         <h2><span class="trial-hide">戦績 🏆</span><span class="trial-only">レート 🏆</span></h2>
         <div class="section-screen-desc trial-hide" style="background: rgba(30, 41, 59, 0.4); border-left-color: #eab308; color: #cbd5e1; margin-bottom: 15px;">
-            🏆 <b>目指せランキング１位！</b> 今の努力がリアルタイムで形になる！ライバルたちを全員ぶち抜いて、今月の絶対王者の座を掴み取れ！天下無双の学力を証明しよう！天辺で待ってるぞ！🔥
+            🏅 <b>上位にはメダル配布！</b> 力をつけて上位を目指そう！🔥
         </div>
         <div id="rate-subject-selector-view">
             <p style="font-size: 0.95rem; color: #94a3b8; margin-bottom: 15px; font-weight: bold;">見たい教科を選んでね</p>
@@ -2172,6 +2211,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                     <canvas id="rate-history-chart"></canvas>
                 </div>
             </div>
+            <div id="rate-medal-note" class="trial-hide" style="font-size:0.8rem; font-weight:bold; color:#fde047; background:rgba(120,53,15,0.35); border:1px solid #a16207; border-radius:8px; padding:6px 8px; margin:8px 0 0; text-align:left;"></div>
             <div id="rate-mini-section" style="display: none;">
                 <h3 style="text-align: left; margin: 15px 0 8px 0; color: #ffffff; font-size: 1.05rem; border-bottom: 2px solid #1e293b; padding-bottom: 3px;">⏱ ミニボス討伐タイム（<span id="mini-rank-subject-label">理科</span>）</h3>
                 <div id="mini-rank-head" style="font-size:0.85rem; color:#94a3b8; font-weight:bold; margin-bottom:6px;"></div>
@@ -2272,6 +2312,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         <div id="rb-rank-line" class="rb-rank-line"></div>
         <div id="rb-equip-line" class="rb-equip-line"></div>
         <div class="rb-me"><span>🧑 あなた</span><div class="bar"><div id="rb-my-hp-fill" style="width:100%;"></div></div><span id="rb-my-hp-text">100</span></div>
+        <div id="rb-fever-bar"><div class="fv-title">🔥 FEVER TIME 🔥</div><div class="fv-sub" id="rb-fever-sub">ダメージ×2　あと15秒</div><div class="fv-gauge" id="rb-fever-gauge"></div></div>
+        <div id="rb-combo-box" class="zero"><div class="cb-num" id="rb-combo-num">0<small> COMBO</small></div><div class="cb-gauge" id="rb-combo-gauge"><div style="width:0%"></div></div><div class="cb-next" id="rb-combo-next">10で超会心</div></div>
         <div class="rb-status"><span id="rb-progress">1問目</span><span id="rb-combo"></span><span id="rb-total">与ダメ 0</span></div>
         <div id="rb-question" class="question">問題</div>
         <div id="rb-finish-box" style="display:none;">
@@ -2582,7 +2624,17 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     function correctTextOf(q) { return (q.type === "en_to_ja" || q.type === "ja_to_en") ? q.correctText : (Array.isArray(q.choices) ? q.choices[q.correct] : ""); }
     function inputOkFor(q) {
         if (currentMode === "term_test") return true;
+        return inputOkQ(q);
+    }
+    // 記述で答えられる問題か（定期テスト対策の外でも使う：ボス戦の入力モードなど）
+    // 選択肢を見ないと答えが1つに決まらない問題（「正しいものはどれか」「組み合わせはどれか」など）
+    const CHOICE_ONLY_Q_RE = /組み?合わせ|組合せ|次のうち|つぎのうち|次の中|つぎの中|選び|選べ|えらび|えらべ|ア[〜～~]|あてはまるもの|当てはまるもの|正しいもの|誤っているもの|まちがっているもの|間違っているもの|適切なもの|ふさわしいもの/;
+    function inputOkQ(q) {
         if (q.type === "en_to_ja" || q.type === "ja_to_en") return true;   // 単語・漢字は「、」で区切った別の答えも判定できるので、いつも記述
+        const qt = String(q.question || "").normalize("NFKC");
+        if (!/何という|何といい|なんという|何と呼|なんと呼/.test(qt) && CHOICE_ONLY_Q_RE.test(qt)) return false;   // 「正しいものはどれか」など、選択肢がないと答えられない
+        const ans0 = String(correctTextOf(q) || "").normalize("NFKC");
+        if (/どれ|どちら/.test(qt) && (/[・]/.test(ans0) || /だけ/.test(ans0))) return false;   // 「火成岩に多い鉱物はどれか → セキエイ・チョウ石」のような組み合わせの答え
         const t = String(correctTextOf(q) || "").replace(/[（(][^）)]*[）)]/g, "").replace(/[〔［\[][^〕］\]]*[〕］\]]/g, "").replace(/\s/g, "");
         if (!t || /[。、，,]/.test(t)) return false;
         return [...t].length <= INPUT_MAX_LEN;
@@ -5118,6 +5170,10 @@ if (validTickets.length > 0) {
             const b = document.getElementById(btns[k]); if (b) b.style.backgroundColor = k === subView ? '#1d4ed8' : '#334155';
         });
         if (subView === 'mini') loadMiniRanking(currentRateTab);
+        const note = document.getElementById('rate-medal-note');   // 🏅 メダルがもらえる旨（短く）
+        if (note) note.innerHTML = subView === 'mini'
+            ? "🏅 ミニボスの日ごとに <b>1位10枚・2位5枚・3位2枚・4位1枚</b>！（次の日の朝に配布）"
+            : "🏅 月はじめに、前の月のランクでメダル！ <b>シルバー1枚〜マスター5枚・レジェンド7枚</b>";
     }
     
     function tryFinishLearning() { hideAllScreens(); document.getElementById('confirm-screen').style.display = 'block'; }
@@ -5862,6 +5918,32 @@ if (validTickets.length > 0) {
     const fzIsAllHiragana = s => /^[ぁ-ゖー～]+$/.test(s);
     const fzHasKanji = s => /[一-鿿々]/.test(s);
 
+    // 🔤 表記ゆれ①：カタカナののばす音（リンカン＝リンカーン）。カタカナを含む答えで、「ー」をのぞくと同じなら正解
+    function fzSameWithoutChoon(inp, ansNorm, ansRaw) {
+        if (!/[ァ-ヶ]/.test(String(ansRaw).normalize("NFKC"))) return false;
+        const a = ansNorm.replace(/ー/g, ""), b = inp.replace(/ー/g, "");
+        return a.length >= 3 && a === b && inp !== ansNorm;
+    }
+    // 🔤 表記ゆれ②：答えがひらがなのところを漢字で書いた（もり上がった＝盛り上がった）
+    //   答えのひらがなのかたまり（2〜4文字）を「漢字1〜2文字＋送りがな（かたまりの後ろの1文字以上）」に置きかえてもよい
+    function fzKanjiForKana(inp, ansRaw) {
+        if (!fzHasKanji(inp)) return false;
+        // カタカナはそのまま残して、ひらがなのかたまりだけを見る（アンモニア などは置きかえない）
+        const raw = String(ansRaw || "").normalize("NFKC").replace(/[\s　。．.!！?？「」『』"'"']/g, "");
+        const parts = raw.match(/[ぁ-ゖ]+|[^ぁ-ゖ]+/g) || [];
+        if (!parts.some(p => !/^[ぁ-ゖ]+$/.test(p) && /[一-鿿々ァ-ヶ]/.test(p))) return false;   // ぜんぶひらがなの答え（やく・がく など）は対象外
+        let used = false;
+        const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = parts.map(p => {
+            const lit = esc(fzNormalizeJa(p));
+            if (!/^[ぁ-ゖ]+$/.test(p) || p.length < 2 || p.length > 4) return lit;
+            used = true;
+            const sufs = []; for (let k = 1; k < p.length; k++) sufs.push(esc(p.slice(k)));   // 送りがなを1文字以上のこす（もり→盛り）
+            return `(?:${lit}|[一-鿿々]{1,2}(?:${sufs.join("|")}))`;
+        }).join("");
+        if (!used) return false;
+        try { return new RegExp(`^${re}$`).test(inp); } catch (e) { return false; }
+    }
     // 日本語の答えの判定。opts.loose=false のときは表記ゆれだけ許し、部分一致・1文字違いは認めない（理科・社会の用語用）
     function judgeJaAnswer(input, correctStr, opts) {
         const loose = !opts || opts.loose !== false;
@@ -5878,6 +5960,8 @@ if (validTickets.length > 0) {
                 let r = "wrong";
                 if (ans.variants.has(inp)) r = "perfect";
                 if (r === "wrong") { for (const v of inpVariants) if (ans.variants.has(v)) { r = "ok"; break; } }
+                if (r === "wrong") { for (const v of ans.variants) if (fzSameWithoutChoon(inp, v, ans.raw)) { r = "ok"; break; } }
+                if (r === "wrong" && fzKanjiForKana(inp, ans.raw)) r = "ok";
                 if (loose && r === "wrong" && inp.length >= FUZZY_CONFIG.minPartialLen) {
                     for (const v of ans.variants) {
                         if (v.length < 2) continue;
@@ -5893,6 +5977,12 @@ if (validTickets.length > 0) {
                 if (r === "wrong" && fzHasKanji(inp) && !fzHasKanji(ans.raw) && /[ぁ-ゖァ-ヶ]/.test(ans.raw)) r = "unknown_kana";
                 if (rankOf[r] > rankOf[best]) best = r;
             }
+        }
+        // 🔤 表記ゆれ③：答えが「姉/妹」のように短い言葉の並びで、ぜんぶつなげて書いた（姉妹・兄弟）
+        if (best !== "perfect" && best !== "ok" && inputs.length === 1 && answers.length >= 2 && answers.every(a => fzNormalizeJa(a.raw).length <= 2)) {
+            const parts = answers.map(a => fzNormalizeJa(a.raw));
+            const perms = parts.length === 2 ? [parts.join(""), parts[1] + parts[0]] : [parts.join("")];
+            if (perms.includes(inputs[0])) best = "ok";
         }
         const isCorrect = best === "perfect" || best === "ok" || (best === "close" && FUZZY_CONFIG.closeCountsAsCorrect);
         return { result: best, isCorrect };
@@ -7245,13 +7335,14 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const startHp = getRaidMyHp();
         if (startHp <= 0) { alert("😵 HPが回復するまで休もう。"); return; }
         const fullPool = getRaidQuestionPool(raidState.subject);
-        const studiedPool = getStudiedRaidPool(fullPool);
-        if (fullPool.length < 4) {
+        const qOk = mode === "input" ? inputOkQ : (() => true);   // ✍️ 入力モードは記述で答えられる問題だけ（4択の誤答づくりには全部使う）
+        const studiedPool = getStudiedRaidPool(fullPool).filter(qOk);
+        if (fullPool.length < 4 || !fullPool.some(qOk)) {
             alert("📚 この学年で出せる問題がまだありません。");
             return;
         }
         const studiedRanges = new Set(studiedPool.map(raidRangeOf));
-        const previewPool = fullPool.filter(q => !studiedRanges.has(raidRangeOf(q)));
+        const previewPool = fullPool.filter(q => !studiedRanges.has(raidRangeOf(q)) && qOk(q));
         rb = { mode, pool: fullPool, buckets: buildRaidBuckets(studiedPool), previewPool, previewRatio: studiedPool.length < 4 ? 1 : raidPreviewRatio(),
                used: new Set(), current: null, count: 0,
                myHp: startHp, combo: 0, feverUntil: 0, total: 0, crits: 0, best: 0, answering: false, qStart: 0, lastDrain: 0, retried: false, ended: false,
@@ -7315,6 +7406,45 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         }
     }
 
+    // 🔥 コンボのゲージとFEVERのバー
+    let rbFeverTotal = 15000;
+    function updateRaidComboFever() {
+        if (!rb) return;
+        const box = document.getElementById('rb-combo-box'); if (!box) return;
+        const c = rb.combo || 0, toNext = RAID_COMBO_SUPER_EVERY - (c % RAID_COMBO_SUPER_EVERY);
+        const num = document.getElementById('rb-combo-num');
+        const prev = parseInt(num.dataset.c || "0");
+        num.innerHTML = `${c}<small> COMBO</small>`;
+        if (c > prev) { num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
+        num.dataset.c = c;
+        box.classList.toggle('zero', c === 0);
+        const g = document.getElementById('rb-combo-gauge');
+        const fill = c > 0 && c % RAID_COMBO_SUPER_EVERY === 0 ? 100 : (c % RAID_COMBO_SUPER_EVERY) / RAID_COMBO_SUPER_EVERY * 100;
+        g.firstElementChild.style.width = fill + "%";
+        g.classList.toggle('full', toNext === 1);
+        const bonus = c >= 2 ? Math.min(RAID_COMBO_MAX_PCT, c * RAID_COMBO_STEP_PCT) : 0;
+        document.getElementById('rb-combo-next').innerText = (bonus ? `火力+${bonus}%　` : "") + (toNext === 1 ? "次で超会心！" : `あと${toNext}で超会心`);
+        const on = Date.now() < rb.feverUntil;
+        const bar = document.getElementById('rb-fever-bar');
+        bar.classList.toggle('on', on);
+        document.getElementById('raid-battle-screen').classList.toggle('fever', on);
+        if (on) {
+            const left = rb.feverUntil - Date.now();
+            document.getElementById('rb-fever-sub').innerText = `ダメージ×2${eqSp("weapon", "noel") ? "（聖夜×1.5）" : ""}　あと${Math.ceil(left / 1000)}秒`;
+            document.getElementById('rb-fever-gauge').style.width = Math.max(0, Math.min(100, left / rbFeverTotal * 100)) + "%";
+        }
+    }
+    function showFeverSlam(sec) {
+        rbFeverTotal = sec * 1000;
+        updateRaidComboFever();
+        setTimeout(() => {   // 10コンボの超会心の演出が終わってから出す
+            if (!rb || rb.ended) return;
+            const el = document.createElement('div'); el.className = 'fever-slam';
+            el.innerHTML = `FEVER!!<small>${sec}秒間 ダメージ×2</small>`;
+            fxTemp(el, null, 1400);
+            if (navigator.vibrate) navigator.vibrate([50, 40, 50, 40, 120]);
+        }, 1500);
+    }
     function updateRaidMyUI() {
         if (rb && !rb.ended && !rb.finishing) saveRaidSession();
         const fill = document.getElementById('rb-my-hp-fill');
@@ -7324,11 +7454,12 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         document.getElementById('rb-my-hp-text').innerText = Math.max(0, rb.myHp);
         document.getElementById('rb-progress').innerText = `${Math.max(1, rb.count)}問目`;
         document.getElementById('rb-total').innerText = `与ダメ ${rb.total.toLocaleString()}`;
+        updateRaidComboFever();
         const combo = document.getElementById('rb-combo');
         const untilAtk = Math.ceil((rb.nextBossAttackAt - Date.now()) / 1000);
         if (!rb.ended && untilAtk <= 3) { combo.className = "rb-warn"; combo.innerText = `⚠️ ボスの攻撃まで ${untilAtk}`; }
-        else if (Date.now() < rb.feverUntil) { combo.className = "rb-fever"; combo.innerText = "🔥FEVER×2🔥"; }
-        else { combo.className = ""; combo.innerText = rb.combo > 0 ? `${rb.combo}コンボ` : ""; }
+        else if (Date.now() < rb.feverUntil) { combo.className = "rb-fever"; combo.innerText = ""; }
+        else { combo.className = ""; combo.innerText = ""; }   // コンボはゲージのほうに出す
     }
 
     function raidLog(text, cls) {
@@ -7364,6 +7495,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // 迷っている時間で自分のHPが減る
     function raidTick() {
         if (!rb || rb.ended) return;
+        updateRaidComboFever();
         // 👹 一定時間ごとのボスの攻撃
         if (Date.now() >= rb.nextBossAttackAt) {
             rb.nextBossAttackAt += raidBossInterval();
@@ -7515,12 +7647,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             if (rb.combo > 0 && rb.combo % 10 === 0) {
                 const fs = 15 + Math.round(ringVal("fever")) + (eqSp("weapon", "noel") ? 5 : 0);
                 rb.feverUntil = Date.now() + fs * 1000; raidLog(`🔥 10コンボ！FEVER突入（${fs}秒間ダメージ2倍）`, "atk");
+                showFeverSlam(fs);
             }
-            const { dmg, crit, tags, base, counter } = calcRaidDamage(q, answerMs);
+            const { dmg, crit, tags, base, counter, combo } = calcRaidDamage(q, answerMs);
             rb.total += dmg; rb.best = Math.max(rb.best, dmg); if (crit) rb.crits++;
             showDamagePop(dmg, crit, tags);
             raidLog(`⚔️ ${dmg.toLocaleString()}ダメージ！${tags.length ? "（" + tags.join("・") + "）" : ""}`, "atk");
-            sendRaidHit(dmg, crit, base, counter ? "counter" : "");
+            sendRaidHit(dmg, crit, base, combo ? "combo" : (counter ? "counter" : ""));
             rb.chain++;
             const heal = Math.round(ringVal("heal")) + (eqSp("weapon", "kyumei") ? 4 : 0);
             if (heal > 0 && rb.myHp < RAID_MY_MAX_HP) { rb.myHp = Math.min(RAID_MY_MAX_HP, rb.myHp + heal); raidLog(`💚 HP+${heal}`, "info"); }
@@ -9145,7 +9278,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (sl.acc && EQUIP_MASTER[sl.acc]) parts.push(`💍${EQUIP_MASTER[sl.acc].name}`);
         let warn = "";
         if (raidState && raidState.subject !== "mix") {
-            const off = ["weapon", "armor"].filter(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject !== raidState.subject).map(k => EQUIP_SLOTS[k]);
+            const off = ["weapon", "armor"].filter(k => EQUIP_MASTER[sl[k]] && EQUIP_MASTER[sl[k]].subject && EQUIP_MASTER[sl[k]].subject !== raidState.subject).map(k => EQUIP_SLOTS[k]);   // 全教科の装備（教科なし）は警告しない
             if (off.length) warn = `\n⚠️ ${off.join("・")}が${SUBJECT_LABEL[raidState.subject]}専用ではないので効果なし`;
         }
         document.getElementById('rb-equip-line').innerText = parts.length ? `${parts.join("　")}${warn}` : "装備なし";
@@ -9473,6 +9606,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         el.innerText = `${SUBJECT_LABEL[subj] || ""}ランク ${rank.label || rank.name || ""}　火力×${raidRankMult(rank).toFixed(2)}`;
     }
     // ダメージ計算（学習の中身で決める）
+    const RAID_COMBO_STEP_PCT = 5, RAID_COMBO_MAX_PCT = 50, RAID_COMBO_SUPER_EVERY = 10;   // 🔥 コンボボーナス（サーバーの RAID_COMBO_SUPER_EVERY と同じ）
     const RAID_PRECRIT_CAP = RAID_BASE_DAMAGE * 100;  // クリティカル前の上限（10000）
     const RAID_HIT_CAP = 50000;                        // 1回の上限（サーバーと同じ）
     const RAID_CRIT_OVER_RATE = 0.1;   // クリティカル率が100％をこえた分 → その何倍を火力％にするか（0.1：20％こえたら火力+2％）
@@ -9520,6 +9654,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (eq.ur === "u_ring" && rb.chain > 0) { const c = Math.min(50, rb.chain * 5); dmg *= 1 + c / 100; tags.push(`連鎖+${c}%`); }
         if (eq.ur === "u_greatsword" && raidState.hp <= raidState.maxHp * 0.1) { dmg *= 2; tags.push("断罪×2"); }
         if (eq.ur === "u_bell") { const h = new Date().getHours(); if (h >= 6 && h < 8) { dmg *= 1.5; tags.push("早起き×1.5"); } }
+        // 🔥 コンボボーナス：2コンボから1コンボごとに火力+5%（10コンボで+50%まで）。10コンボごとに確定で超会心
+        if (rb.combo >= 2) { const cb = Math.min(RAID_COMBO_MAX_PCT, rb.combo * RAID_COMBO_STEP_PCT); dmg *= 1 + cb / 100; tags.push(`コンボ+${cb}%`); }
+        const comboSuper = rb.combo > 0 && rb.combo % RAID_COMBO_SUPER_EVERY === 0;
         const critRate = raidCritRate(eq, qs);
         // 💥 クリティカル率が100％をこえた分は、火力アップにまわす（例：120％ → 超えた20％ × 0.1 = 火力+2％）
         const critOver = Math.max(0, critRate - 1);
@@ -9527,11 +9664,13 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         if (dmg > RAID_PRECRIT_CAP) { dmg = RAID_PRECRIT_CAP; tags.push("上限"); }
         const base = Math.round(dmg);
         let crit = "";
-        const r = q._preview ? 1 : Math.random();   // 📘 予習問題はクリティカルなし
+        const r = q._preview ? 1 : Math.random();   // 📘 予習問題はクリティカルなし（10コンボの確定超会心はあり）
         const superRate = eq.ur === "n_ur_acc" ? 0.06 : 0.01;   // 🎍 瑞祥の髪飾り
-        if (r < superRate) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
+        if (comboSuper) { dmg *= 10; crit = "super"; tags.push(`${rb.combo}コンボ確定超会心×10`); }
+        else if (r < superRate) { dmg *= 10; crit = "super"; tags.push("超会心×10"); }
         else if (forceCrit || r < superRate + critRate) { dmg *= 3; crit = "crit"; tags.push(forceCrit ? "反撃クリティカル×3" : "クリティカル×3"); }
-        return { dmg: Math.min(RAID_HIT_CAP, Math.round(dmg)), crit, tags, base, counter: forceCrit && crit === "crit" };
+        if (comboSuper && forceCrit) rb.counter = true;   // 聖鎧の反撃は次に取っておく
+        return { dmg: Math.min(RAID_HIT_CAP, Math.round(dmg)), crit, tags, base, counter: forceCrit && crit === "crit", combo: comboSuper };
     }
 
     // 💥 ダメージ演出：通常 → 大ダメージ → クリティカル → 超会心 の4段階。斬撃の色はランクの色
@@ -9558,8 +9697,9 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 fxTemp(sl, stage, 600);
             }
             const pop = document.createElement('div');
-            pop.className = "dmg-pop" + (crit === "super" ? " super" : (crit ? " crit" : (big ? " big" : "")));
-            pop.innerHTML = (crit ? `<span class="dmg-label">${crit === "super" ? "超会心！" : "CRITICAL!"}</span>` : "") + `<span class="dmg-num">${dmg.toLocaleString()}</span>`;
+            pop.className = "dmg-pop" + (crit === "super" ? " super" : (crit ? " crit" : (big ? " big" : ""))) + (tags.some(t => /FEVER/.test(t)) ? " fever-hit" : "");
+            const subTag = tags.find(t => /コンボ確定超会心/.test(t)) ? "🔥10コンボ確定！" : (tags.some(t => /FEVER/.test(t)) ? "🔥FEVER×2" : "");
+            pop.innerHTML = (crit ? `<span class="dmg-label">${crit === "super" ? "超会心！" : "CRITICAL!"}</span>` : "") + `<span class="dmg-num">${dmg.toLocaleString()}</span>` + (subTag ? `<span class="dmg-sub">${subTag}</span>` : "");
             pop.style.left = (40 + Math.random() * 20) + "%";
             pop.style.setProperty('--dx', ((Math.random() < 0.5 ? -1 : 1) * (25 + Math.random() * 40)) + "px");
             fxTemp(pop, stage, 1500);
@@ -9572,7 +9712,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 }, 40);
             }
             // 効いた倍率のバッジ（大きいものだけ）
-            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習|聖夜|反撃|ベル|あふれ|祥刀|破魔矢|絢爛/.test(t)).slice(0, 4);
+            const badges = tags.filter(t => /ランク×|苦手克服|FEVER|コンボ|装備\+|入力×|全校|天啓|覚醒|背水|双撃|連鎖|断罪|早起き|全知|覇王|予習|聖夜|反撃|ベル|あふれ|祥刀|破魔矢|絢爛/.test(t)).slice(0, 4);
             if ((big || crit) && badges.length) {
                 const bx = document.createElement('div'); bx.className = 'dmg-badges';
                 bx.innerHTML = badges.map((t, i) => `<span style="animation-delay:${0.12 * i}s">${t}</span>`).join("");
