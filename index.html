@@ -1780,7 +1780,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/21 英単語の判定と選択肢</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/23 記述の追加正解</div>
         </div>
     </div>
 
@@ -2385,7 +2385,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             const url = String(typeof input === "string" ? input : (input && input.url) || "");
             if (url.indexOf("script.google.com") >= 0) {
                 const body = init && init.body ? String(init.body) : "";
-                const ok = /[?&]action=get_battle_ghost(&|$)/.test(url) || /(^|&)action=trial_log(&|$)/.test(body);
+                const ok = /[?&]action=(get_battle_ghost|get_extra_answers)(&|$)/.test(url) || /(^|&)action=trial_log(&|$)/.test(body);
                 if (!ok) return Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
             } else if (url.indexOf("docs.google.com/forms") >= 0) {
                 return Promise.resolve(new Response("", { status: 200 }));
@@ -6173,7 +6173,59 @@ if (validTickets.length > 0) {
         return out.length >= 3 ? out : null;
     }
 
+    // 📝 先生側で「○にしてよい」と決めた答え（毎晩の記述ログチェックで足される。サーバーの「記述の追加正解」シート）
+    let extraAnswerMap = null;
+    const EXTRA_ANSWERS_LS = "quiz_extra_answers_v1";
+    function xaNorm(v) {
+        let s = String(v == null ? "" : v);
+        try { s = s.normalize("NFKC"); } catch (e) {}
+        s = s.replace(/[〔〕［］【】「」『』（）()]/g, "");
+        return normalizeText(s);
+    }
+    function setExtraAnswers(list) {
+        const m = new Map();
+        (Array.isArray(list) ? list : []).forEach(r => {
+            if (!Array.isArray(r) || r.length < 3) return;
+            const c = xaNorm(r[0]); if (!c) return;
+            const q = xaNorm(r[1]).slice(0, 60);
+            String(r[2]).split(/[／\/]/).forEach(a => {
+                const n = xaNorm(a); if (!n) return;
+                if (!m.has(c)) m.set(c, []);
+                m.get(c).push({ q, a: n });
+            });
+        });
+        extraAnswerMap = m;
+    }
+    function loadExtraAnswers() {
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(EXTRA_ANSWERS_LS) || "null"); } catch (e) {}
+        if (cached && Array.isArray(cached.list)) setExtraAnswers(cached.list);
+        if (cached && Date.now() - (cached.t || 0) < 60 * 60 * 1000) return;
+        fetch(`${GAS_WEB_APP_URL}?action=get_extra_answers`).then(r => r.ok ? r.json() : null).then(d => {
+            if (!d || !Array.isArray(d.list)) return;
+            setExtraAnswers(d.list);
+            try { localStorage.setItem(EXTRA_ANSWERS_LS, JSON.stringify({ t: Date.now(), list: d.list })); } catch (e) {}
+        }).catch(() => {});
+    }
+    function extraAnswerOk(quiz, userVal, correctStr) {
+        if (!extraAnswerMap || !extraAnswerMap.size) return false;
+        const cands = new Set();
+        [correctStr, quiz && quiz.correctText, quiz && quiz.choices && quiz.choices[quiz.correct]].forEach(c => { if (c != null && c !== "") cands.add(xaNorm(c)); });
+        const u = xaNorm(userVal); if (!u) return false;
+        const q = xaNorm(quiz && quiz.question).slice(0, 60);
+        for (const c of cands) {
+            const rows = extraAnswerMap.get(c); if (!rows) continue;
+            if (rows.some(r => r.a === u && (!r.q || r.q === q))) return true;
+        }
+        return false;
+    }
     function judgeTermAnswer(quiz, userVal, correctStr) {
+        const r = judgeTermAnswerCore(quiz, userVal, correctStr);
+        if (r && r.isCorrect) return r;
+        try { if (extraAnswerOk(quiz, userVal, correctStr)) return { result: "ok", isCorrect: true, extra: true }; } catch (e) {}
+        return r;
+    }
+    function judgeTermAnswerCore(quiz, userVal, correctStr) {
         if (quiz.type === "ja_to_en" && quiz.lang === "ja") return judgeJaAnswer(userVal, correctStr, { loose: false });   // 🎒 読み⇒漢字
         if (quiz.type === "ja_to_en") return judgeEnAnswer(userVal, correctStr);
         if (quiz.type === "en_to_ja" && quiz.lang !== "ja") return judgeEnMeaning(quiz, userVal);   // 🔤 英単語の意味は、めちゃくちゃ甘めに
@@ -10038,6 +10090,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     initTheme();
     checkAutoLogin();
     startQuizPrefetch().catch(() => {});
+    try { loadExtraAnswers(); } catch (e) {}   // 📝 先生側で足した「○にしてよい答え」
     setTimeout(() => { try { trialResumeIfAny(); } catch (e) { console.error(e); } }, 0);   // 🎟️ 体験版の途中なら続きから
  
     function submitMyResultAndWaitRival() {
