@@ -1780,7 +1780,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/23 記述の追加正解</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/23 漢字の例文</div>
         </div>
     </div>
 
@@ -2572,6 +2572,19 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     // 🚀 問題データと名簿は、ページを開いた瞬間から読み込みを始める（ログイン操作と並行）
     let quizPrefetchPromise = null;
     let quizPrefetchLevel = "";
+    // 📝 漢字シートの4列目「例文」：直す部分をカタカナで書いた文（例「胃は食べ物を消化するキカンだ。」）
+    //   読みのカタカナ（またはひらがな）を【】でかこんで問題文にする。先生が【】を書いたときはそのまま使う。
+    function kanjiExampleQuestion(raw, reading) {
+        const ex = String(raw == null ? "" : raw).trim();
+        if (!ex || ex === "例文") return "";
+        if (/【[^】]+】/.test(ex)) return ex;
+        const r = String(reading || "").trim(); if (!r) return "";
+        const kata = r.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+        let i = ex.indexOf(kata), len = kata.length;
+        if (i < 0) { i = ex.indexOf(r); len = r.length; }
+        if (i < 0) return "";
+        return ex.slice(0, i) + "【" + kata + "】" + ex.slice(i + len);
+    }
     function startQuizPrefetch(level) {
         level = level || levelOfCampus(localStorage.getItem('quiz_saved_campus') || "");
         const urls = sheetUrlsFor(level);
@@ -2676,7 +2689,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         const pairs = [];
         Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(q => {
             usedKeys.add(qKey(q));
-            if (q.type === "ja_to_en") pairs.push([q.question, qKey(q)]);
+            if (q.type === "ja_to_en") pairs.push([q.reading || q.question, qKey(q)]);
         }));
         let changed = false;
         pairs.forEach(([oldKey, newKey]) => {
@@ -3876,7 +3889,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                         let stage = "Stage 1"; if (cols[8] && cols[8].trim()) stage = cols[8].trim(); else if (cols[2] && cols[2].trim()) stage = cols[2].trim();
                         if (isElem()) {   // 🎒 国語（漢字）：1列目が漢字、2列目が読み
                             allQuizData[key].push({ type: "en_to_ja", lang: "ja", question: en, correctText: ja, section: `漢字⇒読み (${stage})`, explanation: "" });
-                            allQuizData[key].push({ type: "ja_to_en", lang: "ja", question: ja, correctText: en, section: `読み⇒漢字 (${stage})`, explanation: "" });
+                            const ex = kanjiExampleQuestion(cols[3], ja);   // 📝 例文（4列目）があれば、文の中のカタカナを漢字に直す問題にする
+                            allQuizData[key].push({ type: "ja_to_en", lang: "ja", question: ex || ja, reading: ja, sentence: !!ex, correctText: en, section: `読み⇒漢字 (${stage})`, explanation: "" });
                         } else {
                         allQuizData[key].push({ type: "en_to_ja", question: en, correctText: ja, section: `英単語⇒日本語 (${stage})`, explanation: "" });
                         allQuizData[key].push({ type: "ja_to_en", question: ja, correctText: en, section: `日本語⇒英単語 (${stage})`, explanation: "" });
@@ -6212,10 +6226,10 @@ if (validTickets.length > 0) {
         const cands = new Set();
         [correctStr, quiz && quiz.correctText, quiz && quiz.choices && quiz.choices[quiz.correct]].forEach(c => { if (c != null && c !== "") cands.add(xaNorm(c)); });
         const u = xaNorm(userVal); if (!u) return false;
-        const q = xaNorm(quiz && quiz.question).slice(0, 60);
+        const q = xaNorm(quiz && quiz.question).slice(0, 60), q2 = quiz && quiz.reading ? xaNorm(quiz.reading).slice(0, 60) : "";
         for (const c of cands) {
             const rows = extraAnswerMap.get(c); if (!rows) continue;
-            if (rows.some(r => r.a === u && (!r.q || r.q === q))) return true;
+            if (rows.some(r => r.a === u && (!r.q || r.q === q || (q2 && r.q === q2)))) return true;
         }
         return false;
     }
@@ -7454,10 +7468,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function jaShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
     // 同じ読みの別の言葉（電灯／伝統）や、同じ漢字の別の読みは、どちらも正解になるので誤答にしない
     function jaAlsoCorrect(quiz) {
-        const out = new Set(), q = String(quiz.question).trim(), c = String(quiz.correctText).trim();
+        const out = new Set(), q = String(quiz.reading || quiz.question).trim(), c = String(quiz.correctText).trim();
+        if (quiz.sentence) return out;   // 例文があれば同じ読みの別の漢字は正解にならない（まぎらわしい誤答として使える）
         Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(x => {
             if (x.lang !== "ja" || x.type !== quiz.type) return;
-            if (String(x.question).trim() === q && String(x.correctText).trim() !== c) out.add(String(x.correctText).trim());
+            if (String(x.reading || x.question).trim() === q && String(x.correctText).trim() !== c) out.add(String(x.correctText).trim());
         }));
         return out;
     }
@@ -7465,12 +7480,19 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     function makeJaDummies(quiz) {
         const X = buildJaIndex();
         const word = quiz.type === "en_to_ja" ? String(quiz.question).trim() : String(quiz.correctText).trim();
-        const reading = quiz.type === "en_to_ja" ? String(quiz.correctText).trim() : String(quiz.question).trim();
+        const reading = quiz.type === "en_to_ja" ? String(quiz.correctText).trim() : String(quiz.reading || quiz.question).trim();
         const it = X.items.find(x => x.w === word && x.r === reading);
         if (!it) return null;
         const { pre, core, post } = it.s, cs = [...core];
         const picked = [], seen = new Set([quiz.correctText, ...jaAlsoCorrect(quiz)]);
         const take = (arr, n) => { for (const t of jaShuffle(arr.slice())) { if (picked.length >= 3 || n <= 0) break; if (!t || seen.has(t)) continue; seen.add(t); picked.push(t); n--; } };
+        if (quiz.type === "ja_to_en" && quiz.sentence) {   // 📝 例文つき：同じ読みの別の漢字（器官 → 機関）をまず誤答に入れる
+            const homo = [];
+            Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(x => {
+                if (x.lang === "ja" && x.type === "ja_to_en" && String(x.reading || x.question).trim() === reading && String(x.correctText).trim() !== String(quiz.correctText).trim()) homo.push(String(x.correctText).trim());
+            }));
+            take(homo, 2);
+        }
         if (quiz.type === "en_to_ja") {
             // ① その字のほかの読み（生水 → せいみず）
             const alt = [];
