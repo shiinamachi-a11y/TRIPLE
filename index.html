@@ -1780,7 +1780,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/23 漢字の例文</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/23 漢字の誤答（同音）</div>
         </div>
     </div>
 
@@ -3890,7 +3890,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                         if (isElem()) {   // 🎒 国語（漢字）：1列目が漢字、2列目が読み
                             allQuizData[key].push({ type: "en_to_ja", lang: "ja", question: en, correctText: ja, section: `漢字⇒読み (${stage})`, explanation: "" });
                             const ex = kanjiExampleQuestion(cols[3], ja);   // 📝 例文（4列目）があれば、文の中のカタカナを漢字に直す問題にする
-                            allQuizData[key].push({ type: "ja_to_en", lang: "ja", question: ex || ja, reading: ja, sentence: !!ex, correctText: en, section: `読み⇒漢字 (${stage})`, explanation: "" });
+                            const wrongs = String(cols[4] || "").split(/[／\/、,，]/).map(t => t.trim()).filter(t => t && t !== en && !/^誤答/.test(t));   // 📝 5列目：4択の誤答（同じ読みの別の漢字）
+                            allQuizData[key].push({ type: "ja_to_en", lang: "ja", question: ex || ja, reading: ja, sentence: !!ex, wrongs, correctText: en, section: `読み⇒漢字 (${stage})`, explanation: "" });
                         } else {
                         allQuizData[key].push({ type: "en_to_ja", question: en, correctText: ja, section: `英単語⇒日本語 (${stage})`, explanation: "" });
                         allQuizData[key].push({ type: "ja_to_en", question: ja, correctText: en, section: `日本語⇒英単語 (${stage})`, explanation: "" });
@@ -7478,6 +7479,11 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     // quiz.type: en_to_ja（漢字→読み：選択肢はひらがな）／ ja_to_en（読み→漢字：選択肢は漢字）
     function makeJaDummies(quiz) {
+        // 📝 漢字シートの「誤答」列（同じ読みのまぎらわしい漢字）が3つ以上あれば、そこから出す
+        if (quiz.type === "ja_to_en" && Array.isArray(quiz.wrongs)) {
+            const own = [...new Set(quiz.wrongs)].filter(t => t && t !== quiz.correctText);
+            if (own.length >= 3) return jaShuffle(own).slice(0, 3);
+        }
         const X = buildJaIndex();
         const word = quiz.type === "en_to_ja" ? String(quiz.question).trim() : String(quiz.correctText).trim();
         const reading = quiz.type === "en_to_ja" ? String(quiz.correctText).trim() : String(quiz.reading || quiz.question).trim();
@@ -7486,6 +7492,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         const { pre, core, post } = it.s, cs = [...core];
         const picked = [], seen = new Set([quiz.correctText, ...jaAlsoCorrect(quiz)]);
         const take = (arr, n) => { for (const t of jaShuffle(arr.slice())) { if (picked.length >= 3 || n <= 0) break; if (!t || seen.has(t)) continue; seen.add(t); picked.push(t); n--; } };
+        if (quiz.type === "ja_to_en" && Array.isArray(quiz.wrongs) && quiz.wrongs.length) take(quiz.wrongs, 3);   // 📝 シートの誤答（同じ読みの別の漢字）
         if (quiz.type === "ja_to_en" && quiz.sentence) {   // 📝 例文つき：同じ読みの別の漢字（器官 → 機関）をまず誤答に入れる
             const homo = [];
             Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(x => {
@@ -7526,10 +7533,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
                 oku.push(pre + core + it.stem.slice(-1) + post);
                 if (post.length >= 2) oku.push(pre + core + post.slice(1));
             }
-            take(homo.filter(notReal), 2);
-            take(oku.filter(notReal), 1);
-            take(swap.filter(notReal), 3);
+            // 同じ読みのものを先に（読みがちがう字は、どうしても足りないときだけ）
             take(homo.filter(notReal), 3);
+            take(oku.filter(notReal), 3);
+            take(swap.filter(notReal), 3);
             if (picked.length < 3) { const pos = Math.floor(Math.random() * cs.length);
                 take(X.kanjiAll.filter(k => !cs.includes(k)).map(k => pre + cs.map((x, j) => j === pos ? k : x).join("") + post).filter(notReal), 3); }
         }
