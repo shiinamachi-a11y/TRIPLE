@@ -1688,7 +1688,24 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
   display:flex; align-items:center; gap:10px; font-weight:800; font-size:.92rem; box-shadow:0 -4px 16px rgba(0,0,0,.4); }
 #trial-clear-bar span { flex:1; line-height:1.4; }
 #trial-clear-bar button { background:#fff; color:#b91c1c; border:none; border-radius:10px; padding:10px 14px; font-weight:900; font-size:.95rem; cursor:pointer; }
-       </style>
+               /* ✍️ 手書き（中学の漢字） */
+        #hw-wrap { margin-top: 4px; }
+        #quiz-screen.hw-on > .flex-center { justify-content: flex-start; }   /* 手書きのときは上に詰めて、わくを大きく */
+        #quiz-screen.hw-on #term-input-container { margin-top: 6px !important; }
+        #quiz-screen.hw-on .question { margin-bottom: 6px; }
+        #quiz-screen.hw-on #hw-wrap { margin-left: -18px; margin-right: -18px; }   /* 左右の余白にも広げる */
+        .hw-hint { font-size: .82rem; color: #94a3b8; text-align: center; margin-bottom: 4px; }
+        #hw-canvas { display: block; margin: 4px auto 10px; background: #0b1220; border: 2px solid #475569; border-radius: 12px; touch-action: none; max-width: 100%; }
+        .hw-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .hw-btns .btn { flex: 1; min-width: 88px; margin: 0; padding: 10px 6px; font-size: .9rem; background: #334155; color: #fff; border-radius: 10px; }
+        .hw-btns .btn:disabled { opacity: .45; }
+        .hw-btns .hw-go { background: linear-gradient(135deg, #1d4ed8, #2563eb); font-weight: bold; flex: 1.4; }
+        .hw-btns .hw-ok { background: #059669; font-weight: bold; }
+        .hw-btns .hw-ng { background: #b91c1c; font-weight: bold; }
+        .hw-self-ans { text-align: center; margin: 12px 0 8px; font-size: 1.05rem; color: #fde68a; line-height: 1.6; }
+        .hw-self-ans small { color: #94a3b8; font-size: .78rem; }
+        .hw-read { font-size: .85rem; color: #94a3b8; margin-top: 4px; }
+</style>
 </head>
 <body>
 
@@ -1780,7 +1797,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/23 漢字の誤答（同音）</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/24 中学の漢字テスト</div>
         </div>
     </div>
 
@@ -1853,6 +1870,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e293b 0%, #475569 100%); border: 1px solid #64748b;" onclick="selectSubject('science')">理科</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 1px solid #3b82f6;" onclick="selectSubject('social')">社会</button>
                 <button class="btn nav-btn" style="background: linear-gradient(135deg, #78350f 0%, #b45309 100%); border: 1px solid #d97706;" onclick="selectSubject('english')"><span class="subj-name-english">英語</span> 🔤</button>
+                <button id="subj-btn-kanji" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); border: 1px solid #a78bfa;" onclick="selectSubject('kanji')">漢字 ✍️</button>
                 <button id="subj-btn-calc" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #064e3b 0%, #059669 100%); border: 1px solid #10b981;" onclick="openCalcScreen()">算数（計算） 🧮</button>
                 <button id="subj-btn-nendai" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #7c2d12 0%, #c2410c 100%); border: 1px solid #f97316;" onclick="openNendaiScreen()">年代あて（社会・歴史） 📜</button>
                 <button class="btn back-btn" onclick="backToMainMenu()">戻る</button>
@@ -2040,6 +2058,19 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 <div id="term-input-container" style="display: none; margin: 15px 0;">
                     <input type="text" id="term-input-text" class="input-style input-dark" placeholder="ここに答えを入力..." style="margin-bottom: 10px;">
                     <button class="btn nav-btn" id="term-submit-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);" onclick="checkTermAnswer()">回答を送信 ➡️</button>
+                    <div id="hw-wrap" style="display:none;">
+                        <div class="hw-hint">【　】の部分を、下のわくに漢字で書こう</div>
+                        <canvas id="hw-canvas"></canvas>
+                        <div class="hw-btns">
+                            <button class="btn" onclick="hwUndo()">↩ もどす</button>
+                            <button class="btn" onclick="hwClear()">🧽 消す</button>
+                            <button class="btn hw-go" id="hw-submit-btn" onclick="hwSubmit()">判定する ➡️</button>
+                        </div>
+                        <div id="hw-self" style="display:none;">
+                            <div class="hw-self-ans"></div>
+                            <div class="hw-btns"><button class="btn hw-ok" onclick="hwSelfJudge(true)">⭕ 合ってた</button><button class="btn hw-ng" onclick="hwSelfJudge(false)">❌ ちがった</button></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="result" class="result"></div>                
@@ -2192,6 +2223,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('science')">🌿 理科の戦績を見る</button>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('social')">🗺️ 社会の戦績を見る</button>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #b45309 0%, #d97706 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('english')">🔤 <span class="subj-name-english">英語</span>の戦績を見る</button>
+            <button id="rate-btn-kanji" class="btn nav-btn" style="display:none; background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); margin-bottom: 12px; padding: 14px;" onclick="selectRateSubject('kanji')">✍️ 漢字の戦績を見る</button>
             <button class="btn nav-btn" style="background: linear-gradient(135deg, #334155 0%, #1e293b 100%); margin-bottom: 12px; padding: 14px;" onclick="showRateHelp()">❓ レーティングシステムとは？</button>
             <button class="btn back-btn" onclick="backToMainMenu()">トップに戻る</button>
         </div>
@@ -2385,7 +2417,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             const url = String(typeof input === "string" ? input : (input && input.url) || "");
             if (url.indexOf("script.google.com") >= 0) {
                 const body = init && init.body ? String(init.body) : "";
-                const ok = /[?&]action=(get_battle_ghost|get_extra_answers)(&|$)/.test(url) || /(^|&)action=trial_log(&|$)/.test(body);
+                const ok = /[?&]action=(get_battle_ghost|get_extra_answers|get_jhs_kanji)(&|$)/.test(url) || /(^|&)action=trial_log(&|$)/.test(body);
                 if (!ok) return Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
             } else if (url.indexOf("docs.google.com/forms") >= 0) {
                 return Promise.resolve(new Response("", { status: 200 }));
@@ -2474,7 +2506,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     function trialSession() { try { return JSON.parse(sessionStorage.getItem(TRIAL_SESSION_KEY) || "null") || {}; } catch (e) { return {}; } }
     function trialBestRate() {
         let best = 0;
-        ['science', 'social', 'english'].forEach(sub => { best = Math.max(best, parseInt(localStorage.getItem(`quiz_rate_${sub}_${studentKey}`) || '1500') || 1500); });
+        rateSubjects().forEach(sub => { best = Math.max(best, parseInt(localStorage.getItem(`quiz_rate_${sub}_${studentKey}`) || '1500') || 1500); });
         try { best = Math.max(best, getCalcRateObj().rate || 0); } catch (e) {}
         return best;
     }
@@ -2509,7 +2541,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         if (!onlyEnd && studentKey) {
             const r = sub => parseInt(localStorage.getItem(`quiz_rate_${sub}_${studentKey}`) || '1500') || 1500;
             const elem = isElem();
-            stats = `<div class="trial-stats">今回のレート<br>理科 <b>${r('science')}</b>　社会 <b>${r('social')}</b>　${elem ? "国語" : "英語"} <b>${r('english')}</b>${elem ? `　算数 <b>${(() => { try { return getCalcRateObj().rate; } catch (e) { return 1500; } })()}</b>` : ""}<br>プレイ ${ss.plays || 0} 回</div>`;
+            stats = `<div class="trial-stats">今回のレート<br>理科 <b>${r('science')}</b>　社会 <b>${r('social')}</b>　${elem ? "国語" : "英語"} <b>${r('english')}</b>${elem ? `　算数 <b>${(() => { try { return getCalcRateObj().rate; } catch (e) { return 1500; } })()}</b>` : `　漢字 <b>${r('kanji')}</b>`}<br>プレイ ${ss.plays || 0} 回</div>`;
         }
         trialOverlay(`<span class="trial-badge">体験版</span>
             <h2>おつかれさま！<br>体験版はここまで</h2>${stats}
@@ -2557,7 +2589,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     function isElem() { return studentLevel() === "elem"; }
     function sheetUrlsFor(level) { return level === "elem" ? ELEM_SPREADSHEET_URLS : SPREADSHEET_URLS; }
     // 教科の表示名（小学生は英語のかわりに国語）
-    function subjName(sub) { return sub === "english" ? (isElem() ? "国語" : "英語") : (sub === "science" ? "理科" : (sub === "social" ? "社会" : (sub === "math" ? "算数" : sub))); }
+    function subjName(sub) { return sub === "english" ? (isElem() ? "国語" : "英語") : (sub === "science" ? "理科" : (sub === "social" ? "社会" : (sub === "math" ? "算数" : (sub === "kanji" ? "漢字" : sub)))); }
     function applyLevelLabels() {
         const elem = isElem();
         document.querySelectorAll('.subj-name-english').forEach(el => el.textContent = elem ? "国語" : "英語");
@@ -2567,7 +2599,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         const blank = document.getElementById('eng-blank-btn');
         if (blank) blank.style.display = (elem && !(allQuizData.english_grammar_1 || []).length) ? 'none' : '';
     }
-    function subjShort(sub) { return sub === "english" ? (isElem() ? "国" : "英") : (sub === "science" ? "理" : "社"); }
+    function subjShort(sub) { return sub === "english" ? (isElem() ? "国" : "英") : (sub === "science" ? "理" : (sub === "kanji" ? "漢" : "社")); }
 
     // 🚀 問題データと名簿は、ページを開いた瞬間から読み込みを始める（ログイン操作と並行）
     let quizPrefetchPromise = null;
@@ -3002,7 +3034,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     function checkPerfectSectionMedals() {
         if (!studentKey) return 0;
         const keys = ["science_1", "science_2", "science_3", "science_nyushi", "social_geography", "social_history", "social_civics", "social_nyushi",
-            "english_word_1", "english_word_2", "english_word_3", "english_word_4", "english_word_5", "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5"];
+            "english_word_1", "english_word_2", "english_word_3", "english_word_4", "english_word_5", "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5", "jhs_kanji"];
         const secMap = {};
         keys.forEach(k => (allQuizData[k] || []).forEach(q => { if (q.section) (secMap[q.section] = secMap[q.section] || []).push(q); }));
         if (!Object.keys(secMap).length) return 0;
@@ -3145,7 +3177,10 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     ];
     const LEGEND_TOP_N = 3;              // マスターのうち校内上位○名がレジェンド
     const RANK_SUB_LABELS = ["Ⅲ", "Ⅱ", "Ⅰ"];
-    const SUBJECT_SHORT = { science: "理", social: "社", get english() { return subjShort("english"); } };
+    const SUBJECT_SHORT = { science: "理", social: "社", kanji: "漢", get english() { return subjShort("english"); } };
+    // ✍️ 中学の漢字（レート・ランキングあり／ボス・対戦なし）
+    function hasKanjiSubject() { return !isElem() && (allQuizData.jhs_kanji || []).length > 0; }
+    function rateSubjects() { return ["science", "social", "english"].concat(!isElem() ? ["kanji"] : []); }
 
     function rankTierIndexOf(rate) {
         let idx = 0;
@@ -3243,7 +3278,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         if (!studentKey) return;
         const mark = getMedalMark();
         let got = 0; const msgs = [];
-        ["english", "science", "social", "math"].forEach(sub => {
+        ["english", "science", "social", "math", "kanji"].forEach(sub => {
             const peak = sub === "math" ? getCalcRateObj().peak : parseInt(localStorage.getItem(`quiz_season_peak_${sub}_${studentKey}`) || '1500');
             const should = Math.max(0, Math.floor((peak - 1500) / MEDAL_STEP));
             const n = should - (mark[sub] || 0);
@@ -3268,7 +3303,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     }
 
     function myRankRowHtml() {
-        return `<div class="rank-row">${["science", "social", "english"].map(sub => rankChipHtml(getMyRankInfo(sub), { prefix: SUBJECT_SHORT[sub] })).join("")}</div>`;
+        return `<div class="rank-row">${rateSubjects().map(sub => rankChipHtml(getMyRankInfo(sub), { prefix: SUBJECT_SHORT[sub] })).join("")}</div>`;
     }
 
     // ========================================================
@@ -3280,7 +3315,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         "quiz_current_term_combo_", "quiz_max_term_combo_", "quiz_missions_",
         "quiz_current_win_streak_", "quiz_last_clear_date_", "quiz_tutorial_done_", "quiz_calc_best_", "quiz_calc_rate_", "quiz_daily_streak_", "quiz_perfect_medal_", "quiz_nendai_",
         "quiz_battle_date_", "quiz_battle_count_",
-        "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_",
+        "quiz_rate_history_science_", "quiz_rate_history_social_", "quiz_rate_history_english_", "quiz_rate_history_kanji_",
         "quiz_raid_down_until_", "quiz_raid_hp_", "quiz_mini_down_until_",
         "quiz_equip_slots_", "quiz_equip_pity_", "quiz_medal_mark_"
     ];
@@ -3623,7 +3658,9 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             localStorage.setItem(`quiz_rate_science_${studentKey}`, '1500'); 
             localStorage.setItem(`quiz_rate_social_${studentKey}`, '1500'); 
             localStorage.setItem(`quiz_rate_english_${studentKey}`, '1500');
-            ['science', 'social', 'english'].forEach(sub => localStorage.setItem(`quiz_season_peak_${sub}_${studentKey}`, '1500'));
+            localStorage.setItem(`quiz_rate_kanji_${studentKey}`, '1500');
+            ['science', 'social', 'english', 'kanji'].forEach(sub => localStorage.setItem(`quiz_season_peak_${sub}_${studentKey}`, '1500'));
+            localStorage.setItem(`quiz_rate_history_kanji_${studentKey}`, JSON.stringify([{ label: "初期", rate: 1500 }]));
             localStorage.setItem(`quiz_rate_month_${studentKey}`, currentMonthString);
             
             localStorage.setItem(`quiz_rate_history_science_${studentKey}`, JSON.stringify([{ label: "初期", rate: 1500 }]));
@@ -3701,6 +3738,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
         hideAllScreens();
         document.getElementById('subject-screen').style.display = 'block';
         try { document.getElementById('subj-btn-calc').style.display = isElem() ? '' : 'none'; } catch (e) {}
+        try { loadJhsKanji(); } catch (e) {}
+        try { document.getElementById('subj-btn-kanji').style.display = (hasKanjiSubject() && currentMode === "test") ? '' : 'none'; } catch (e) {}   // ✍️ 中学の漢字（テストだけ）
         try { const g = (myGradeInfo() || {}).n; document.getElementById('subj-btn-nendai').style.display = (!isElem() || !g || g >= 5) ? '' : 'none'; } catch (e) {}   // 📜 年代あて（小5以上・中学）   // 算数は対戦モードからでも開ける
         updateAllStudentBadges();
     }
@@ -3759,6 +3798,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 const sPeak = Math.max(parseInt(currentCols[6]) || 1500, sRate);
                 const oPeak = Math.max(parseInt(currentCols[7]) || 1500, oRate);
                 const ePeak = Math.max(parseInt(currentCols[8]) || 1500, eRate);
+                const kRate = parseInt(currentCols[11]) || 1500, kPeak = Math.max(parseInt(currentCols[12]) || 1500, kRate);   // ✍️ 漢字（L・M列）
 
                 allStudentsList.push({ 
                     id: currentCols[0].trim(), 
@@ -3768,6 +3808,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                     socialRate: oRate, 
                     englishRate: eRate, 
                     sciencePeak: sPeak, socialPeak: oPeak, englishPeak: ePeak,
+                    kanjiRate: kRate, kanjiPeak: kPeak,
                     campus: currentCols[2] ? currentCols[2].trim() : "---" 
                 });
                 
@@ -3785,6 +3826,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                     localStorage.setItem(`quiz_season_peak_science_${studentKey}`, sPeak);
                     localStorage.setItem(`quiz_season_peak_social_${studentKey}`, oPeak);
                     localStorage.setItem(`quiz_season_peak_english_${studentKey}`, ePeak);
+                    localStorage.setItem(`quiz_rate_kanji_${studentKey}`, kRate);
+                    localStorage.setItem(`quiz_season_peak_kanji_${studentKey}`, kPeak);
                 }
             }
             
@@ -3821,7 +3864,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             localStorage.setItem('quiz_saved_grade', studentGrade); 
             localStorage.setItem('quiz_saved_campus', studentCampus); 
             
-            ['science', 'social', 'english'].forEach(sub => {
+            ['science', 'social', 'english', 'kanji'].forEach(sub => {
                 let historyKey = `quiz_rate_history_${sub}_${studentKey}`;
                 if (!localStorage.getItem(historyKey)) {
                     localStorage.setItem(historyKey, JSON.stringify([{ label: "初期", rate: 1500 }]));
@@ -3869,11 +3912,11 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
 
             for (let i = 1; i < studentLines.length; i++) {
                 const line = studentLines[i].trim(); if (!line) continue; const cols = line.split("\t"); if (cols.length < 2) continue;
-                allStudentsList.push({ id: cols[0].trim(), name: cols[1].trim(), grade: "生徒", campus: cols[2]?cols[2].trim():"---", scienceRate: cols[3]?parseInt(cols[3].trim()):1500, socialRate: cols[4]?parseInt(cols[4].trim()):1500, englishRate: cols[5]?parseInt(cols[5].trim()):1500, sciencePeak: parseInt(cols[6])||1500, socialPeak: parseInt(cols[7])||1500, englishPeak: parseInt(cols[8])||1500 });
+                allStudentsList.push({ id: cols[0].trim(), name: cols[1].trim(), grade: "生徒", campus: cols[2]?cols[2].trim():"---", scienceRate: cols[3]?parseInt(cols[3].trim()):1500, socialRate: cols[4]?parseInt(cols[4].trim()):1500, englishRate: cols[5]?parseInt(cols[5].trim()):1500, sciencePeak: parseInt(cols[6])||1500, socialPeak: parseInt(cols[7])||1500, englishPeak: parseInt(cols[8])||1500, kanjiRate: parseInt(cols[11])||1500, kanjiPeak: parseInt(cols[12])||1500 });
             }
             // 自分の行は、名簿（数分遅れることがある）ではなく端末の最新レートを使う
             const meRow = allStudentsList.find(st => st.id === studentId);
-            if (meRow && studentKey) ["science", "social", "english"].forEach(sub => {
+            if (meRow && studentKey) ["science", "social", "english", "kanji"].forEach(sub => {
                 const v = parseInt(localStorage.getItem(`quiz_rate_${sub}_${studentKey}`));
                 if (!isNaN(v)) meRow[`${sub}Rate`] = v;
             });
@@ -3913,6 +3956,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             if (isTrial) {   // 🎟️ 体験版は入試チャレンジなし
                 Object.keys(allQuizData).forEach(k => { allQuizData[k] = /_nyushi$/.test(k) ? [] : (allQuizData[k] || []).filter(q => !/^入試/.test(String(q.section || "").normalize("NFKC"))); });
             }
+            try { loadJhsKanji(); } catch (e) {}   // ✍️ 中学の漢字（サーバーから・端末に保存）
             migratePerfStatsKeys();
             const resumed = checkAndResumeSession();
             if (!resumed) {
@@ -3930,6 +3974,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
 
     function selectSubject(subject) { 
         selectedSubject = subject; 
+        if (subject === 'kanji') { openKanjiSubject(); return; }
         if (subject === 'english') { showEnglishSubScreen(); } 
         else if (subject === 'science') { 
             if (isElem()) { selectGrade('1'); return; }   // 🎒 小学生は学年選択なし（分野名で選ぶ）
@@ -3969,6 +4014,8 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
     function backToSubjectFromGrade() { hideAllScreens(); document.getElementById('subject-screen').style.display = 'block'; updateAllStudentBadges(); }
 
     function backToSubject() { 
+        if (selectedSubject === 'kanji' && kanjiSecGrade) { kanjiSecGrade = 0; quizData = (allQuizData.jhs_kanji || []).slice(); renderSectionScreen(); window.scrollTo(0, 0); return; }
+        if (selectedSubject === 'kanji') { hideAllScreens(); document.getElementById('subject-screen').style.display = 'block'; startLearningMode(); return; }
         if (isElem() && elemSecGrade && elemFullQuizData) {   // 🎒 分野一覧 → 学年えらびに戻る
             elemSecGrade = 0; quizData = elemFullQuizData;
             renderSectionScreen(); window.scrollTo(0, 0); return;
@@ -4052,10 +4099,17 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             }
             if (elemSecGrade) container.classList.add('sec-compact');
         }
+        if (selectedSubject === 'kanji' && currentMode === "test") {   // ✍️ 中学の漢字：学年 → 月
+            container.classList.add('sec-free');
+            if (!kanjiSecGrade) { titleEl.innerText = "漢字：学年をえらぶ ✍️"; renderKanjiGradePicker(container); return; }
+            quizData = (allQuizData.jhs_kanji || []).filter(q => kanjiGradeOf(q.section) === kanjiSecGrade);
+            container.classList.add('sec-compact');
+        }
         if (currentMode === "report") { titleEl.innerText = "過去の間違いを確認 📊"; } 
         else {
             titleEl.innerText = currentMode === "battle" ? "対戦分野を選択 ⚔️" : "分野・弱点診断 📊"; 
             if (isElem() && elemSecGrade) titleEl.innerText = (elemSecGrade === 9 ? "入試チャレンジ " : `${elemSecGrade}年生の分野 `) + (currentMode === "battle" ? "⚔️" : "📊");
+            if (selectedSubject === 'kanji' && kanjiSecGrade) titleEl.innerText = `漢字 中${kanjiSecGrade}（月ごと）✍️`;
             if (currentMode === "battle") {
                 const info = document.createElement('div'); info.className = "section-screen-desc";
                 info.innerHTML = isTrial ? `⚔️ 体験版は、どの分野でもすぐに対戦できるよ！` : `🔒 テストで達成率を<b>${BATTLE_UNLOCK_RATE}%以上</b>にした分野で対戦できるよ！`;
@@ -4065,11 +4119,13 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
                 try { answerStyle = localStorage.getItem('quiz_answer_style_' + studentKey) === "input" ? "input" : "choice"; } catch (e) {}
                 const st = document.createElement('div'); st.className = "ans-style";
                 st.innerHTML = `<button class="${answerStyle === 'choice' ? 'on' : ''}" onclick="setAnswerStyle('choice')">🔘 4択<small>ふつうのレート</small></button>` +
-                               `<button class="${answerStyle === 'input' ? 'on' : ''}" onclick="setAnswerStyle('input')">✍️ 記述<small>レートが上がりやすい・下がりにくい</small></button>`;
+                               (selectedSubject === 'kanji'
+                                 ? `<button class="${answerStyle === 'input' ? 'on' : ''}" onclick="setAnswerStyle('input')">✍️ 手書き<small>指やペンで書いて判定・レートが上がりやすい</small></button>`
+                                 : `<button class="${answerStyle === 'input' ? 'on' : ''}" onclick="setAnswerStyle('input')">✍️ 記述<small>レートが上がりやすい・下がりにくい</small></button>`);
                 container.appendChild(st);
             }
             if(currentMode !== "battle") {
-                const allBtn = document.createElement('button'); allBtn.className = "btn nav-btn"; allBtn.style.backgroundColor = "#2563eb"; allBtn.style.marginBottom = "15px"; allBtn.innerText = (isElem() && elemSecGrade) ? (elemSecGrade === 9 ? "🌟 全分野からランダム" : `🌟 ${elemSecGrade}年生の全範囲からランダム`) : "🌟 全範囲からランダム"; allBtn.onclick = () => prepareModeFlow("全範囲"); container.appendChild(allBtn);
+                const allBtn = document.createElement('button'); allBtn.className = "btn nav-btn"; allBtn.style.backgroundColor = "#2563eb"; allBtn.style.marginBottom = "15px"; allBtn.innerText = (isElem() && elemSecGrade) ? (elemSecGrade === 9 ? "🌟 全分野からランダム" : `🌟 ${elemSecGrade}年生の全範囲からランダム`) : (selectedSubject === 'kanji' && kanjiSecGrade ? `🌟 中${kanjiSecGrade}の全範囲からランダム` : "🌟 全範囲からランダム"); allBtn.onclick = () => prepareModeFlow("全範囲"); container.appendChild(allBtn);
             }
         }
         const sectionsSet = new Set(); quizData.forEach(q => { if(q.section) sectionsSet.add(q.section) });
@@ -4520,10 +4576,17 @@ if (validTickets.length > 0) {
             termRetryCount = 0;
             termInput.disabled = false;
             document.getElementById('term-submit-btn').disabled = false;
-            setTimeout(() => termInput.focus(), 150);
+            const useHw = isHandwriteQ(_qNow);   // ✍️ 中学の漢字の「書き」は手書き
+            termInput.style.display = useHw ? 'none' : '';
+            document.getElementById('term-submit-btn').style.display = useHw ? 'none' : '';
+            document.getElementById('hw-wrap').style.display = useHw ? 'block' : 'none';
+            document.getElementById('quiz-screen').classList.toggle('hw-on', useHw);
+            if (useHw) hwStart(_qNow); else setTimeout(() => termInput.focus(), 150);
         } else {
             document.getElementById('answers').style.display = 'block';
             document.getElementById('term-input-container').style.display = 'none';
+            document.getElementById('hw-wrap').style.display = 'none';
+            document.getElementById('quiz-screen').classList.remove('hw-on');
         }
         // ✍️ 記述モードなのに4択になる問題には、その理由を出す
         let _note = document.getElementById('input-choice-note');
@@ -4557,7 +4620,7 @@ if (validTickets.length > 0) {
 
         if (!isReviewMode) {
             currentPlayerRoundLogs.push({ isCorrect: isCorrect, timeMs: answerTimeMs });
-            if (isInputAnswer() && currentMode === "test") { if (isInputQ(currentQuiz)) roundInputQs++; else roundChoiceQs++; }
+            if (isInputAnswer() && currentMode === "test") { if (isInputQ(currentQuiz) && !(inp && inp.selfJudged)) roundInputQs++; else roundChoiceQs++; }
 
             const qSection = currentQuiz.section || "その他";
             let qGrade = ""; if (selectedGrade === "nyushi") { qGrade = selectedSubject === "science" ? "理入試" : "社入試"; } else if (selectedSubject === "science" || selectedSubject === "english") { qGrade = `${selectedSubject === "science" ? "理" : "英"}${selectedGrade || "共通"}`; } else { qGrade = (selectedGrade === "geography") ? "地理" : (selectedGrade === "history" ? "歴史" : "公民"); }
@@ -4871,7 +4934,7 @@ if (validTickets.length > 0) {
 
         saveRateHistory(selectedSubject, myRate);
 
-        if (selectedSubject === "science") dailyRateChangeScience += totalRateChange; else if (selectedSubject === "social") dailyRateChangeSocial += totalRateChange; else dailyRateChangeEnglish += totalRateChange;
+        if (selectedSubject === "science") dailyRateChangeScience += totalRateChange; else if (selectedSubject === "social") dailyRateChangeSocial += totalRateChange; else if (selectedSubject === "english") dailyRateChangeEnglish += totalRateChange;
 
         localStorage.setItem(`quiz_daily_rate_sci_${studentKey}`, dailyRateChangeScience);
         localStorage.setItem(`quiz_daily_rate_soc_${studentKey}`, dailyRateChangeSocial);
@@ -4925,7 +4988,8 @@ if (validTickets.length > 0) {
         const rSci = parseInt(localStorage.getItem(`quiz_rate_science_${studentKey}`) || '1500');
         const rSoc = parseInt(localStorage.getItem(`quiz_rate_social_${studentKey}`) || '1500');
         const rEng = parseInt(localStorage.getItem(`quiz_rate_english_${studentKey}`) || '1500');
-        const rateArray = [rSci, rSoc, rEng].sort((a,b)=>b-a); 
+        const rKan = !isElem() ? parseInt(localStorage.getItem(`quiz_rate_kanji_${studentKey}`) || '1500') : 0;   // ✍️ 漢字も入れて上位3教科
+        const rateArray = [rSci, rSoc, rEng, rKan].sort((a,b)=>b-a); 
 
         if (rateArray[0] >= 1600) unlockTitle("rate_1_1600");
         if (rateArray[0] >= 1800) unlockTitle("rate_1_1800");
@@ -4946,7 +5010,7 @@ if (validTickets.length > 0) {
             "science_1", "science_2", "science_3", "science_nyushi",
             "social_geography", "social_history", "social_civics", "social_nyushi", 
             "english_word_1", "english_word_2", "english_word_3", "english_word_4", "english_word_5",
-            "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5"
+            "english_grammar_1", "english_grammar_2", "english_grammar_3", "english_grammar_4", "english_grammar_5", "jhs_kanji"
         ];
         
         let sectionMap = {};
@@ -5432,6 +5496,7 @@ if (validTickets.length > 0) {
         document.getElementById('rate-screen').style.display = 'block';
         document.getElementById('rate-subject-selector-view').style.display = 'block';
         document.getElementById('rate-detail-view').style.display = 'none';
+        try { document.getElementById('rate-btn-kanji').style.display = !isElem() ? '' : 'none'; } catch (e) {}
     }
 
     function selectRateSubject(subject) {
@@ -5439,7 +5504,8 @@ if (validTickets.length > 0) {
         document.getElementById('rate-subject-selector-view').style.display = 'none';
         document.getElementById('rate-detail-view').style.display = 'block';
         
-        const labelMap = { science: "理科", social: "社会", english: subjName("english") };
+        const labelMap = { science: "理科", social: "社会", english: subjName("english"), kanji: "漢字" };
+        try { const mb = document.getElementById('cmd-show-mini'); if (mb) mb.style.display = subject === 'kanji' ? 'none' : ''; } catch (e) {}   // 漢字はボスなし
         document.getElementById('my-rate-subject-label').innerText = labelMap[subject];
         document.getElementById('ranking-subject-label').innerText = labelMap[subject];
         
@@ -5461,6 +5527,7 @@ if (validTickets.length > 0) {
         container.innerHTML = "";
         
         let list = [...allStudentsList];
+        if (subject === 'kanji') list = list.filter(st => st.id === studentId || /^中/.test(String(st.campus || "").normalize("NFKC").trim()));   // ✍️ 漢字は中学生みんなで1つ
         let meInList = list.find(s => s.id === studentId);
         if (meInList) {
             meInList[`${subject}Rate`] = myRate;
@@ -5657,7 +5724,7 @@ if (validTickets.length > 0) {
     // ログイン時：サーバーのシートから読んだ最新のレートで端末の値を上書きする
     function applyLiveRates(rates) {
         if (!rates) return;
-        ["science", "social", "english"].forEach(sub => {
+        ["science", "social", "english", "kanji"].forEach(sub => {
             if (typeof rates[sub] !== "number") return;
             localStorage.setItem(`quiz_rate_${sub}_${studentKey}`, rates[sub]);
             if (typeof rates[sub + "Peak"] === "number") localStorage.setItem(`quiz_season_peak_${sub}_${studentKey}`, Math.max(rates[sub + "Peak"], rates[sub]));
@@ -6186,6 +6253,179 @@ if (validTickets.length > 0) {
         const out = [];
         for (const c of scored) { if (!out.includes(c.text)) out.push(c.text); if (out.length >= 3) break; }
         return out.length >= 3 ? out : null;
+    }
+
+    // ==================== ✍️ 中学の漢字テスト ====================
+    //   問題はサーバーの「中学漢字」シート（漢字／読み／ステージ／例文／誤答／種類）。端末に6時間とっておく
+    const JHS_KANJI_LS = "quiz_jhs_kanji_v1";
+    let jhsKanjiLoading = null, kanjiSecGrade = 0;
+    function kanjiKata(h) { return String(h || "").replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60)); }
+    function buildJhsKanjiItems(rows) {
+        const out = [];
+        (rows || []).forEach(r => {
+            if (!Array.isArray(r)) return;
+            const kanji = String(r[0] || "").trim(), reading = String(r[1] || "").trim(), stage = String(r[2] || "").trim() || "その他";
+            const ex = String(r[3] || "").trim(), kind = String(r[5] || "").trim();
+            if (!kanji || !reading || kanji === "漢字") return;
+            const wrongs = String(r[4] || "").split(/[／\/、,，]/).map(t => t.trim()).filter(t => t && t !== kanji && t !== reading);
+            if (kind === "読み") {
+                const q = /【[^】]+】/.test(ex) ? ex : `【${kanji}】`;
+                out.push({ type: "en_to_ja", lang: "ja", jhs: true, question: q, kanji, jw: kanji, jr: reading, correctText: reading, wrongs, section: stage, explanation: "" });
+            } else {
+                const q = kanjiExampleQuestion(ex, reading) || `【${kanjiKata(reading)}】`;
+                out.push({ type: "ja_to_en", lang: "ja", jhs: true, question: q, reading, sentence: /【/.test(q) && q.length > reading.length + 2, jw: kanji, jr: reading, correctText: kanji, wrongs, section: stage, explanation: "" });
+            }
+        });
+        return out;
+    }
+    function loadJhsKanji() {
+        if (isElem()) { delete allQuizData.jhs_kanji; return; }
+        let cached = null; try { cached = JSON.parse(localStorage.getItem(JHS_KANJI_LS) || "null"); } catch (e) {}
+        if (cached && Array.isArray(cached.rows) && !(allQuizData.jhs_kanji || []).length) allQuizData.jhs_kanji = buildJhsKanjiItems(cached.rows);
+        if (cached && Date.now() - (cached.t || 0) < 6 * 3600 * 1000 && (allQuizData.jhs_kanji || []).length) return;
+        if (jhsKanjiLoading) return;
+        jhsKanjiLoading = fetch(`${GAS_WEB_APP_URL}?action=get_jhs_kanji`).then(r => r.ok ? r.json() : null).then(d => {
+            if (!d || !Array.isArray(d.rows) || !d.rows.length || isElem()) return;
+            allQuizData.jhs_kanji = buildJhsKanjiItems(d.rows);
+            try { localStorage.setItem(JHS_KANJI_LS, JSON.stringify({ t: Date.now(), rows: d.rows })); } catch (e) {}
+            const b = document.getElementById('subj-btn-kanji'); if (b) b.style.display = (hasKanjiSubject() && currentMode === "test") ? '' : 'none';
+        }).catch(() => {}).finally(() => { jhsKanjiLoading = null; });
+    }
+    function kanjiGradeOf(sec) { const m = String(sec || "").normalize("NFKC").match(/^中\s*(\d)/); return m ? parseInt(m[1]) : 0; }
+    function openKanjiSubject() {
+        leaveTermMode();
+        if (!hasKanjiSubject()) { alert("漢字の問題を読みこみ中です。少し待ってからもう一度押してね。"); try { loadJhsKanji(); } catch (e) {} return; }
+        selectedSubject = 'kanji'; selectedGrade = ""; elemSecGrade = 0; elemFullQuizData = null; kanjiSecGrade = 0;
+        quizData = (allQuizData.jhs_kanji || []).slice();
+        hideAllScreens(); renderSectionScreen(); document.getElementById('section-screen').style.display = 'block';
+        updateAllStudentBadges();
+    }
+    function selectKanjiSecGrade(g) { kanjiSecGrade = g; renderSectionScreen(); window.scrollTo(0, 0); }
+    function renderKanjiGradePicker(container) {
+        const all = allQuizData.jhs_kanji || [];
+        const stats = JSON.parse(localStorage.getItem('quiz_perf_stats_' + studentKey) || '{}');
+        const myG = (myGradeInfo() || {}).n;
+        const grades = Array.from(new Set(all.map(q => kanjiGradeOf(q.section)).filter(g => g))).sort();
+        const box = document.createElement('div'); box.className = 'elem-grade-pick';
+        box.innerHTML = `<div class="section-screen-desc">塾の月ごとの漢字テストと同じ範囲だよ。学年をえらぶと月ごとの一覧が出るよ。</div>` + grades.map(g => {
+            const qs = all.filter(q => kanjiGradeOf(q.section) === g);
+            const keys = new Set(qs.map(q => qKey(q)));
+            const cleared = [...keys].filter(k => stats[k] && stats[k].status?.includes('correct')).length;
+            const pct = keys.size ? Math.round(cleared / keys.size * 100) : 0;
+            const secN = new Set(qs.map(q => q.section)).size;
+            return `<button class="elem-grade-btn${g === myG ? ' mine' : ''}" onclick="selectKanjiSecGrade(${g})">
+                <span class="egb-title">中${g}</span>${g === myG ? '<span class="egb-mine">あなたの学年</span>' : ''}
+                <span class="egb-sub">${secN}回分・${keys.size}語</span>
+                <span class="progress-bar-bg"><span class="progress-bar-fill" style="display:block;width:${pct}%;background-color:${getGaugeColor(pct)};"></span></span>
+                <span class="egb-sub">クリア率 ${pct}%</span></button>`;
+        }).join("");
+        container.appendChild(box);
+    }
+
+    // ---------- ✍️ 手書きで答える（Google の手書き文字認識。使えないときは自分で○×） ----------
+    const HW = { strokes: [], cur: null, t0: 0, q: null, busy: false, ctx: null, w: 0, h: 0, boxes: 1 };
+    const HW_URLS = ["https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8",
+                     "https://www.google.com/inputtools/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8"];
+    function isHandwriteQ(q) { return selectedSubject === 'kanji' && !!q && !!q.jhs && q.type === 'ja_to_en' && isInputAnswer(); }
+    function hwSetBtns(on) { document.querySelectorAll('#hw-wrap .hw-btns .btn').forEach(b => b.disabled = !on); }
+    function hwStart(q) {
+        HW.q = q; HW.strokes = []; HW.cur = null; HW.busy = false;
+        const c = document.getElementById('hw-canvas'), wrap = document.getElementById('hw-wrap');
+        const W = Math.max(240, Math.min((wrap.clientWidth || document.getElementById('quiz-screen').clientWidth || 340) - 4, 640));
+        const n = Math.max(1, [...String(q.correctText || "")].length); HW.boxes = n;
+        // 画面の残りの高さいっぱいまで大きくする（ボタンと判定の表示のぶんは残す）
+        c.style.height = '10px';
+        const top = c.getBoundingClientRect().top;
+        const avail = (window.innerHeight || 700) - top - 52 - 120;
+        const want = Math.max(260, (W / n) * 1.2);
+        const H = Math.round(Math.max(170, Math.min(avail, want, 460)));
+        const dpr = window.devicePixelRatio || 1;
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px';
+        HW.ctx = c.getContext('2d'); HW.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); HW.w = W; HW.h = H;
+        document.getElementById('hw-self').style.display = 'none';
+        hwSetBtns(true); hwBind(c); hwRedraw();
+    }
+    function hwBind(c) {
+        if (c._hwBound) return; c._hwBound = true; c.style.touchAction = 'none';
+        const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * (HW.w / r.width), (e.clientY - r.top) * (HW.h / r.height)]; };
+        c.addEventListener('pointerdown', e => {
+            if (HW.busy || !HW.q) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (er) {}
+            const [x, y] = pos(e); if (!HW.strokes.length) HW.t0 = Date.now();
+            HW.cur = [[x], [y], [Date.now() - HW.t0]]; HW.strokes.push(HW.cur); hwRedraw();
+        });
+        c.addEventListener('pointermove', e => {
+            if (!HW.cur) return; e.preventDefault();
+            const [x, y] = pos(e), L = HW.cur[0].length;
+            if (L && Math.abs(HW.cur[0][L - 1] - x) + Math.abs(HW.cur[1][L - 1] - y) < 1.5) return;
+            HW.cur[0].push(x); HW.cur[1].push(y); HW.cur[2].push(Date.now() - HW.t0); hwRedraw();
+        });
+        const end = () => { HW.cur = null; };
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => c.addEventListener(t, end));
+    }
+    function hwRedraw() {
+        const g = HW.ctx; if (!g) return; const W = HW.w, H = HW.h, n = HW.boxes;
+        g.clearRect(0, 0, W, H); g.fillStyle = '#0b1220'; g.fillRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(148,163,184,.35)'; g.lineWidth = 1; g.setLineDash([5, 6]);
+        for (let i = 1; i < n; i++) { g.beginPath(); g.moveTo(W * i / n, 6); g.lineTo(W * i / n, H - 6); g.stroke(); }
+        g.beginPath(); g.moveTo(8, H / 2); g.lineTo(W - 8, H / 2); g.strokeStyle = 'rgba(148,163,184,.15)'; g.stroke();
+        g.setLineDash([]); g.strokeStyle = '#f8fafc'; g.lineWidth = Math.max(3.5, Math.min(6, H / 32)); g.lineCap = 'round'; g.lineJoin = 'round';
+        HW.strokes.forEach(s => {
+            g.beginPath(); g.moveTo(s[0][0], s[1][0]);
+            if (s[0].length === 1) g.lineTo(s[0][0] + 0.1, s[1][0] + 0.1);
+            for (let i = 1; i < s[0].length; i++) g.lineTo(s[0][i], s[1][i]);
+            g.stroke();
+        });
+    }
+    function hwUndo() { if (HW.busy) return; HW.strokes.pop(); hwRedraw(); }
+    function hwClear() { if (HW.busy) return; HW.strokes = []; hwRedraw(); }
+    async function hwRecognize(strokes, w, h) {
+        const body = JSON.stringify({ options: "enable_pre_space", requests: [{ writing_guide: { writing_area_width: Math.round(w), writing_area_height: Math.round(h) },
+            ink: strokes.map(s => [s[0].map(v => Math.round(v)), s[1].map(v => Math.round(v)), s[2]]), language: "ja", max_num_results: 10, max_completions: 0 }] });
+        let lastErr = null;
+        for (const u of HW_URLS) {
+            try {
+                const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 7000);
+                const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: ctrl.signal });
+                clearTimeout(tm);
+                const j = await r.json();
+                if (j && j[0] === "SUCCESS" && j[1] && j[1][0] && Array.isArray(j[1][0][1])) return j[1][0][1].map(String);
+                lastErr = new Error("hw_bad_response");
+            } catch (e) { lastErr = e; }
+        }
+        throw lastErr || new Error("hw_failed");
+    }
+    async function hwSubmit() {
+        const q = HW.q; if (!q || HW.busy) return;
+        const resultDiv = document.getElementById('result');
+        if (!HW.strokes.length) { resultDiv.innerText = "✏️ わくの中に漢字を書いてから「判定する」を押してね"; resultDiv.style.color = "#f59e0b"; return; }
+        HW.busy = true; hwSetBtns(false);
+        resultDiv.innerText = "🔎 読み取り中…"; resultDiv.style.color = "#94a3b8";
+        const ans = String(q.correctText).trim(), norm = t => String(t || "").normalize("NFKC").replace(/\s+/g, "");
+        let cands = null;
+        try { cands = await hwRecognize(HW.strokes, HW.w, HW.h); } catch (e) { cands = null; }
+        if (HW.q !== q) return;   // そのあいだに次の問題へ進んでいたら何もしない
+        if (!cands || !cands.length) { hwShowSelf(q); return; }
+        const read = cands[0] || "";
+        const ok = cands.slice(0, 2).map(norm).includes(norm(ans)) || (typeof extraAnswerOk === "function" && extraAnswerOk(q, read, ans));
+        if (!ok && !isReviewMode) logInputWrong(q, read || "（読み取れず）", ans, { result: "hw:" + cands.slice(0, 3).join("/") }, "テスト（手書き）");
+        hwFinish(q, ok, { userVal: ok ? ans : read, judge: { isCorrect: ok, result: ok ? "perfect" : "wrong" }, correctStr: ans, hwRead: read });
+    }
+    function hwFinish(q, ok, inp) {
+        HW.q = null;
+        const wrongIdx = [0, 1, 2, 3].find(i => i !== q.correct);
+        checkAnswer(ok ? q.correct : wrongIdx, inp);
+        if (inp.hwRead !== undefined) { try { document.getElementById('result').insertAdjacentHTML('beforeend', `<div class="hw-read">（読み取り：${escapeHtml(inp.hwRead || "—")}）</div>`); } catch (e) {} }
+    }
+    function hwShowSelf(q) {
+        const box = document.getElementById('hw-self');
+        box.querySelector('.hw-self-ans').innerHTML = `答え：<b>${escapeHtml(q.correctText)}</b><br><small>読み取りがうまくいかなかったので、自分で○×をつけてね（この問題は4択と同じレートになるよ）</small>`;
+        box.style.display = 'block'; box.querySelectorAll('.btn').forEach(b => b.disabled = false);
+        document.getElementById('result').innerText = "";
+    }
+    function hwSelfJudge(ok) {
+        const q = HW.q; if (!q) return;
+        document.getElementById('hw-self').style.display = 'none';
+        hwFinish(q, ok, { userVal: ok ? q.correctText : "", judge: { isCorrect: ok, result: ok ? "perfect" : "wrong" }, correctStr: q.correctText, selfJudged: true });
     }
 
     // 📝 先生側で「○にしてよい」と決めた答え（毎晩の記述ログチェックで足される。サーバーの「記述の追加正解」シート）
@@ -7116,8 +7356,16 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
         } catch (e) { list.innerHTML = '<div style="padding:10px; color:#f87171;">読み込めませんでした</div>'; }
     }
     // 🆕 アップデートのお知らせ（1回読んだら出ない）
-    const UPDATE_ID = "2026-12-19-mini";
-    const UPDATE_NOTES = [
+    const UPDATE_ID = "2026-12-24-kanji";
+    const UPDATE_NOTES_JHS = [
+        ["✍️", "<b>漢字テストが登場！</b><br>「テスト」→「漢字」から、月ごとの漢字テストの範囲で練習できるよ。レートとランキングもあるよ（ボス戦はなし）。"],
+        ["🖊️", "<b>手書きで答えられる！</b><br>「手書き」をえらぶと、指やペンで書いた漢字を読み取って判定するよ。"]
+    ];
+    const UPDATE_NOTES_ELEM = [
+        ["📝", "<b>漢字の問題が文で出るように</b><br>「【キカン】」のように、文の中のカタカナを漢字に直す形になったよ。"],
+        ["🔘", "<b>4択がむずかしく</b><br>同じ読みの漢字がまぎらわしい選択肢として出るよ。"]
+    ];
+    const UPDATE_NOTES_OLD = [
         ["🐧", "<b>ミニボス登場！</b><br>毎週 日曜・水曜の6時〜24時に「ボスの分身」が出るよ。ひとりで戦って、装備の強さを試そう！（倒すとメダル2枚）"],
         ["⏱", "<b>「レートをみる」が「戦績をみる」に</b><br>ミニボスの討伐タイムのランキングも見られるよ。"],
         ["👆", "<b>宝箱は画面のどこをタップしても開く</b>ようになったよ。"]
@@ -7132,7 +7380,7 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
             || document.getElementById('raid-alert').classList.contains('show') || document.getElementById('mini-alert').classList.contains('show')
             || document.getElementById('main-menu-screen').style.display !== 'block';
         if (busy) { if (++updatePopupTries < 30) setTimeout(maybeShowUpdatePopup, 2000); return; }
-        document.getElementById('update-list').innerHTML = UPDATE_NOTES.map(n => `<li><span class="ic">${n[0]}</span><span>${n[1]}</span></li>`).join("");
+        document.getElementById('update-list').innerHTML = (isElem() ? UPDATE_NOTES_ELEM : UPDATE_NOTES_JHS).map(n => `<li><span class="ic">${n[0]}</span><span>${n[1]}</span></li>`).join("");
         document.getElementById('update-popup').style.display = 'flex';
     }
     function closeUpdatePopup() {
@@ -7393,7 +7641,10 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     }
     function buildJaIndex() {
         const words = [];
-        Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(q => { if (q.lang === "ja" && q.type === "en_to_ja") words.push([String(q.question).trim(), String(q.correctText).trim()]); }));
+        Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(q => {
+            if (q.jhs) { if (q.jw && q.jr) words.push([String(q.jw).trim(), String(q.jr).trim()]); return; }   // ✍️ 中学の漢字（文の問題）は言葉と読みを使う
+            if (q.lang === "ja" && q.type === "en_to_ja") words.push([String(q.question).trim(), String(q.correctText).trim()]);
+        }));
         if (jaIdx && jaIdxSize === words.length) return jaIdx;
         const read = {}, sure = {};          // 漢字1字 → 読みの集合（sure：音読みの表と1字の言葉からわかる、確かな読み）
         const add = (c, r, ok) => { if (!r) return; (read[c] = read[c] || new Set()).add(r); if (ok) (sure[c] = sure[c] || new Set()).add(r); };
@@ -7480,19 +7731,19 @@ document.getElementById('term-input-text').addEventListener('keydown', function(
     // quiz.type: en_to_ja（漢字→読み：選択肢はひらがな）／ ja_to_en（読み→漢字：選択肢は漢字）
     function makeJaDummies(quiz) {
         // 📝 漢字シートの「誤答」列（同じ読みのまぎらわしい漢字）が3つ以上あれば、そこから出す
-        if (quiz.type === "ja_to_en" && Array.isArray(quiz.wrongs)) {
+        if (Array.isArray(quiz.wrongs)) {
             const own = [...new Set(quiz.wrongs)].filter(t => t && t !== quiz.correctText);
             if (own.length >= 3) return jaShuffle(own).slice(0, 3);
         }
         const X = buildJaIndex();
-        const word = quiz.type === "en_to_ja" ? String(quiz.question).trim() : String(quiz.correctText).trim();
-        const reading = quiz.type === "en_to_ja" ? String(quiz.correctText).trim() : String(quiz.reading || quiz.question).trim();
+        const word = quiz.jw ? String(quiz.jw).trim() : (quiz.type === "en_to_ja" ? String(quiz.question).trim() : String(quiz.correctText).trim());
+        const reading = quiz.jr ? String(quiz.jr).trim() : (quiz.type === "en_to_ja" ? String(quiz.correctText).trim() : String(quiz.reading || quiz.question).trim());
         const it = X.items.find(x => x.w === word && x.r === reading);
         if (!it) return null;
         const { pre, core, post } = it.s, cs = [...core];
         const picked = [], seen = new Set([quiz.correctText, ...jaAlsoCorrect(quiz)]);
         const take = (arr, n) => { for (const t of jaShuffle(arr.slice())) { if (picked.length >= 3 || n <= 0) break; if (!t || seen.has(t)) continue; seen.add(t); picked.push(t); n--; } };
-        if (quiz.type === "ja_to_en" && Array.isArray(quiz.wrongs) && quiz.wrongs.length) take(quiz.wrongs, 3);   // 📝 シートの誤答（同じ読みの別の漢字）
+        if (Array.isArray(quiz.wrongs) && quiz.wrongs.length) take(quiz.wrongs, 3);   // 📝 シートの誤答（同じ読みの別の漢字）
         if (quiz.type === "ja_to_en" && quiz.sentence) {   // 📝 例文つき：同じ読みの別の漢字（器官 → 機関）をまず誤答に入れる
             const homo = [];
             Object.keys(allQuizData).forEach(k => (allQuizData[k] || []).forEach(x => {
