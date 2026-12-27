@@ -1805,7 +1805,7 @@ body.trial #notice-fab, body.trial #gacha-fab { margin-top:0; }
             <input type="text" id="student-id-input" class="input-style input-dark" placeholder="生徒番号（例：1001）">
             <input type="text" id="student-name-input" class="input-style input-dark" placeholder="氏名カナ（例：ヤマダタロウ）">
             <button id="login-submit-btn" class="btn btn-gold" style="margin-top: 15px;" onclick="loginStudent()">ログイン</button>
-            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/24 中学の漢字テスト（5）</div>
+            <div id="app-version" style="margin-top:10px;font-size:11px;opacity:.45;text-align:center;">ver 12/26 漢字の次へボタン</div>
         </div>
     </div>
 
@@ -6354,13 +6354,18 @@ if (validTickets.length > 0) {
         try { document.getElementById('hw-hint').innerHTML = HW.kana ? '【　】の読みを、<b>1文字ずつ</b>ひらがなで書こう' : '【　】の部分を、<b>1文字ずつ</b>漢字で書こう'; } catch (e) {}
         document.getElementById('hw-self').style.display = 'none';
         document.getElementById('hw-main-btns').style.display = '';
+        ['hw-canvas', 'hw-hint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = ''; });   // 答えたあとにかくしたものを戻す
         hwMsg(""); hwRenderSlots();
         const c = document.getElementById('hw-canvas'), wrap = document.getElementById('hw-wrap');
         const W = Math.max(240, Math.min((wrap.clientWidth || document.getElementById('quiz-screen').clientWidth || 340) - 4, 640));
         // 1文字ぶんの正方形のわく。画面の残りの高さまで大きくする（ボタンと判定の表示のぶんは残す）
+        try { document.getElementById('quiz-screen').scrollTop = 0; } catch (e) {}   // 前の問題で下に動かしたぶんを戻す
         c.style.height = '10px'; c.style.width = '10px';
         const top = c.getBoundingClientRect().top;
-        const avail = (window.innerHeight || 700) - top - 40 - 130;
+        // 画面（アプリのわく）の下までの高さ。タブレットではアプリのわくが画面より小さいので、わくの下で測る
+        const scr = document.getElementById('quiz-screen').getBoundingClientRect();
+        const bottom = Math.min(window.innerHeight || 700, scr.bottom || 700);
+        const avail = bottom - top - 30 - 120;   // 下の余白・メッセージ・ボタンのぶんを残す
         const S = Math.round(Math.max(200, Math.min(W, avail, 420)));
         const dpr = window.devicePixelRatio || 1;
         c.width = Math.round(S * dpr); c.height = Math.round(S * dpr); c.style.width = S + 'px'; c.style.height = S + 'px';
@@ -6486,6 +6491,21 @@ if (validTickets.length > 0) {
         try { checkAnswer(ok ? q.correct : wrongIdx, inp); }
         catch (e) { console.error(e); document.body.style.pointerEvents = "auto"; const nb = document.getElementById('next-btn'); nb.style.display = 'block'; nb.style.pointerEvents = 'auto'; }
         if (inp.hwRead !== undefined) { try { document.getElementById('result').insertAdjacentHTML('beforeend', `<div class="hw-read">（読み取り：${escapeHtml(inp.hwRead || "—")}）</div>`); } catch (e) {} }
+        hwRevealNext();
+    }
+    // 答えたあと：書くわくをしまって（上のマスの読み取った字は残す）、「次へ」が見えるところまで動かす
+    function hwRevealNext() {
+        ['hw-canvas', 'hw-hint'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+        let n = 0;
+        const go = () => {
+            const nb = document.getElementById('next-btn'), scr = document.getElementById('quiz-screen');
+            if (nb && nb.style.display !== 'none') {
+                try { const r = nb.getBoundingClientRect(), sr = scr.getBoundingClientRect(); if (r.bottom > sr.bottom - 8) scr.scrollTop += r.bottom - sr.bottom + 24; } catch (e) {}
+                return;
+            }
+            if (++n < 30) setTimeout(go, 100);
+        };
+        setTimeout(go, 0);
     }
     function hwShowSelf(q) {
         const box = document.getElementById('hw-self');
@@ -6493,6 +6513,7 @@ if (validTickets.length > 0) {
         box.querySelector('.hw-self-ans').innerHTML = `答え：<b>${escapeHtml(q.correctText)}</b><br><small>読み取りがうまくいかなかったので、自分で○×をつけてね（この問題は4択と同じレートになるよ）</small>`;
         box.style.display = 'block'; box.querySelectorAll('.btn').forEach(b => b.disabled = false);
         document.getElementById('result').innerText = "";
+        try { document.getElementById('hw-canvas').style.display = 'none'; const scr = document.getElementById('quiz-screen'), r = box.getBoundingClientRect(), sr = scr.getBoundingClientRect(); if (r.bottom > sr.bottom - 8) scr.scrollTop += r.bottom - sr.bottom + 24; } catch (e) {}   // ○×のボタンが見えるように
     }
     function hwSelfJudge(ok) {
         const q = HW.q; if (!q) return;
